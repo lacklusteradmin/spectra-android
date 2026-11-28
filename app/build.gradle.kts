@@ -4,10 +4,10 @@ plugins {
 }
 
 // The core package spectra's `make android` builds into its
-// target/SpectraCoreAndroid/, copied to this repository's root: core as a
+// target/core-android/, copied to this repository's root: core as a
 // shared library per ABI and the Kotlin bindings generated from it. Gradle
 // compiles no Rust.
-val spectraCore: Directory = rootProject.layout.projectDirectory.dir("SpectraCoreAndroid")
+val spectraCore: Directory = rootProject.layout.projectDirectory.dir("core-android")
 
 android {
     namespace = "dev.spectra"
@@ -61,8 +61,8 @@ listOf("debug", "release").forEach { buildType ->
         doLast {
             if (!inputs.exists()) {
                 throw GradleException(
-                    "SpectraCoreAndroid/ is missing: run `make android` in a spectra checkout " +
-                        "and copy its target/SpectraCoreAndroid/ to this repository's root",
+                    "core-android/ is missing: run `make android` in a spectra checkout " +
+                        "and copy its target/core-android/ to this repository's root",
                 )
             }
             if (release && !inputs.readText().contains("profile=release")) {

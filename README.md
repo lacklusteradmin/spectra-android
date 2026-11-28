@@ -37,12 +37,12 @@ make android
 ```
 
 It compiles the Rust core for `arm64-v8a` and `x86_64` and writes
-`target/SpectraCoreAndroid/`: the shared libraries and the Kotlin bindings
+`target/core-android/`: the shared libraries and the Kotlin bindings
 generated from them. Copy it to the root of this repository, replacing any
 copy already here:
 
 ```sh
-rm -rf SpectraCoreAndroid && cp -Rp <spectra>/target/SpectraCoreAndroid .
+rm -rf core-android && cp -Rp <spectra>/target/core-android .
 ```
 
 The package is **not** checked in; never hand-edit it. Gradle compiles no
@@ -67,7 +67,7 @@ says which a change needs:
 
 | Target | What it runs |
 |---|---|
-| `make lint` | Android lint |
+| `make lint SPECTRA=<spectra>` | `scripts/missing-strings.py`, `scripts/export-android-icons.sh --check`, then Android lint |
 | `make test` | the JVM unit tests |
 | `make test-device` | the instrumented tests, on the emulator or device adb sees |
 

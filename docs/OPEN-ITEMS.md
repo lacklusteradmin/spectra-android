@@ -22,7 +22,7 @@ Remaining app work. Core's is spectra's `docs/OPEN-ITEMS.md`.
 - **Source scans.** `scripts/missing-strings.py` finds a looked-up sentence a
   table lacks. spectra-apple's other scans — unreachable exports, chain names
   and precision spelled in app code, design tokens — have no Android
-  counterparts, and none of the scans runs in a Makefile target yet.
+  counterparts.
 - **Devices.** The app has run on the arm64 emulator only. StrongBox, a
   physical device's biometrics and the camera scanner are untested on
   hardware.

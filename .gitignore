@@ -10,4 +10,4 @@ local.properties
 *.iml
 
 # The core package spectra's `make android` builds, copied here by hand
-SpectraCoreAndroid/
+core-android/

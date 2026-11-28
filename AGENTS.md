@@ -11,12 +11,13 @@ This repository is the Android app. The Rust core and the CLI are the
 what the app shows of it. Rule 0, the architecture rules and Funds and keys
 there apply to everything here.
 
-- The app links `SpectraCoreAndroid/`, a package spectra's `make android`
-  builds into its `target/SpectraCoreAndroid/`. Copy that directory here, and
+- The app links `core-android/`, a package spectra's `make android`
+  builds into its `target/core-android/`. Copy that directory here, and
   Gradle compiles no Rust.
 - Nothing here assumes where a spectra checkout is. What reads core's source
-  takes it as `SPECTRA`: the icon export, `make icons SPECTRA=<path>`, and the
-  string sync, `make strings SPECTRA=<path>`.
+  takes it as `SPECTRA`: the icon export, `make icons SPECTRA=<path>`; the
+  string sync, `make strings SPECTRA=<path>`; and `make lint SPECTRA=<path>`,
+  which checks the icons against it.
 - Nothing here records which core commit the package came from. Land a core
   change in spectra before the app change that needs it.
 - The app is spectra-apple's, page for page, with the same words. A change to
@@ -78,7 +79,7 @@ How to write it:
 - **No padding.** Leave out unchanged parts, unless a reader would think they
   changed; per-item visual detail, which `ANDROID-UI.md` and the code hold;
   lists of functions and call sites; mechanical edits such as an added
-  property, a rename or a rebuilt `SpectraCoreAndroid/`; anything that repeats
+  property, a rename or a rebuilt `core-android/`; anything that repeats
   the headline. A refactor that keeps behaviour is one line naming what moved
   where; how that was shown goes under `Measured:`.
 - **Names as they were.** A section names files and symbols as they were at
@@ -110,8 +111,8 @@ actually ran.
 | A localized code change | The target that covers it |
 | Broad refactors, FFI changes, the secret store, or a core change the app depends on | All three targets, and core's own for what changed in the core checkout, unless I say otherwise |
 
-The three targets are `make lint`, `test` and `test-device`: Android lint,
-the JVM unit tests, and the instrumented tests on a device. No target runs
+The three targets are `make lint`, `test` and `test-device`: the string
+scan, the icon check and Android lint, the JVM unit tests, and the instrumented tests on a device. No target runs
 them all: each is run by name. The Makefile holds the exact commands.
 
 Use one emulator only, `Spectra_Pixel_9` (Pixel 9, Android 17, arm64), for
@@ -137,7 +138,7 @@ pre-existing without evidence.
 - Check APIs and generated bindings against **UniFFI 0.31.2** before changing
   FFI code. See [KOTLIN-BINDINGS.md](docs/KOTLIN-BINDINGS.md) and spectra's
   `docs/FFI-BOUNDARY.md`.
-- Never hand-edit `SpectraCoreAndroid/`. Change the Rust API in the core
+- Never hand-edit `core-android/`. Change the Rust API in the core
   checkout and rebuild and copy the package.
 - The app's `minSdk` is **33** and its `targetSdk` **37**. Write for that floor
   with the current idiom: no `Build.VERSION` checks or fallbacks for older
@@ -186,5 +187,7 @@ A sentence goes in all three languages, `en`, `zh-Hans` and `zh-Hant`;
 
 `app/src/main/assets/crypto/` is core's crypto icon library, synced by
 `scripts/export-android-icons.sh` from spectra's `icons/crypto/`: never edit
-it by hand. The launcher icon is `res/drawable/ic_launcher_foreground.xml`,
-the five bars of spectra-apple's `icons/appicon/`; change them together.
+it by hand. The same script writes the launcher icon's layers,
+`res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` and
+`res/values/ic_launcher_background.xml`, from spectra's `icons/appicon/`
+(with `scripts/launcher-icon.py`): never edit them by hand either.
