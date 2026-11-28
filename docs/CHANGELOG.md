@@ -1,5 +1,36 @@
 # Changelog
 
+## Beta Commit 268
+
+- **A wallet's page has Tokens Held** (`WalletHeldTokensView.kt` new,
+  `WalletAction.HELD_TOKENS`, `Routes.AddHeldToken`; core's `walletHeldTokens`)
+  - It lists every token the address holds: a tracked one by its symbol, any
+    other as Unknown Token by its contract.
+  - Add to Known Tokens opens the token form with the network, standard and
+    contract fixed and the places the network reported filled in
+    (`AddCustomTokenPage` takes `editing` and `held`).
+- **A receive code is shared as its QR image with its text, and the
+  diagnostics bundle as its file** (`shareFile`, `shareQRCode`, a
+  `FileProvider` over `res/xml/shared_files.xml`; before: both as text, and
+  a bundle larger than a text share carries failed)
+- **An accepted send shows an ongoing notification until its outcome**
+  (`PlatformNotifications.startSendProgress`, `reconcileSendProgress`, the
+  low-importance `sends` channel; iOS shows a Live Activity)
+  - It shows the amount, the destination and the time since the send, and
+    the system removes it after an hour with no status.
+  - A terminal status removes it; where core sends no notification for the
+    outcome, it shows Sent or Send failed for five minutes.
+  - The launch and each return to the foreground settle the ones whose
+    transaction finished while the app was not running.
+- **String tables synced from spectra** (`assets/strings/`: eight sentences
+  new; `Aggressive`, `Balanced` and `Conservative` removed)
+- Docs: `ANDROID-UI.md` (component map, Notifications), `OPEN-ITEMS.md`
+  (Parity with spectra-apple removed).
+- Total: 16 .kt files changed (1 new), +312 −49 lines; asset files:
+  `assets/strings/` (3 tables); config files: `AndroidManifest.xml`,
+  `res/xml/shared_files.xml` (new); dependencies unchanged; `make lint`
+  passing; tests passing in `make test` 3 → 3 and `make test-device` 7 → 7.
+
 ## Beta Commit 267
 
 - **A chain or wallet badge is a rounded square, a coin or token badge a

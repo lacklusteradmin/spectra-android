@@ -35,7 +35,7 @@ document is the authority for how Android draws it.
 | `AllChainsSelectionView` | `AllChainsSelectionPage`: pushed, or drawn in place of a form that keeps what was typed |
 | `SecureField` for a wallet password | `WalletPasswordField` |
 | `Link`, `openURL` | `openExternalUrl` |
-| `ShareLink`, the share sheet | `shareText` |
+| `ShareLink`, the share sheet | `shareText`; `shareFile` for a file in `res/xml/shared_files.xml`'s paths, `shareQRCode` for a code's image with its text |
 | `SpectraTransientNotice` | `rememberNotice()`: a snackbar |
 | `ContentUnavailableView` | `SpectraEmptyStateCard` |
 | SF Symbol | A Material icon from `Icons.Outlined`, `Icons.Filled` for a selected tab |
@@ -127,5 +127,7 @@ card, `medium` an inner surface, `small` a control.
   above everything the app shows, as iOS covers the app with a window.
 - **Device authentication:** `BiometricPrompt` with strong biometrics or the
   screen lock, where iOS asks for Face ID, Touch ID or the passcode.
-- **Notifications:** a send is followed by a notification; there is no Live
-  Activity.
+- **Notifications:** an accepted send shows an ongoing notification until
+  core reports its outcome, where iOS shows a Live Activity; the outcome is a
+  notification of its own when core says it is worth one, and otherwise
+  stays on the ongoing one for five minutes.

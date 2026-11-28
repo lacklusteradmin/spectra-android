@@ -1,6 +1,7 @@
 package dev.spectra.components
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -60,6 +61,9 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import dev.spectra.models.AppLocalization
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.concurrent.Executors
 
 /** [text] as a QR code bitmap, [size] modules wide and black on white. */
@@ -76,6 +80,24 @@ fun qrCodeBitmap(text: String, size: Int = 512): Bitmap? = runCatching {
     }
     Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
 }.getOrNull()
+
+/**
+ * Share [text] with its QR code beside it as an image, as iOS shares a
+ * receive code; the text alone when the image cannot be written. `null`
+ * once the sheet is up; otherwise why it could not open.
+ */
+suspend fun shareQRCode(context: Context, text: String): String? {
+    val image = withContext(Dispatchers.IO) {
+        val bitmap = qrCodeBitmap(text) ?: return@withContext null
+        runCatching {
+            val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+            File(directory, "spectra-qr-code.png").apply {
+                outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }.getOrNull()
+    }
+    return if (image == null) shareText(context, text) else shareFile(context, image, "image/png", text = text)
+}
 
 /** A QR code for [text], on a white tile so it scans in dark mode too. */
 @Composable

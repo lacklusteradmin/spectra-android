@@ -14,7 +14,7 @@ import uniffi.spectra_core.TransactionStatus
 suspend fun AppState.retryUTXOTransactionStatus(transactionId: String): String = try {
     val change = bridge.ready().recheckTransactionStatus(transactionId)
     refreshTransactionProjection()
-    notifications.deliverPendingStatusChanges(listOf(change))
+    notifications.deliverPendingStatusChanges(listOf(change), amounts)
     when {
         change.statusChanged -> AppLocalization.format("Status updated: %@.", change.newStatus.localizedTitle)
         change.newStatus == TransactionStatus.PENDING ->

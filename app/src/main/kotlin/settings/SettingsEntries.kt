@@ -43,7 +43,8 @@ fun EntryProviderScope<Route>.settingsEntries() {
     entry<SettingsRoute.Contact> { AddressBookContactPage(it) }
     entry<SettingsRoute.KnownTokens> { TokenRegistrySettingsPage() }
     entry<Routes.TokenDetail> { TokenRegistryDetailPage(it) }
-    entry<SettingsRoute.TokenForm> { AddCustomTokenPage(it) }
+    entry<SettingsRoute.TokenForm> { AddCustomTokenPage(it, editing = it.editing, held = null) }
+    entry<Routes.AddHeldToken> { AddCustomTokenPage(it, editing = null, held = it) }
     entry<SettingsRoute.Appearance> { AppearanceSettingsPage() }
     entry<SettingsRoute.PriceAlerts> { PriceAlertsPage() }
     entry<SettingsRoute.LargeMovementAlerts> { LargeMovementAlertsSettingsPage() }

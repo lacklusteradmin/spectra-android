@@ -18,7 +18,7 @@ import dev.spectra.components.SpectraNavigationRow
 import dev.spectra.components.SpectraSearchField
 import dev.spectra.components.lazyRowGroup
 import dev.spectra.components.pageItem
-import dev.spectra.components.shareText
+import dev.spectra.components.shareFile
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.ChainCatalog
 import dev.spectra.models.displayName
@@ -29,9 +29,7 @@ import dev.spectra.settings.FormDividerInset
 import dev.spectra.settings.FormSection
 import dev.spectra.settings.FormTextRow
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import uniffi.spectra_core.Chain
 import java.io.File
 
@@ -90,19 +88,11 @@ internal fun DiagnosticsHubPage() {
         }
     }
 
-    // The bundle goes to the share sheet as text: the app shares no files.
+    // The bundle goes to the share sheet as the file it was written to.
     fun shareLastExport() {
-        val path = lastExportPath ?: return
-        scope.launch {
-            val file = File(path)
-            val text = withContext(Dispatchers.IO) { runCatching { file.readText() }.getOrNull() }
-            val failure = if (text == null) {
-                AppLocalization.string("Something went wrong. Try again.")
-            } else {
-                shareText(context, text, subject = file.name)
-            }
-            if (failure != null) diagnosticsNotice = AppLocalization.format("Export failed: %@", failure)
-        }
+        val file = lastExportPath?.let(::File) ?: return
+        val failure = shareFile(context, file, "application/json", subject = file.name)
+        if (failure != null) diagnosticsNotice = AppLocalization.format("Export failed: %@", failure)
     }
 
     SpectraLazyPage(title = AppLocalization.string("diagnostics.navigationTitle")) {

@@ -72,7 +72,7 @@ import dev.spectra.components.SpectraRowGroup
 import dev.spectra.components.SpectraShimmer
 import dev.spectra.components.groupedAddress
 import dev.spectra.components.secondaryText
-import dev.spectra.components.shareText
+import dev.spectra.components.shareQRCode
 import dev.spectra.components.spectraInsetFill
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AmountPresentation
@@ -271,7 +271,7 @@ internal fun ReceiveAddressPage() {
                 }
             }
             OutlinedButton(
-                onClick = { encoded?.let { shareText(context, it) } },
+                onClick = { encoded?.let { viewScope.launch { shareQRCode(context, it) } } },
                 enabled = address != null,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
