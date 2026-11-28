@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.spectra.app.AppState
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraLayout
@@ -35,6 +36,7 @@ import dev.spectra.models.artworkName
 import dev.spectra.models.chainName
 import dev.spectra.models.color
 import dev.spectra.models.displayName
+import dev.spectra.models.nativeChainBadge
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.Chain
@@ -87,7 +89,6 @@ internal fun SendCostRows(fee: String, total: String? = null) {
  */
 @Composable
 internal fun SendAmountSummaryView(
-    artworkName: String?,
     symbol: String,
     chain: Chain,
     amount: String,
@@ -114,7 +115,7 @@ internal fun SendAmountSummaryView(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                SendNetworkLabel(artworkName, symbol, chain)
+                SendNetworkLabel(chain)
             }
 
             // Every digit remains available during signing review, including
@@ -144,7 +145,7 @@ internal fun SendAmountSummaryView(
             }
 
             if (isReceipt) {
-                SendNetworkLabel(artworkName, symbol, chain)
+                SendNetworkLabel(chain)
             } else if (status != null) {
                 Row(
                     modifier = Modifier
@@ -166,17 +167,18 @@ internal fun SendAmountSummaryView(
 }
 
 @Composable
-private fun SendNetworkLabel(artworkName: String?, symbol: String, chain: Chain) {
+private fun SendNetworkLabel(chain: Chain) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
     ) {
         CoinBadge(
-            artworkName = artworkName,
-            fallbackText = symbol,
+            artworkName = nativeChainBadge(chain)?.artworkName,
+            fallbackText = chain.displayName,
             color = chain.color,
             size = 24.dp,
             modifier = Modifier.clearAndSetSemantics {},
+            kind = BadgeKind.CHAIN,
         )
         Text(chain.displayName, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
     }

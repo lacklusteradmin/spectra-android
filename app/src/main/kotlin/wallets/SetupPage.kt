@@ -38,6 +38,7 @@ import dev.spectra.app.AppState
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.readOrNull
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.FlowPageHeading
 import dev.spectra.components.SecureWindow
@@ -171,7 +172,7 @@ private fun SetupHeader(draft: WalletImportDraft, setupPage: WalletSetupPage, pa
         val entry = chain?.entry
         if (!draft.isEditingWallet && chain != null && entry != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs)) {
-                CoinBadge(entry.artworkName, entry.coinSymbol, entry.color.color, size = 20.dp)
+                CoinBadge(entry.artworkName, entry.coinSymbol, entry.color.color, size = 20.dp, kind = BadgeKind.CHAIN)
                 Text(
                     chain.displayName,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),

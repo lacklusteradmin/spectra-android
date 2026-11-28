@@ -52,6 +52,7 @@ import dev.spectra.app.LocalNavigator
 import dev.spectra.components.AddressEntryRow
 import dev.spectra.components.AllChainsSelectionPage
 import dev.spectra.components.ChainSelectionDescriptor
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.CopyButton
 import dev.spectra.components.SpectraBottomActionBar
@@ -233,7 +234,7 @@ private fun ChainRow(chain: Chain?, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
     ) {
-        CoinBadge(artwork, chainName, color, size = 34.dp)
+        CoinBadge(artwork, chainName, color, size = 34.dp, kind = BadgeKind.CHAIN)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
             Text(AppLocalization.string("Chain"), style = MaterialTheme.typography.bodySmall, color = secondaryText)
             Text(chainName, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
@@ -285,7 +286,7 @@ internal fun AddressBookContactPage(route: SettingsRoute.Contact) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
             ) {
-                CoinBadge(artwork, contact.chainName, color, size = 56.dp)
+                CoinBadge(artwork, contact.chainName, color, size = 56.dp, kind = BadgeKind.CHAIN)
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs)) {
                     Text(
                         contact.name,

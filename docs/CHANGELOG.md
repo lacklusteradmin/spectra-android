@@ -1,5 +1,30 @@
 # Changelog
 
+## Beta Commit 267
+
+- **A chain or wallet badge is a rounded square, a coin or token badge a
+  disc** (`BadgeKind`, `kind = BadgeKind.CHAIN` wherever the mark is a
+  chain's)
+  - A chain badge draws spectra's `icons/chain/` from `assets/chain/`
+    (before: the native coin's disc from `assets/crypto/`).
+  - A badge with no artwork falls back to its letter on its own shape, and
+    its shadow takes that shape (before: always a circle).
+- **Send's review shows the network's mark beside the network's name**
+  (`SendAmountSummaryView`; before: the coin's mark in review, the
+  network's while sending)
+- **`Chain.artworkName` removed** (`models/ChainRegistry.kt`; nothing read
+  it)
+- **`scripts/export-android-icons.sh` syncs and checks spectra's
+  `icons/chain/` into `assets/chain/`**
+- **Icons synced from spectra** (`assets/chain/` new, 92 icons; `arc`,
+  `robinhood` and `ton` removed from `assets/crypto/`)
+- Docs: `AGENTS.md` (Icons), `scripts/README.md`.
+- Total: 17 .kt files changed, +68 −45 lines; asset files:
+  `app/src/main/assets/chain/` (92 icons, new), 3 icons removed from
+  `assets/crypto/`; config files: `scripts/export-android-icons.sh`;
+  dependencies unchanged; `make lint` and `make build` passing; tests
+  passing in `make test` 3 → 3; `make test-device` not run.
+
 ## Beta Commit 266
 
 - **Crypto Wiki removed** (`wiki` package, `Routes.CryptoWiki` and

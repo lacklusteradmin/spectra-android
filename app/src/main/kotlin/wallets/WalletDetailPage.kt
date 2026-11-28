@@ -56,6 +56,7 @@ import dev.spectra.app.performCoreRefresh
 import dev.spectra.app.readOrNull
 import dev.spectra.app.reportCommandError
 import dev.spectra.components.BalanceText
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.CopyButton
 import dev.spectra.components.SpectraCard
@@ -204,7 +205,7 @@ private fun WalletHeroCard(app: AppState, wallet: WalletState, ensName: String?)
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
-            CoinBadge(artwork, wallet.familyName, badgeColor, size = 56.dp)
+            CoinBadge(artwork, wallet.familyName, badgeColor, size = 56.dp, kind = BadgeKind.CHAIN)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
                     Text(
