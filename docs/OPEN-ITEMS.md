@@ -2,17 +2,6 @@
 
 Remaining app work. Core's is spectra's `docs/OPEN-ITEMS.md`.
 
-## Parity with spectra-apple
-
-- **Sharing a file.** A receive request's QR image and a diagnostics bundle
-  are shared as text: sharing the file itself needs a `FileProvider` in the
-  manifest and its paths in `res/xml`. A very large bundle can exceed what a
-  text share carries, and then the export reports the failure.
-- **A send's progress outside the app.** iOS follows a send in a Live
-  Activity; here only the notification core asks for when it confirms or
-  fails. An ongoing notification for a pending send is the Android
-  counterpart, if wanted.
-
 ## Tests and checks
 
 - **Tests.** The instrumented tests cover the secret store, core loading

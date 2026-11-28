@@ -63,6 +63,7 @@ private fun WalletToolPage(wallet: WalletState, action: WalletAction) {
         WalletAction.MULTISIG -> WalletMultisigView(wallet)
         WalletAction.SCAN_BLOCKS -> WalletBlockScanView(wallet)
         WalletAction.COINS -> WalletCoinsView(wallet)
+        WalletAction.HELD_TOKENS -> WalletHeldTokensView(wallet)
         WalletAction.TOKEN_APPROVALS -> WalletApprovalsView(wallet)
         WalletAction.NFTS -> WalletNftsView(wallet)
         WalletAction.SHIELDED_FUNDS -> WalletShieldedFundsView(wallet)

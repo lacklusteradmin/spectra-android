@@ -17,6 +17,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
+import dev.spectra.app.Route
+import dev.spectra.app.Routes
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraStepper
 import dev.spectra.components.breakableAnywhere
@@ -29,31 +31,35 @@ import dev.spectra.models.displayName
 import dev.spectra.models.entry
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.Chain
+import uniffi.spectra_core.TokenDeploymentEntry
 import uniffi.spectra_core.TokenStandard
 
 /**
  * Teaching the wallet a token the catalog does not ship, or editing one it
- * was taught. A token keeps the network and protocol it was added under.
+ * was taught. A token keeps the network and protocol it was added under; one
+ * a wallet [held] takes them, its contract and its places from the network,
+ * and only its name, symbol and price sources are the user's to give.
  */
 @Composable
-internal fun AddCustomTokenPage(route: SettingsRoute.TokenForm) {
+internal fun AddCustomTokenPage(route: Route, editing: TokenDeploymentEntry?, held: Routes.AddHeldToken?) {
     val tokens = LocalAppState.current.tokenPreferences
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
-    val editing = route.editing
     var selectedChain by rememberSaveable {
-        mutableStateOf(if (editing != null) editing.hostingChain else ChainCatalog.tokenHostingChains.firstOrNull())
+        mutableStateOf(if (editing != null) editing.hostingChain else held?.chain ?: ChainCatalog.tokenHostingChains.firstOrNull())
     }
     // The protocol the token is added under. Chosen, not guessed, where the
     // network has several: an ERC-20 and a BEP-20 contract look alike, and a
     // TRC-10 ID is not a TRC-20 address.
-    var selectedStandard by rememberSaveable { mutableStateOf(editing?.tokenStandard) }
+    var selectedStandard by rememberSaveable { mutableStateOf(editing?.tokenStandard ?: held?.token?.standard) }
     var symbolInput by rememberSaveable { mutableStateOf(editing?.symbol ?: "") }
     var nameInput by rememberSaveable { mutableStateOf(editing?.name ?: "") }
-    var identifierInput by rememberSaveable { mutableStateOf(editing?.contract ?: "") }
+    var identifierInput by rememberSaveable { mutableStateOf(editing?.contract ?: held?.token?.contract ?: "") }
     var coingeckoIdInput by rememberSaveable { mutableStateOf(editing?.coingeckoId ?: "") }
     var coinpaprikaIdInput by rememberSaveable { mutableStateOf(editing?.coinpaprikaId ?: "") }
-    var decimalsInput by rememberSaveable { mutableStateOf(editing?.decimals?.toLong() ?: 6L) }
+    var decimalsInput by rememberSaveable {
+        mutableStateOf(editing?.decimals?.toLong() ?: held?.token?.decimals?.toLong() ?: 6L)
+    }
     var formMessage by rememberSaveable {
         mutableStateOf(
             if (editing != null && editing.hostingChain == null) AppLocalization.string("That network cannot hold tokens.") else null,
@@ -100,19 +106,22 @@ internal fun AddCustomTokenPage(route: SettingsRoute.TokenForm) {
     ) {
         FormSection(
             title = AppLocalization.string("Network"),
-            footer = if (editing == null && standards.size > 1) {
+            footer = if (editing == null && held == null && standards.size > 1) {
                 AppLocalization.string("This network has more than one token standard. Choose the one the token was issued under.")
             } else {
                 null
             },
         ) {
-            if (editing != null) {
-                row { FormValueRow(AppLocalization.string("Network"), editing.chainId.displayName) }
-                row { FormValueRow(AppLocalization.string("Standard"), editing.tokenStandard?.displayName ?: "") }
+            val fixedIdentity = editing?.let { Triple(it.chainId, it.tokenStandard, it.contract) }
+                ?: held?.let { Triple(it.chain, it.token.standard, it.token.contract) }
+            if (fixedIdentity != null) {
+                val (chain, fixedStandard, contract) = fixedIdentity
+                row { FormValueRow(AppLocalization.string("Network"), chain.displayName) }
+                row { FormValueRow(AppLocalization.string("Standard"), fixedStandard?.displayName ?: "") }
                 row {
                     SelectionContainer(Modifier.spectraRowPadding()) {
                         Text(
-                            breakableAnywhere(editing.contract),
+                            breakableAnywhere(contract),
                             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                             color = secondaryText,
                         )

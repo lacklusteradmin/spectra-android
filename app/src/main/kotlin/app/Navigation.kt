@@ -8,6 +8,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.WalletAction
+import uniffi.spectra_core.WalletHeldToken
 
 /**
  * A destination on a tab's back stack. A feature defines the routes inside
@@ -47,8 +48,8 @@ object Routes {
     data class WalletStaking(val walletId: String) : Route
 
     /**
-     * A wallet tool: multisig, block scan, coins, approvals, NFTs, shielded
-     * or MWEB funds, the network account, access keys, token storage, coin
+     * A wallet tool: multisig, block scan, coins, held tokens, approvals,
+     * NFTs, shielded or MWEB funds, the network account, access keys, token storage, coin
      * objects, token accounts, trust lines, and signing or verifying a
      * message.
      */
@@ -69,6 +70,12 @@ object Routes {
 
     /** A known token's detail in the token registry, by its token id: from an asset group. */
     data class TokenDetail(val tokenId: String) : Route
+
+    /**
+     * The token form on a token a wallet on [chain] holds that the token list
+     * lacks: from the wallet's held tokens.
+     */
+    data class AddHeldToken(val chain: Chain, val token: WalletHeldToken) : Route
 
     /** The form that adds a custom endpoint for [chain]: from settings and from wallet setup. */
     data class AddCustomEndpoint(val chain: Chain) : Route

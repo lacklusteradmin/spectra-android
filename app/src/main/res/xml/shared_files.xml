@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the share sheet may read: the files the app writes to its cache to
+     hand on, a receive code's image and the diagnostics bundle. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+    <cache-path name="diagnostics" path="diagnostics/" />
+</paths>

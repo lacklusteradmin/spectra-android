@@ -208,8 +208,8 @@ suspend fun AppState.broadcastPreparedSend() {
 
 /**
  * Application completion is independent of the originating form's lifetime.
- * There is no Live Activity on Android: a send is followed by its status
- * notifications, which need the permission asked for here.
+ * An accepted send shows an ongoing notification until core reports its
+ * outcome; both need the permission asked for here.
  */
 suspend fun AppState.handleBroadcastCompletion(submitted: SendArtifact) {
     refreshTransactionProjection()
@@ -217,6 +217,7 @@ suspend fun AppState.handleBroadcastCompletion(submitted: SendArtifact) {
     // composer or the bounded history summary.
     val transaction = readOrNull { bridge.ready().transaction(submitted.id) }
     if (transaction != null && submitted.attempts.any { it.outcome == SubmissionOutcome.ACCEPTED }) {
+        notifications.startSendProgress(transaction, amounts)
         notifications.requestPermissionAfterSend(committedAppSettings)
         // Broadcast acceptance alone does not establish confirmation.
         performCoreRefresh(AppRefreshIntent.AfterSend(transaction.chainId))

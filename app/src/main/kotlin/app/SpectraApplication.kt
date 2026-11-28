@@ -35,8 +35,14 @@ private class AppActivityObserver(private val app: AppState) : DefaultLifecycleO
 
     override fun onStart(owner: LifecycleOwner) {
         app.setAppIsActive(true)
-        // The first start is the launch, whose refresh is the engine's first tick.
-        if (hasBeenActive) app.scope.launch { app.refreshForForegroundIfNeeded() }
+        // The first start is the launch, whose refresh is the engine's first
+        // tick; only the send notifications left from a previous run need
+        // settling.
+        if (hasBeenActive) {
+            app.scope.launch { app.refreshForForegroundIfNeeded() }
+        } else {
+            app.scope.launch { app.notifications.reconcileSendProgress(app.amounts) }
+        }
         hasBeenActive = true
     }
 

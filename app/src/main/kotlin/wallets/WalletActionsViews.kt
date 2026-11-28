@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Toll
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -79,6 +80,7 @@ val WalletAction.title: String
             WalletAction.STAKE -> "Staking"
             WalletAction.SCAN_BLOCKS -> "Sync Local Wallet"
             WalletAction.COINS -> "Addresses and Coins"
+            WalletAction.HELD_TOKENS -> "Tokens Held"
             WalletAction.TOKEN_APPROVALS -> "Token Approvals"
             WalletAction.NFTS -> "NFTs"
             WalletAction.SHIELDED_FUNDS -> "Shielded Funds"
@@ -119,6 +121,7 @@ val WalletAction.icon: ImageVector
         WalletAction.STAKE -> Icons.Outlined.Savings
         WalletAction.SCAN_BLOCKS -> Icons.Outlined.Layers
         WalletAction.COINS -> Icons.AutoMirrored.Outlined.ListAlt
+        WalletAction.HELD_TOKENS -> Icons.Outlined.Toll
         WalletAction.TOKEN_APPROVALS -> Icons.Outlined.VerifiedUser
         WalletAction.NFTS -> Icons.Outlined.Collections
         WalletAction.SHIELDED_FUNDS -> Icons.Outlined.VisibilityOff

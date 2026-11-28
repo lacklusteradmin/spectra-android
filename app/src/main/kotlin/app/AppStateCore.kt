@@ -247,6 +247,7 @@ fun AppState.setAppIsActive(isActive: Boolean) {
 
 suspend fun AppState.refreshForForegroundIfNeeded() {
     performCoreRefresh(AppRefreshIntent.Foreground)
+    notifications.reconcileSendProgress(amounts)
 }
 
 // ── Maintenance ──────────────────────────────────────────────────────────
@@ -266,7 +267,7 @@ suspend fun AppState.performCoreRefresh(intent: AppRefreshIntent): Boolean = try
 suspend fun AppState.adoptRefreshResult(result: AppRefreshResult): Boolean {
     val portfolioRead = rebuildWalletDerivedStateFromCore()
     val historyRead = if (result.transactionsChanged) refreshTransactionProjection() else true
-    result.pending?.let { notifications.deliverPendingStatusChanges(it.changes) }
+    result.pending?.let { notifications.deliverPendingStatusChanges(it.changes, amounts) }
     lastPendingTransactionRefreshAt = result.pendingCheckedAtUnix
     if (result.transactionsChanged) sendFlow.updateVerificationNotice()
     if (result.diagnosticsChanged) diagnostics.loadFromSQLite()

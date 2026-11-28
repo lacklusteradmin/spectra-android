@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.PersistableBundle
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -87,6 +88,7 @@ import uniffi.spectra_core.ChainTag
 import uniffi.spectra_core.SendArtifact
 import uniffi.spectra_core.chainMatchesSearch
 import uniffi.spectra_core.readScannedAddress
+import java.io.File
 
 // ── Clipboard ────────────────────────────────────────────────────────────
 
@@ -209,6 +211,32 @@ fun shareText(context: Context, text: String, subject: String? = null): String? 
     null
 } catch (error: RuntimeException) {
     // Nothing to share with, or a payload larger than the system hands on.
+    error.localizedMessage ?: error.toString()
+}
+
+/**
+ * Hand [file], one of those `res/xml/shared_files.xml` names, to the system
+ * share sheet, with [text] beside it for a destination that takes both, as
+ * iOS's share sheet takes a receive code's image and its text. `null` once
+ * the sheet is up; otherwise why it could not open.
+ */
+fun shareFile(context: Context, file: File, mimeType: String, text: String? = null, subject: String? = null): String? = try {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_STREAM, uri)
+        if (text != null) putExtra(Intent.EXTRA_TEXT, text)
+        if (subject != null) putExtra(Intent.EXTRA_SUBJECT, subject)
+        // The chooser previews and grants what the clip names.
+        clipData = ClipData.newRawUri(file.name, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(
+        Intent.createChooser(send, AppLocalization.string("Share")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+    null
+} catch (error: RuntimeException) {
+    // Nothing to share with, or a file outside the shared paths.
     error.localizedMessage ?: error.toString()
 }
 
