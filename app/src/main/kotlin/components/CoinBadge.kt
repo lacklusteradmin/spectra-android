@@ -32,37 +32,48 @@ import androidx.compose.ui.unit.sp
 import com.caverock.androidsvg.SVG
 
 /**
- * Core's crypto icon library, shipped as the SVGs in `assets/crypto/` that
- * `scripts/export-android-icons.sh` syncs. An artwork name is a file name
- * without its extension. Parsed once per artwork and kept as a [Picture].
+ * What a badge stands for, which sets its shape and the icon library it draws
+ * from: [COIN] a coin or token on a disc, from `assets/crypto/`; [CHAIN] a
+ * chain, or a wallet by its chain, on a rounded square, from `assets/chain/`,
+ * so a chain is not drawn like its native coin.
+ */
+enum class BadgeKind(val library: String) { COIN("crypto"), CHAIN("chain") }
+
+/**
+ * Core's icon libraries, shipped as the SVGs in `assets/crypto/` and
+ * `assets/chain/` that `scripts/export-android-icons.sh` syncs. An artwork
+ * name is a file name without its extension. Parsed once per artwork and kept
+ * as a [Picture].
  */
 object CryptoArtwork {
     private val cache = LruCache<String, Picture>(64)
-    private var names: Set<String>? = null
+    private val names = mutableMapOf<String, Set<String>>()
 
-    /** Whether the library has `name`. */
-    fun exists(context: Context, name: String): Boolean {
+    /** Whether [library] has `name`. */
+    fun exists(context: Context, library: String, name: String): Boolean {
         if (name.isEmpty()) return false
-        val known = names ?: (context.assets.list("crypto")?.map { it.removeSuffix(".svg") }?.toSet() ?: emptySet())
-            .also { names = it }
+        val known = names.getOrPut(library) {
+            context.assets.list(library)?.map { it.removeSuffix(".svg") }?.toSet() ?: emptySet()
+        }
         return name in known
     }
 
     /** The artwork drawn at its own 64×64 size, or `null` when there is none. */
-    fun picture(context: Context, name: String): Picture? {
-        if (!exists(context, name)) return null
-        cache[name]?.let { return it }
+    fun picture(context: Context, library: String, name: String): Picture? {
+        if (!exists(context, library, name)) return null
+        val key = "$library/$name"
+        cache[key]?.let { return it }
         val picture = runCatching {
-            context.assets.open("crypto/$name.svg").use { SVG.getFromInputStream(it) }.renderToPicture(64, 64)
+            context.assets.open("$key.svg").use { SVG.getFromInputStream(it) }.renderToPicture(64, 64)
         }.getOrNull() ?: return null
-        cache.put(name, picture)
+        cache.put(key, picture)
         return picture
     }
 }
 
 /**
- * Chain or token badge: the bundled artwork when there is one, otherwise a
- * circle in [color] with the first letter of [fallbackText].
+ * Coin, token, chain or wallet badge: the bundled artwork when there is one,
+ * otherwise [kind]'s shape in [color] with the first letter of [fallbackText].
  */
 @Composable
 fun CoinBadge(
@@ -71,12 +82,18 @@ fun CoinBadge(
     color: Color,
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
+    kind: BadgeKind = BadgeKind.COIN,
 ) {
     val context = LocalContext.current
-    val picture = remember(artworkName) { artworkName?.let { CryptoArtwork.picture(context, it) } }
+    val picture = remember(artworkName, kind) { artworkName?.let { CryptoArtwork.picture(context, kind.library, it) } }
+    // The chain artwork's own tile has a corner of 0.225 of the side.
+    val shape = when (kind) {
+        BadgeKind.COIN -> CircleShape
+        BadgeKind.CHAIN -> RoundedCornerShape(size * 0.225f)
+    }
     val shadowed = modifier
         .size(size)
-        .shadow(elevation = 3.dp, shape = CircleShape, ambientColor = color.copy(alpha = 0.18f), spotColor = color.copy(alpha = 0.18f))
+        .shadow(elevation = 3.dp, shape = shape, ambientColor = color.copy(alpha = 0.18f), spotColor = color.copy(alpha = 0.18f))
     if (picture != null) {
         Canvas(modifier = shadowed) {
             drawIntoCanvas { canvas ->
@@ -91,7 +108,7 @@ fun CoinBadge(
         val letter = fallbackText.firstOrNull()?.uppercase() ?: "?"
         Box(
             modifier = shadowed
-                .clip(CircleShape)
+                .clip(shape)
                 .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.75f)))),
             contentAlignment = Alignment.Center,
         ) {

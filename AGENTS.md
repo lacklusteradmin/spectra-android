@@ -185,9 +185,13 @@ A sentence goes in all three languages, `en`, `zh-Hans` and `zh-Hant`;
 
 ## Icons
 
-`app/src/main/assets/crypto/` is core's crypto icon library, synced by
-`scripts/export-android-icons.sh` from spectra's `icons/crypto/`: never edit
-it by hand. The same script writes the launcher icon's layers,
+`app/src/main/assets/crypto/` and `app/src/main/assets/chain/` are core's
+icon libraries, synced by `scripts/export-android-icons.sh` from spectra's
+`icons/crypto/` and `icons/chain/`: never edit them by hand. `CoinBadge` draws
+a coin or token on a disc from `crypto/`, and a chain, or a wallet by its
+chain, on a rounded square from `chain/` (`kind = BadgeKind.CHAIN`): a badge
+whose mark comes from a chain (`nativeChainBadge`, a `ChainEntry`) is a chain
+badge. The same script writes the launcher icon's layers,
 `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` and
 `res/values/ic_launcher_background.xml`, from spectra's `icons/appicon/`
 (with `scripts/launcher-icon.py`): never edit them by hand either.

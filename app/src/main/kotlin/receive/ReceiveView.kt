@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import dev.spectra.app.AppState
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.readOrNull
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.CopyButton
 import dev.spectra.components.FlowPageHeading
@@ -329,7 +330,7 @@ private fun ReceiveAddressHero(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
                 if (coin != null) {
                     val badge = nativeChainBadge(coin.chainId)
-                    CoinBadge(badge?.artworkName, coin.chainName, badge?.color ?: coin.color, size = 36.dp)
+                    CoinBadge(badge?.artworkName, coin.chainName, badge?.color ?: coin.color, size = 36.dp, kind = BadgeKind.CHAIN)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
                     Text(wallet?.name ?: AppLocalization.string("Wallet"), style = MaterialTheme.typography.titleMedium)

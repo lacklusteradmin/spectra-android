@@ -666,7 +666,7 @@ fun ChainSelectionRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
     ) {
-        CoinBadge(descriptor.artworkName, descriptor.symbol, descriptor.color, size = 36.dp)
+        CoinBadge(descriptor.artworkName, descriptor.symbol, descriptor.color, size = 36.dp, kind = BadgeKind.CHAIN)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
             Text(
                 descriptor.title,

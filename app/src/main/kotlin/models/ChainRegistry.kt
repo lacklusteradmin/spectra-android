@@ -96,9 +96,6 @@ val Chain.searchKeywords: List<String> get() = entry?.searchKeywords ?: emptyLis
 /** The chain's catalog colour. */
 val Chain.color: Color get() = entry?.color?.color ?: Color.Gray
 
-/** The chain's artwork in the crypto icon library. */
-val Chain.artworkName: String get() = entry?.artworkName ?: ""
-
 /** A chain's network artwork and catalog colour, as a badge draws them. */
 data class ChainBadge(val artworkName: String?, val color: Color) {
     companion object {

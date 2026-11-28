@@ -59,7 +59,6 @@ import dev.spectra.models.explorerLink
 import dev.spectra.models.coinSymbol
 import dev.spectra.models.localizedFailureReason
 import dev.spectra.models.localizedTitle
-import dev.spectra.models.nativeChainBadge
 import dev.spectra.models.reviewWarningMessages
 import uniffi.spectra_core.AssetTransferTerms
 import uniffi.spectra_core.SendArtifact
@@ -88,7 +87,6 @@ internal fun SendStagesView(progress: SendProgress) {
 
     if (!hasFinalHistoryStatus) StageProgress(artifact)
     SendAmountSummaryView(
-        artworkName = nativeChainBadge(artifact.chainId)?.artworkName,
         symbol = artifact.symbol,
         chain = artifact.chainId,
         amount = artifact.amount,

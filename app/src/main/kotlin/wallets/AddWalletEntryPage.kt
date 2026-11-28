@@ -40,6 +40,7 @@ import dev.spectra.app.LocalNavigator
 import dev.spectra.app.readOrNull
 import dev.spectra.components.AllChainsSelectionPage
 import dev.spectra.components.ChainSelectionDescriptor
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraLayout
@@ -146,7 +147,7 @@ internal fun WalletSetupMethodsPage(route: WalletSetupMethodsRoute) {
     ) {
         ChainSelectionDescriptor.of(chain)?.let { row ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
-                CoinBadge(row.artworkName, row.symbol, row.color, size = 48.dp)
+                CoinBadge(row.artworkName, row.symbol, row.color, size = 48.dp, kind = BadgeKind.CHAIN)
                 Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
                     Text(row.title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
                     Text(row.tagLine, style = MaterialTheme.typography.bodyMedium, color = secondaryText)

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.CopyButton
 import dev.spectra.components.SpectraEmptyStateCard
@@ -90,7 +91,7 @@ private fun AddressBookContactRow(entry: AddressBookEntry, onOpen: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
-            CoinBadge(artwork, entry.chainName, color, size = 36.dp)
+            CoinBadge(artwork, entry.chainName, color, size = 36.dp, kind = BadgeKind.CHAIN)
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
                 Text(entry.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(entry.subtitleText, style = MaterialTheme.typography.bodySmall, color = secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)

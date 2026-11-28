@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.spectra.components.BadgeKind
 import dev.spectra.components.CoinBadge
 import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraDivider
@@ -56,7 +57,7 @@ private fun ChainHeroCard(entry: ChainEntry) {
             verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
-                CoinBadge(artworkName = entry.artworkName, fallbackText = entry.coinSymbol, color = tint, size = 52.dp)
+                CoinBadge(artworkName = entry.artworkName, fallbackText = entry.coinSymbol, color = tint, size = 52.dp, kind = BadgeKind.CHAIN)
                 Text(entry.name, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
             }
             Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
