@@ -14,11 +14,13 @@ import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Preview
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -107,7 +109,7 @@ internal fun AddWalletEntryPage() {
  * One network's ways of adding a wallet, as core's setup descriptor lists
  * them, each with the formats it accepts there. Opened from a watched
  * wallet's page, the ways of giving that wallet its keys instead, as core
- * offers them for it.
+ * offers them for it. Its info button says what the network is.
  */
 @Composable
 internal fun WalletSetupMethodsPage(route: WalletSetupMethodsRoute) {
@@ -134,7 +136,14 @@ internal fun WalletSetupMethodsPage(route: WalletSetupMethodsRoute) {
     }
 
     // The header names the network; the bar would say it a second time.
-    SpectraPage(title = if (upgradingId == null) "" else WalletAction.ADD_KEYS.title) {
+    SpectraPage(
+        title = if (upgradingId == null) "" else WalletAction.ADD_KEYS.title,
+        actions = {
+            IconButton(onClick = { navigator.push(ChainDetailRoute(chain)) }) {
+                Icon(Icons.Outlined.Info, contentDescription = AppLocalization.string("Network Details"))
+            }
+        },
+    ) {
         ChainSelectionDescriptor.of(chain)?.let { row ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
                 CoinBadge(row.artworkName, row.symbol, row.color, size = 48.dp)

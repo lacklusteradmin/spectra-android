@@ -19,7 +19,7 @@ do the same.
 | `app` | `AppState` and its adopters, the `WalletServiceBridge` and how a coroutine calls core (`CoreCalls.kt`), the Keystore secret store, navigation, device services, the activity and the root composable |
 | `models` | Display helpers on core's records, `AmountPresentation`, `AppLocalization` and the catalogs read once from core |
 | `components` | The theme, layout tokens and shared composables |
-| `dashboard`, `wallets`, `wallets.tools`, `send`, `receive`, `history`, `settings`, `staking`, `diagnostics`, `wiki` | One feature each, its state beside its screens |
+| `dashboard`, `wallets`, `wallets.tools`, `send`, `receive`, `history`, `settings`, `staking`, `diagnostics` | One feature each, its state beside its screens |
 
 A file is named after its type, or after its topic for a file of extension
 functions (`AppStateSendFlow.kt`).

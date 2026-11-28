@@ -1,4 +1,4 @@
-package dev.spectra.wiki
+package dev.spectra.wallets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,71 +16,67 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.spectra.components.CoinBadge
 import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraDivider
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
+import dev.spectra.components.SpectraTagRow
 import dev.spectra.components.SpectraValueRow
 import dev.spectra.components.secondaryText
 import dev.spectra.models.AppLocalization
-import dev.spectra.models.CoreReferenceTables
+import dev.spectra.models.color
 import dev.spectra.models.displayName
-import dev.spectra.models.id
+import dev.spectra.models.entry
 import dev.spectra.models.title
 import uniffi.spectra_core.Chain
-import uniffi.spectra_core.ChainWikiEntry
+import uniffi.spectra_core.ChainEntry
 
 /**
- * A chain's own page, one level down from the coin that runs on it.
- *
- * The wiki is indexed by coin. This is what has no coin to belong to: ten
- * chains share ETH, so "Base is an optimistic rollup" cannot live on ETH's
- * page. Reached from the wiki's Chains section and a held asset's lives-on
- * rows.
+ * What a chain is, for a reader, opened from the network's page in Add
+ * Wallet. A testnet shows its mainnet's description, as core gives it.
  */
 @Composable
-internal fun ChainWikiDetailScreen(chain: Chain) {
-    val entry = CoreReferenceTables.chainWiki.firstOrNull { it.id == chain.id }
+internal fun ChainDetailPage(chain: Chain) {
+    val entry = chain.entry
     SpectraPage(title = entry?.name ?: chain.displayName) {
-        if (entry == null) {
-            WikiPageMissingCard()
-        } else {
-            ChainWikiHeroCard(entry)
-            ChainWikiIdentityCard(entry)
+        if (entry != null) {
+            ChainHeroCard(entry)
+            ChainIdentityCard(entry)
         }
     }
 }
 
 @Composable
-private fun ChainWikiHeroCard(chain: ChainWikiEntry) {
-    val face = chain.face
+private fun ChainHeroCard(entry: ChainEntry) {
+    val tint = entry.color.color
     SpectraCard(elevated = true) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l),
             verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
-                WikiCoinBadge(face, size = 52.dp)
-                Text(chain.name, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
+                CoinBadge(artworkName = entry.artworkName, fallbackText = entry.coinSymbol, color = tint, size = 52.dp)
+                Text(entry.name, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
             }
-            Text(chain.comment, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
-            if (chain.tags.isNotEmpty()) WikiTagRow(chain.tags.map { it.title }, face.color)
+            Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
+            SpectraTagRow(entry.tags.map { it.title }, tint)
         }
     }
 }
 
 @Composable
-private fun ChainWikiIdentityCard(chain: ChainWikiEntry) {
+private fun ChainIdentityCard(entry: ChainEntry) {
     SpectraCard {
         Column(
             modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l),
             verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
-            SpectraValueRow(label = AppLocalization.string("Family"), value = chain.family, icon = Icons.Outlined.Link)
+            SpectraValueRow(label = AppLocalization.string("Family"), value = entry.family, icon = Icons.Outlined.Link)
             SpectraDivider()
-            SpectraValueRow(label = AppLocalization.string("Consensus"), value = chain.consensus, icon = Icons.Outlined.VerifiedUser)
+            SpectraValueRow(label = AppLocalization.string("Consensus"), value = entry.consensus, icon = Icons.Outlined.VerifiedUser)
             SpectraDivider()
-            SpectraValueRow(label = AppLocalization.string("State Model"), value = chain.stateModel, icon = Icons.Outlined.Storage)
+            SpectraValueRow(label = AppLocalization.string("State Model"), value = entry.stateModel, icon = Icons.Outlined.Storage)
         }
     }
 }

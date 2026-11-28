@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -142,7 +141,6 @@ internal fun SettingsPage() {
             row {
                 SettingsLinkRow(AppLocalization.string("Where can I buy crypto?"), Icons.Outlined.CreditCard, { navigator.push(SettingsRoute.BuyCryptoHelp) })
             }
-            row { SettingsLinkRow(AppLocalization.string("Crypto Wiki"), Icons.AutoMirrored.Outlined.LibraryBooks, { navigator.push(Routes.CryptoWiki) }) }
             row {
                 // Leaves the app for the support page, so it ends in the
                 // outward arrow rather than a chevron.

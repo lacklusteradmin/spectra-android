@@ -11,6 +11,7 @@ fun EntryProviderScope<Route>.walletsEntries() {
     entry<Routes.AddWallet> { AddWalletEntryPage() }
     entry<Routes.WalletDetail> { route -> WalletDetailPage(route.walletId) }
     entry<WalletSetupMethodsRoute> { route -> WalletSetupMethodsPage(route) }
+    entry<ChainDetailRoute> { route -> ChainDetailPage(route.chain) }
     entry<FundsFinderRoute> { route -> FundsFinderPage(route) }
     entry<FundsFinderImportAllRoute> { route -> ImportAllFoundPage(route) }
     entry<WalletSetupRoute> { route -> WalletSetupPageScreen(route) }
@@ -33,6 +34,9 @@ internal data class WalletSetupMethodsRoute(
     val upgradingWalletId: String? = null,
     val upgradeNote: String = "",
 ) : Route
+
+/** What [chain] is: from a network's ways of adding a wallet. */
+internal data class ChainDetailRoute(val chain: Chain) : Route
 
 /**
  * Funds Finder. The scan's state lives with the page on the stack: the import

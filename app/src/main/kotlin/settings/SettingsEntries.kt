@@ -5,7 +5,7 @@ import dev.spectra.app.Route
 import dev.spectra.app.Routes
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.EndpointDirectoryEntry
-import uniffi.spectra_core.TokenPreferenceEntry
+import uniffi.spectra_core.TokenDeploymentEntry
 
 /**
  * The pages under the settings tab that only settings opens. The ones other
@@ -21,7 +21,7 @@ internal sealed interface SettingsRoute : Route {
     data object KnownTokens : SettingsRoute
 
     /** The token form: a new custom token, or [editing] one. */
-    data class TokenForm(val editing: TokenPreferenceEntry? = null) : SettingsRoute
+    data class TokenForm(val editing: TokenDeploymentEntry? = null) : SettingsRoute
     data object Appearance : SettingsRoute
     data object PriceAlerts : SettingsRoute
     data object LargeMovementAlerts : SettingsRoute

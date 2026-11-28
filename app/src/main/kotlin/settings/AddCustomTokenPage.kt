@@ -47,13 +47,13 @@ internal fun AddCustomTokenPage(route: SettingsRoute.TokenForm) {
     // The protocol the token is added under. Chosen, not guessed, where the
     // network has several: an ERC-20 and a BEP-20 contract look alike, and a
     // TRC-10 ID is not a TRC-20 address.
-    var selectedStandard by rememberSaveable { mutableStateOf(editing?.token?.tokenStandard) }
-    var symbolInput by rememberSaveable { mutableStateOf(editing?.token?.symbol ?: "") }
-    var nameInput by rememberSaveable { mutableStateOf(editing?.token?.name ?: "") }
-    var identifierInput by rememberSaveable { mutableStateOf(editing?.token?.contract ?: "") }
-    var coingeckoIdInput by rememberSaveable { mutableStateOf(editing?.token?.coingeckoId ?: "") }
-    var coinpaprikaIdInput by rememberSaveable { mutableStateOf(editing?.token?.coinpaprikaId ?: "") }
-    var decimalsInput by rememberSaveable { mutableStateOf(editing?.token?.decimals?.toLong() ?: 6L) }
+    var selectedStandard by rememberSaveable { mutableStateOf(editing?.tokenStandard) }
+    var symbolInput by rememberSaveable { mutableStateOf(editing?.symbol ?: "") }
+    var nameInput by rememberSaveable { mutableStateOf(editing?.name ?: "") }
+    var identifierInput by rememberSaveable { mutableStateOf(editing?.contract ?: "") }
+    var coingeckoIdInput by rememberSaveable { mutableStateOf(editing?.coingeckoId ?: "") }
+    var coinpaprikaIdInput by rememberSaveable { mutableStateOf(editing?.coinpaprikaId ?: "") }
+    var decimalsInput by rememberSaveable { mutableStateOf(editing?.decimals?.toLong() ?: 6L) }
     var formMessage by rememberSaveable {
         mutableStateOf(
             if (editing != null && editing.hostingChain == null) AppLocalization.string("That network cannot hold tokens.") else null,
@@ -107,12 +107,12 @@ internal fun AddCustomTokenPage(route: SettingsRoute.TokenForm) {
             },
         ) {
             if (editing != null) {
-                row { FormValueRow(AppLocalization.string("Network"), editing.token.chainId.displayName) }
-                row { FormValueRow(AppLocalization.string("Standard"), editing.token.tokenStandard?.displayName ?: "") }
+                row { FormValueRow(AppLocalization.string("Network"), editing.chainId.displayName) }
+                row { FormValueRow(AppLocalization.string("Standard"), editing.tokenStandard?.displayName ?: "") }
                 row {
                     SelectionContainer(Modifier.spectraRowPadding()) {
                         Text(
-                            breakableAnywhere(editing.token.contract),
+                            breakableAnywhere(editing.contract),
                             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                             color = secondaryText,
                         )

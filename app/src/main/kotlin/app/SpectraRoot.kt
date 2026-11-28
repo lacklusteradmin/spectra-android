@@ -72,7 +72,6 @@ import dev.spectra.settings.settingsEntries
 import dev.spectra.staking.stakingEntries
 import dev.spectra.wallets.tools.walletToolsEntries
 import dev.spectra.wallets.walletsEntries
-import dev.spectra.wiki.wikiEntries
 import kotlinx.coroutines.launch
 
 /**
@@ -162,7 +161,6 @@ private fun MainTabs(app: AppState) {
                         historyEntries()
                         settingsEntries()
                         diagnosticsEntries()
-                        wikiEntries()
                     },
                 )
             }
