@@ -58,9 +58,9 @@ internal fun AssetGroupDetailScreen(assetGroupId: String) {
         title = assetGroup?.symbol ?: "",
         onRefresh = { app.performUserInitiatedRefresh() },
         actions = {
-            // The catalog's own page for the token, where its contract and
-            // precision are listed; a chain's native coin has none.
-            if (app.tokenPreferences.entries.any { it.token.tokenId == assetGroupId }) {
+            // Known Tokens' page for the token: what it is, and every
+            // network it is on.
+            if (app.tokenPreferences.tokens.any { it.tokenId == assetGroupId }) {
                 IconButton(onClick = { navigator.push(Routes.TokenDetail(assetGroupId)) }) {
                     Icon(Icons.Outlined.Info, contentDescription = AppLocalization.string("Token Details"))
                 }

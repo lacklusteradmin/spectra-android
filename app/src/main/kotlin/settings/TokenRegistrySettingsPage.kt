@@ -40,8 +40,11 @@ import dev.spectra.components.secondaryText
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.ChainCatalog
 import dev.spectra.models.displayName
+import dev.spectra.models.title
+import dev.spectra.models.tokenTagFilterOrder
 import uniffi.spectra_core.Chain
-import uniffi.spectra_core.TokenPreferenceEntry
+import uniffi.spectra_core.KnownToken
+import uniffi.spectra_core.TokenTag
 
 /** Which tokens the list shows by where they came from. */
 private enum class TokenSourceFilter(val key: String) {
@@ -62,9 +65,10 @@ internal fun TokenRegistrySettingsPage() {
     // `null` includes every chain.
     var chainFilter by rememberSaveable { mutableStateOf<Chain?>(null) }
     var sourceFilter by rememberSaveable { mutableStateOf(TokenSourceFilter.ALL) }
-    val entries = tokens.entries
-    val groups = remember(entries, chainFilter, sourceFilter, searchText) {
-        filteredGroups(entries, chainFilter, sourceFilter, searchText)
+    var tagFilter by rememberSaveable { mutableStateOf<TokenTag?>(null) }
+    val known = tokens.tokens
+    val shown = remember(known, chainFilter, sourceFilter, tagFilter, searchText) {
+        filteredTokens(known, chainFilter, sourceFilter, tagFilter, searchText)
     }
     SpectraLazyPage(
         title = AppLocalization.string("Known Tokens"),
@@ -72,8 +76,10 @@ internal fun TokenRegistrySettingsPage() {
             FilterMenu(
                 chainFilter = chainFilter,
                 sourceFilter = sourceFilter,
+                tagFilter = tagFilter,
                 onChainFilter = { chainFilter = it },
                 onSourceFilter = { sourceFilter = it },
+                onTagFilter = { tagFilter = it },
             )
             IconButton(onClick = { navigator.push(SettingsRoute.TokenForm()) }) {
                 Icon(Icons.Outlined.Add, contentDescription = AppLocalization.string("New Token"))
@@ -87,13 +93,13 @@ internal fun TokenRegistrySettingsPage() {
             pageItem { DismissibleErrorNotice(error, onDismiss = { tokens.error = null }) }
         }
         when {
-            groups.isNotEmpty() -> lazyRowGroup(groups, key = { it.key }) { group ->
-                TokenRegistryGroupRow(
-                    group,
-                    modifier = Modifier.clickable(role = Role.Button) { navigator.push(Routes.TokenDetail(group.key)) },
+            shown.isNotEmpty() -> lazyRowGroup(shown, key = { it.tokenId }) { token ->
+                KnownTokenRow(
+                    token,
+                    modifier = Modifier.clickable(role = Role.Button) { navigator.push(Routes.TokenDetail(token.tokenId)) },
                 )
             }
-            entries.isEmpty() -> pageItem {
+            known.isEmpty() -> pageItem {
                 Box(Modifier.fillMaxWidth().padding(vertical = SpectraLayout.Space.xl), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
@@ -120,11 +126,13 @@ internal fun TokenRegistrySettingsPage() {
 private fun FilterMenu(
     chainFilter: Chain?,
     sourceFilter: TokenSourceFilter,
+    tagFilter: TokenTag?,
     onChainFilter: (Chain?) -> Unit,
     onSourceFilter: (TokenSourceFilter) -> Unit,
+    onTagFilter: (TokenTag?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val isFiltered = chainFilter != null || sourceFilter != TokenSourceFilter.ALL
+    val isFiltered = chainFilter != null || sourceFilter != TokenSourceFilter.ALL || tagFilter != null
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(
@@ -135,7 +143,8 @@ private fun FilterMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             MenuHeader(AppLocalization.string("Network"))
-            (listOf<Chain?>(null) + ChainCatalog.tokenHostingChains).forEach { chain ->
+            // Every network's own coin is a known token, so every network is an option.
+            (listOf<Chain?>(null) + ChainCatalog.all).forEach { chain ->
                 CheckedMenuItem(chain?.displayName ?: AppLocalization.string("All"), chainFilter == chain) {
                     onChainFilter(chain)
                     expanded = false
@@ -149,6 +158,14 @@ private fun FilterMenu(
                     expanded = false
                 }
             }
+            HorizontalDivider()
+            MenuHeader(AppLocalization.string("Tag"))
+            (listOf<TokenTag?>(null) + tokenTagFilterOrder).forEach { tag ->
+                CheckedMenuItem(tag?.title ?: AppLocalization.string("All"), tagFilter == tag) {
+                    onTagFilter(tag)
+                    expanded = false
+                }
+            }
             if (isFiltered) {
                 HorizontalDivider()
                 DropdownMenuItem(
@@ -156,6 +173,7 @@ private fun FilterMenu(
                     onClick = {
                         onChainFilter(null)
                         onSourceFilter(TokenSourceFilter.ALL)
+                        onTagFilter(null)
                         expanded = false
                     },
                 )
@@ -187,40 +205,27 @@ internal fun CheckedMenuItem(title: String, isChecked: Boolean, onClick: () -> U
     )
 }
 
-/**
- * Core orders the list with one token's deployments together, so the groups
- * and their rows keep that order as they are.
- */
-private fun filteredGroups(
-    entries: List<TokenPreferenceEntry>,
+/** Core's list, in core's order, narrowed by the filters and the search. */
+private fun filteredTokens(
+    known: List<KnownToken>,
     chainFilter: Chain?,
     sourceFilter: TokenSourceFilter,
+    tagFilter: TokenTag?,
     searchText: String,
-): List<TokenRegistryGroup> {
-    val grouped = entries.groupBy { it.token.tokenId }
-    val groups = entries.map { it.token.tokenId }.distinct().mapNotNull { key ->
-        val members = grouped[key] ?: return@mapNotNull null
-        val representative = members.firstOrNull() ?: return@mapNotNull null
-        TokenRegistryGroup(key, representative.token.name, representative.token.symbol, members)
-    }
+): List<KnownToken> {
     val query = searchText.trim().lowercase()
-    return groups.filter { group ->
-        if (chainFilter != null && group.entries.none { it.token.chainId == chainFilter }) return@filter false
+    return known.filter { token ->
+        if (chainFilter != null && token.deployments.none { it.chainId == chainFilter }) return@filter false
         when (sourceFilter) {
             TokenSourceFilter.ALL -> Unit
-            TokenSourceFilter.BUILT_IN -> if (group.entries.none { it.isBuiltIn }) return@filter false
-            TokenSourceFilter.CUSTOM -> if (group.entries.all { it.isBuiltIn }) return@filter false
+            TokenSourceFilter.BUILT_IN -> if (!token.isBuiltIn) return@filter false
+            TokenSourceFilter.CUSTOM -> if (token.isBuiltIn) return@filter false
         }
+        if (tagFilter != null && tagFilter !in token.tags) return@filter false
         if (query.isEmpty()) return@filter true
         val haystack = (
-            listOf(group.symbol, group.name) + group.entries.flatMap { entry ->
-                listOf(
-                    entry.token.chainId.displayName,
-                    entry.token.tokenStandard?.displayName ?: "",
-                    entry.token.contract,
-                    entry.token.coingeckoId,
-                    entry.token.coinpaprikaId,
-                )
+            listOf(token.symbol, token.name, token.coingeckoId, token.coinpaprikaId) + token.deployments.flatMap { entry ->
+                listOf(entry.chainId.displayName, entry.tokenStandard?.displayName ?: "", entry.contract)
             }
             ).joinToString(" ").lowercase()
         haystack.contains(query)

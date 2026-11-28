@@ -3,9 +3,7 @@ package dev.spectra.models
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 import org.json.JSONObject
-import uniffi.spectra_core.AssetWikiEntry
 import uniffi.spectra_core.Chain
-import uniffi.spectra_core.ChainWikiEntry
 import uniffi.spectra_core.DonationDestination
 import uniffi.spectra_core.EndpointSettingsGroup
 import uniffi.spectra_core.InputBounds
@@ -14,8 +12,6 @@ import uniffi.spectra_core.donationDestinations
 import uniffi.spectra_core.endpointSettings
 import uniffi.spectra_core.inputBounds
 import uniffi.spectra_core.listAllBuiltinTokenDeployments
-import uniffi.spectra_core.listAssetWiki
-import uniffi.spectra_core.listChainWiki
 import uniffi.spectra_core.listStakingChains
 
 /**
@@ -23,9 +19,6 @@ import uniffi.spectra_core.listStakingChains
  * use. Do not cache secret inputs or helpers that are already cheap lookups.
  */
 object CoreReferenceTables {
-    val assetWiki: List<AssetWikiEntry> by lazy { listAssetWiki() }
-    val chainWiki: List<ChainWikiEntry> by lazy { listChainWiki() }
-
     /** The bounds core holds edits to, for the controls that set them. */
     val bounds: InputBounds by lazy { inputBounds() }
 

@@ -1,5 +1,48 @@
 # Changelog
 
+## Beta Commit 266
+
+- **Crypto Wiki removed** (`wiki` package, `Routes.CryptoWiki` and
+  `Routes.ChainWiki`, Settings' Help & About row; a coin's description is on
+  its Known Tokens page, a chain's on its network page in Add Wallet)
+- **A network's page in Add Wallet has an info button that opens what the
+  chain is** (`ChainDetailPage` and `ChainDetailRoute` new,
+  `WalletSetupMethodsPage`)
+  - The page shows core's description, tags, family, consensus and state
+    model from `ChainEntry`; a testnet shows its mainnet's.
+  - The button is on the Add Keys page a watched wallet opens too.
+- **Known Tokens lists core's `CommittedState.knownTokens`**
+  (`TokenPreferencesState.tokens`, `TokenRegistrySettingsPage`,
+  `TokenRegistryDetailPage`, `SettingsTokenComponents.kt`)
+  - Native coins and test coins are listed, one row per token (before:
+    contract tokens only, grouped by token id here).
+  - The Network filter lists every network (before: networks that host
+    tokens), and a Tag filter offers Stablecoin and Meme.
+  - A token's page shows its description, tags and circulation model, and a
+    native deployment's standard reads "Native".
+  - A token's badge takes the token's colour (before: its network's).
+- **A native coin's page on Home has the Token Details button too**
+  (`AssetGroupDetailScreen`; before: tokens with a contract deployment only)
+- **The chain picker's Chain Info button and its gas-token sheet removed**
+  (`AllChainsSelectionPage`, in Add Wallet and a contact's network picker)
+- **`SpectraTagRow` is a shared component** (`components/SpectraInputs.kt`;
+  before: `WikiTagRow` in the wiki)
+- **String tables synced from spectra** (`assets/strings/`:
+  `knownTokens.onChains` replaces `wiki.asset.onChains`, `Network Details`
+  new; `Crypto Wiki`, `Filter by tag`, `Search coins and chains` and the
+  seven strings of the chain picker's Chain Info sheet removed);
+  `AndroidStrings` drops `No wiki page` and
+  `The Crypto Wiki has no page for this.`
+- Measured: 2026-11-28, `Spectra_Pixel_9`: Add Wallet → Bitcoin → info
+  shows the chain page; Known Tokens lists native coins (ETH on 15 chains),
+  and ETH's page shows its description, circulation model and native
+  networks; the Add Wallet list's bar holds only Sort and Filter.
+- Docs: `ARCHITECTURE.md` (Layout).
+- Total: 21 .kt files changed (1 new, 4 removed), +271 −674 lines; resource
+  files: `assets/strings/` (6 tables); config files unchanged; dependencies
+  unchanged; `make lint` and `make build` passing; tests passing in
+  `make test` 3 → 3 and `make test-device` 7 → 7.
+
 ## Beta Commit 265
 
 - **The launcher icon is written from spectra's `icons/appicon/`**

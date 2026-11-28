@@ -11,7 +11,8 @@ import uniffi.spectra_core.Chain
 import uniffi.spectra_core.StateCommand
 import uniffi.spectra_core.StateEvent
 import uniffi.spectra_core.StateTransition
-import uniffi.spectra_core.TokenPreferenceEntry
+import uniffi.spectra_core.KnownToken
+import uniffi.spectra_core.TokenDeploymentEntry
 import uniffi.spectra_core.TokenPreferenceRejection
 import uniffi.spectra_core.TokenStandard
 
@@ -21,19 +22,19 @@ import uniffi.spectra_core.TokenStandard
  * refusal comes back as an event carrying its reason, worded here.
  */
 class TokenPreferencesState(private val commands: StateCommandQueue, private val diagnostics: WalletDiagnosticsState) {
-    var entries by mutableStateOf<List<TokenPreferenceEntry>>(emptyList())
+    var tokens by mutableStateOf<List<KnownToken>>(emptyList())
         private set
 
     /** Why core refused the last token-preference change, if it did. */
     var error by mutableStateOf<String?>(null)
 
-    /** The only writer of [entries], called with each committed core state. */
-    fun adopt(entries: List<TokenPreferenceEntry>) {
-        if (this.entries != entries) this.entries = entries
+    /** The only writer of [tokens], called with each committed core state. */
+    fun adopt(tokens: List<KnownToken>) {
+        if (this.tokens != tokens) this.tokens = tokens
     }
 
-    fun removeCustom(entry: TokenPreferenceEntry) {
-        commands.enqueue(StateCommand.RemoveCustomToken(entry.token.chainId, entry.token.contract)) { result ->
+    fun removeCustom(token: TokenDeploymentEntry) {
+        commands.enqueue(StateCommand.RemoveCustomToken(token.chainId, token.contract)) { result ->
             error = errorMessage(result)
         }
     }
@@ -52,11 +53,11 @@ class TokenPreferencesState(private val commands: StateCommandQueue, private val
         coingeckoId: String = "",
         coinpaprikaId: String = "",
         decimals: UInt?,
-        editing: TokenPreferenceEntry? = null,
+        editing: TokenDeploymentEntry? = null,
     ): String? {
         val command = if (editing != null) {
             StateCommand.UpdateCustomToken(
-                editing.token.chainId, editing.token.contract, symbol, name, coingeckoId, coinpaprikaId, decimals,
+                editing.chainId, editing.contract, symbol, name, coingeckoId, coinpaprikaId, decimals,
             )
         } else {
             StateCommand.AddCustomToken(standard, chain, symbol, name, contractAddress, coingeckoId, coinpaprikaId, decimals)

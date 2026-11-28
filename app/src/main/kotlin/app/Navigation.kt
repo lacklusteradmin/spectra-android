@@ -72,10 +72,6 @@ object Routes {
 
     /** The form that adds a custom endpoint for [chain]: from settings and from wallet setup. */
     data class AddCustomEndpoint(val chain: Chain) : Route
-
-    // ── Wiki ───────────────────────────────────────────────────────────
-    data object CryptoWiki : Route
-    data class ChainWiki(val chain: Chain) : Route
 }
 
 /**

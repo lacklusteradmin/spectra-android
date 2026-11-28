@@ -30,67 +30,55 @@ import dev.spectra.components.breakableAnywhere
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AppLocalization
-import dev.spectra.models.AssetPresentationCatalog
 import dev.spectra.models.color
 import dev.spectra.models.displayName
 import dev.spectra.models.entry
 import dev.spectra.models.hostsTokens
 import uniffi.spectra_core.Chain
-import uniffi.spectra_core.TokenPreferenceEntry
+import uniffi.spectra_core.KnownToken
+import uniffi.spectra_core.TokenDeploymentEntry
 
 /** The chain hosting this token, when its network can hold tokens. */
-internal val TokenPreferenceEntry.hostingChain: Chain? get() = token.chainId.takeIf { it.hostsTokens }
+internal val TokenDeploymentEntry.hostingChain: Chain? get() = chainId.takeIf { it.hostsTokens }
 
-internal val TokenPreferenceEntry.settingsArtworkName: String get() = AssetPresentationCatalog.artwork(token.deploymentId)
+/** The deployment's protocol, or that it is the network's own coin. */
+internal val TokenDeploymentEntry.standardLabel: String
+    get() = tokenStandard?.displayName ?: AppLocalization.string("Native")
 
 /** The letters a badge without artwork shows. */
-internal val TokenPreferenceEntry.settingsFallbackMark: String get() = token.symbol.trim().take(2).uppercase()
+internal val KnownToken.fallbackMark: String get() = symbol.trim().take(2).uppercase()
 
-/** The badge's colour: the hosting chain's, or the theme colour. */
-internal val TokenPreferenceEntry.settingsBadgeTint: Color
-    @Composable get() = hostingChain?.entry?.color?.color ?: MaterialTheme.colorScheme.primary
+/** The token's own colour, or its network's for one the user added, or the theme colour. */
+internal val KnownToken.badgeTint: Color
+    @Composable get() = color?.color
+        ?: deployments.firstOrNull()?.chainId?.entry?.color?.color
+        ?: MaterialTheme.colorScheme.primary
 
-/** One token, as the known-token list groups core's rows: every deployment of one token id. */
-internal data class TokenRegistryGroup(
-    val key: String,
-    val name: String,
-    val symbol: String,
-    val entries: List<TokenPreferenceEntry>,
-) {
-    val representativeEntry: TokenPreferenceEntry get() = entries[0]
-}
-
-/** One token in the known-token list: the wiki's row, so the two libraries read alike. */
+/** One token in the known-token list: badge, name, and where it is. */
 @Composable
-internal fun TokenRegistryGroupRow(group: TokenRegistryGroup, modifier: Modifier = Modifier) {
-    val representative = group.representativeEntry
-    val places = if (group.entries.size == 1) {
-        AppLocalization.format("dashboard.asset.onChain", representative.token.chainId.displayName)
+internal fun KnownTokenRow(token: KnownToken, modifier: Modifier = Modifier) {
+    val places = if (token.deployments.size == 1) {
+        AppLocalization.format("dashboard.asset.onChain", token.deployments[0].chainId.displayName)
     } else {
-        AppLocalization.format("wiki.asset.onChains", group.entries.size.toString())
+        AppLocalization.format("knownTokens.onChains", token.deployments.size.toString())
     }
     Row(
         modifier = modifier.spectraRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
     ) {
-        CoinBadge(
-            representative.settingsArtworkName,
-            representative.settingsFallbackMark,
-            representative.settingsBadgeTint,
-            size = 36.dp,
-        )
+        CoinBadge(token.artworkName, token.fallbackMark, token.badgeTint, size = 36.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
-            Text(group.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(token.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${group.symbol} · $places",
+                "${token.symbol} · $places",
                 style = MaterialTheme.typography.bodyMedium,
                 color = secondaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (!representative.isBuiltIn) TokenSourceTag(isBuiltIn = false)
+        if (!token.isBuiltIn) TokenSourceTag(isBuiltIn = false)
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -103,19 +91,19 @@ internal fun TokenSourceTag(isBuiltIn: Boolean) {
 
 /** One network a token lives on: chain and standard, then precision and identifier. */
 @Composable
-internal fun TokenRegistryNetworkRow(entry: TokenPreferenceEntry) {
+internal fun TokenRegistryNetworkRow(entry: TokenDeploymentEntry) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = SpectraLayout.Space.xs),
         verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
             Text(
-                entry.token.chainId.displayName,
+                entry.chainId.displayName,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.weight(1f),
             )
             Text(
-                entry.token.tokenStandard?.displayName ?: "",
+                entry.standardLabel,
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -126,12 +114,12 @@ internal fun TokenRegistryNetworkRow(entry: TokenPreferenceEntry) {
         Row {
             Text(AppLocalization.string("Supported Decimals"), style = MaterialTheme.typography.bodySmall, color = secondaryText)
             Spacer(Modifier.weight(1f))
-            Text(entry.token.decimals.toString(), style = MaterialTheme.typography.bodySmall, color = secondaryText)
+            Text(entry.decimals.toString(), style = MaterialTheme.typography.bodySmall, color = secondaryText)
         }
-        if (entry.token.contract.isNotEmpty()) {
+        if (entry.contract.isNotEmpty()) {
             val label = AppLocalization.string("Token Identifier")
             Text(
-                breakableAnywhere(entry.token.contract),
+                breakableAnywhere(entry.contract),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = secondaryText,
                 maxLines = 2,

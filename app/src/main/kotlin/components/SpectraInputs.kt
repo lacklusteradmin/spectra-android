@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.PersistableBundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -539,6 +541,17 @@ fun SpectraPill(text: String, modifier: Modifier = Modifier, color: Color? = nul
         color = color ?: secondaryText,
         maxLines = 1,
     )
+}
+
+/** A page's tags in a row that scrolls sideways when they outrun the card. */
+@Composable
+fun SpectraTagRow(titles: List<String>, color: Color) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs),
+    ) {
+        titles.forEach { SpectraPill(it, color = color) }
+    }
 }
 
 /** What core warns of in a reviewed transaction, one line each. */

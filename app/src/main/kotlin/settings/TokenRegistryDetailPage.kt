@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -38,22 +39,23 @@ import dev.spectra.components.SpectraDivider
 import dev.spectra.components.SpectraGap
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
+import dev.spectra.components.SpectraTagRow
 import dev.spectra.components.SpectraValueRow
 import dev.spectra.components.secondaryText
 import dev.spectra.models.AppLocalization
-import uniffi.spectra_core.TokenPreferenceEntry
+import dev.spectra.models.title
+import uniffi.spectra_core.KnownToken
 
 /**
- * One known token, every deployment core lists under the route's token id:
- * its price sources, every network it is on, and removal for a custom one.
- * Opened from the known-token list and from an asset group on Home.
+ * One known token: what it is, its price sources, every network it is on,
+ * and editing and removal for a custom one. Opened from the known-token list
+ * and from an asset group on Home.
  */
 @Composable
 internal fun TokenRegistryDetailPage(route: Routes.TokenDetail) {
     val tokens = LocalAppState.current.tokenPreferences
     val navigator = LocalNavigator.current
-    val groupEntries = tokens.entries.filter { it.token.tokenId == route.tokenId }
-    val entry = groupEntries.firstOrNull()
+    val entry = tokens.tokens.firstOrNull { it.tokenId == route.tokenId }
     var isShowingRemoveConfirmation by remember { mutableStateOf(false) }
     // Leave once the token is gone — removed here, or by a reset — but not
     // for a list that has not loaded yet.
@@ -74,26 +76,27 @@ internal fun TokenRegistryDetailPage(route: Routes.TokenDetail) {
         return
     }
     SpectraPage(
-        title = entry.token.symbol,
+        title = entry.symbol,
         actions = {
             if (!entry.isBuiltIn) {
-                TextButton(onClick = { navigator.push(SettingsRoute.TokenForm(entry)) }) {
+                TextButton(onClick = { navigator.push(SettingsRoute.TokenForm(entry.deployments[0])) }) {
                     Text(AppLocalization.string("Edit"))
                 }
             }
         },
     ) {
         HeroCard(entry)
+        if (entry.supply.isNotEmpty()) CirculationCard(entry.supply)
         tokens.error?.let { DismissibleErrorNotice(it, onDismiss = { tokens.error = null }) }
         SpectraDetailCard(title = AppLocalization.string("Price Sources")) {
-            ProviderRow("CoinGecko", entry.token.coingeckoId)
+            ProviderRow("CoinGecko", entry.coingeckoId)
             SpectraDivider()
-            ProviderRow("CoinPaprika", entry.token.coinpaprikaId)
+            ProviderRow("CoinPaprika", entry.coinpaprikaId)
         }
         SpectraDetailCard(title = AppLocalization.string("Networks")) {
-            groupEntries.forEachIndexed { index, network ->
+            entry.deployments.forEachIndexed { index, network ->
                 TokenRegistryNetworkRow(network)
-                if (index < groupEntries.lastIndex) SpectraDivider()
+                if (index < entry.deployments.lastIndex) SpectraDivider()
             }
         }
         if (!entry.isBuiltIn) {
@@ -116,7 +119,7 @@ internal fun TokenRegistryDetailPage(route: Routes.TokenDetail) {
             confirmButton = {
                 TextButton(onClick = {
                     isShowingRemoveConfirmation = false
-                    tokens.removeCustom(entry)
+                    tokens.removeCustom(entry.deployments[0])
                 }) { Text(AppLocalization.string("Remove"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
@@ -127,23 +130,62 @@ internal fun TokenRegistryDetailPage(route: Routes.TokenDetail) {
 }
 
 @Composable
-private fun HeroCard(entry: TokenPreferenceEntry) {
+private fun HeroCard(token: KnownToken) {
+    val tint = token.badgeTint
     SpectraCard(elevated = true) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(SpectraLayout.cardPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
+            verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
-            CoinBadge(entry.settingsArtworkName, entry.settingsFallbackMark, entry.settingsBadgeTint, size = 52.dp)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
-                Text(entry.token.name, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
+            ) {
+                CoinBadge(token.artworkName, token.fallbackMark, tint, size = 52.dp)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
+                    Text(token.name, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
+                    Text(
+                        token.symbol,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        color = secondaryText,
+                    )
+                }
+                TokenSourceTag(token.isBuiltIn)
+            }
+            if (token.description.isNotEmpty()) {
+                Text(token.description, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
+            }
+            if (token.tags.isNotEmpty()) SpectraTagRow(token.tags.map { it.title }, tint)
+        }
+    }
+}
+
+/** How the coin's supply is bounded, where the catalog states a model. */
+@Composable
+private fun CirculationCard(supply: String) {
+    SpectraCard {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(SpectraLayout.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
+                Icon(
+                    Icons.Outlined.BarChart,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
                 Text(
-                    entry.token.symbol,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                    color = secondaryText,
+                    AppLocalization.string("Circulation Model"),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
             }
-            TokenSourceTag(entry.isBuiltIn)
+            Text(
+                supply,
+                style = MaterialTheme.typography.bodyMedium,
+                color = secondaryText,
+                modifier = Modifier.padding(start = SpectraLayout.Space.xl + SpectraLayout.Space.xs),
+            )
         }
     }
 }
