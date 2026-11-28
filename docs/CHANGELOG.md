@@ -1,5 +1,43 @@
 # Changelog
 
+## Beta Commit 265
+
+- **The launcher icon is written from spectra's `icons/appicon/`**
+  (`scripts/launcher-icon.py` new, run by `scripts/export-android-icons.sh`
+  and `make icons`; `res/drawable/ic_launcher_foreground.xml`,
+  `ic_launcher_monochrome.xml`, `res/values/ic_launcher_background.xml`)
+  - The foreground and the background colour come from
+    `SpectraLogo-Light.svg`, the monochrome layer from
+    `SpectraLogo-Tinted.svg` (before: drawn by hand after spectra-apple's
+    sources).
+  - The bars span 32.9–75.1 dp of the 108 dp layer, the source's 1024 units
+    on the 72 dp the launcher shows (before: rounded to 33–75 dp).
+  - The background colour is `ic_launcher_background`, in a file of its own
+    (before: `spectra_icon_background` in `colors.xml`).
+  - `make icons` refuses a spectra checkout without `icons/appicon/`, and a
+    source that is not a 1024-unit square of the full tile and filled paths.
+- **Core's package is linked from `core-android/`** (`app/build.gradle.kts`,
+  `.gitignore`; before: `SpectraCoreAndroid/`)
+- **`make lint` runs the string scan and the icon check before Android lint**
+  (`Makefile`)
+  - `scripts/missing-strings.py` runs in it (before: by hand).
+  - `scripts/export-android-icons.sh --check`, with `launcher-icon.py
+    --check`, fails naming each crypto icon or launcher icon layer that is not
+    what the export writes; it writes nothing.
+  - It needs `SPECTRA`, a spectra checkout (before: none).
+- Docs: `AGENTS.md` (Repositories, CHANGELOG, Platform constraints, Icons,
+  Verification), `README.md` (Building, Verification), `KOTLIN-BINDINGS.md`
+  (The core package, Changing the Rust API, Common errors), `OPEN-ITEMS.md`
+  (Tests and checks), `scripts/README.md` (`export-android-icons.sh`,
+  `launcher-icon.py`, `missing-strings.py`).
+- Total: 1 .kt file changed, +1 −1 lines (a comment); resource files:
+  `res/drawable/` (2 changed), `res/values/ic_launcher_background.xml` (new),
+  `res/values/colors.xml`, `res/mipmap-anydpi/ic_launcher.xml`; config
+  files: `app/build.gradle.kts`, `.gitignore`, `Makefile`; scripts
+  `scripts/launcher-icon.py` (new), `scripts/export-android-icons.sh`;
+  dependencies unchanged; `make lint` and `make build` passing; tests passing
+  in `make test` 3 → 3; `make test-device` not run.
+
 ## Beta Commit 264
 
 - **47 crypto icons show their projects' current marks**

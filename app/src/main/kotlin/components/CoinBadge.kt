@@ -106,7 +106,7 @@ fun CoinBadge(
 
 /**
  * The app icon's five bars in a square of side [size]. The geometry and the
- * palette are those of spectra-apple's `icons/appicon/` and the launcher
+ * palette are those of spectra's `icons/appicon/` and the launcher
  * icon, and change with them. [tint] draws every bar in one colour.
  */
 @Composable

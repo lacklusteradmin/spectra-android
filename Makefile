@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-# The app links SpectraCoreAndroid/, the package spectra's `make android`
+# The app links core-android/, the package spectra's `make android`
 # builds, copied here by hand. Nothing here builds core or assumes where its
 # checkout is: what reads core's icon library or the shared string tables
 # takes SPECTRA, a spectra checkout, absolute or relative to this repository's
@@ -18,6 +18,9 @@ GRADLE := ./gradlew --console=plain
 # device with one.
 
 lint:
+	@test -n "$(SPECTRA)" || { echo "error: lint checks the icons against core's: make lint SPECTRA=<spectra checkout>" >&2; exit 2; }
+	python3 -B scripts/missing-strings.py
+	scripts/export-android-icons.sh --check
 	$(GRADLE) :app:lintDebug
 
 test:

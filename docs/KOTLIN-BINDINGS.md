@@ -6,9 +6,9 @@ spectra's `docs/FFI-BOUNDARY.md`.
 
 ## The core package
 
-The app links core as `SpectraCoreAndroid/`, a directory at this repository's
+The app links core as `core-android/`, a directory at this repository's
 root that is not checked in. Gradle compiles no Rust. spectra's `make android`
-builds the package into its `target/SpectraCoreAndroid/`, with its
+builds the package into its `target/core-android/`, with its
 `scripts/build-android-package.sh`, and a developer copies that directory
 here. It holds:
 
@@ -41,11 +41,11 @@ Change the Rust API in spectra, run `make android` there, then copy the
 package here, replacing the old one:
 
 ```sh
-rm -rf SpectraCoreAndroid && cp -Rp <spectra>/target/SpectraCoreAndroid .
+rm -rf core-android && cp -Rp <spectra>/target/core-android .
 ```
 
 Then build: `make build`, or in Android Studio. Never edit
-`SpectraCoreAndroid/` by hand: the generator patches nothing, so a Kotlin
+`core-android/` by hand: the generator patches nothing, so a Kotlin
 problem in the bindings is a UniFFI version or API-shape problem to fix in
 core.
 
@@ -67,7 +67,7 @@ core.
 
 | Symptom | Check |
 |---|---|
-| `SpectraCoreAndroid/ is missing` | Run `make android` in spectra and copy `target/SpectraCoreAndroid/` here |
+| `core-android/ is missing` | Run `make android` in spectra and copy `target/core-android/` here |
 | `a release build needs the release core package` | Run `make android PROFILE=release` in spectra and copy the package |
 | `Unresolved reference` to a core type | Rebuild and copy the package; confirm the declaration is exported |
 | `UnsatisfiedLinkError: libspectra_core.so` | The package lacks the device's ABI: build it with that ABI in `ABIS` |
