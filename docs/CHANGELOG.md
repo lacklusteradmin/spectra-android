@@ -1,5 +1,14 @@
 # Changelog
 
+## Beta Commit 275
+
+- **String tables synced from spectra** (`assets/strings/`: "Endpoint is not
+  one of this network's" removed; core no longer gives it, as each
+  endpoint's network is checked once, before any request goes to it)
+- Total: no Kotlin changed; asset files: `assets/strings/` (3 tables);
+  dependencies unchanged; `make lint` passing; tests passing in `make test`
+  3 → 3 and `make test-device` 7 → 7.
+
 ## Beta Commit 274
 
 - **History says where a wallet's history starts when its network's nodes
