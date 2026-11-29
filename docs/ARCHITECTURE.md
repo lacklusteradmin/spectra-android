@@ -61,6 +61,15 @@ from; the navigation bar shows only at a tab's root. One left open on another
 tab is closed there first (`Navigator.close(tab, route)`), and work a page
 started closes it only while it is still on top (`Navigator.dismiss`).
 
+The back stacks outlive the activity; a page's composition does not. A
+rotation, a theme or language change, or another tab disposes it, so a page
+keeps its form in `rememberSaveable` (its secrets in plain `remember`, never
+saved), and a core write it starts — an import, a copy, a discard, a build,
+a signature, a broadcast — runs on `AppState.scope` or inside
+`runToCompletion`, which a page's cancelled coroutine cannot abort. A wallet
+tool saves only the id of the transaction core staged for it and resumes
+that transaction from core when composed again.
+
 ## Secrets
 
 `KeystoreSecretStore` is core's `SecretStore` on Android. Core seals seeds and

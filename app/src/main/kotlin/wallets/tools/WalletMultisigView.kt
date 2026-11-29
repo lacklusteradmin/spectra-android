@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,11 +108,11 @@ internal fun WalletMultisigView(wallet: WalletState) {
     var account by remember { mutableStateOf<MultisigAccount?>(null) }
     var sessions by remember { mutableStateOf<List<MultisigSession>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var recipient by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var memoKind by remember { mutableStateOf<PaymentMemoKind?>(null) }
-    var memo by remember { mutableStateOf("") }
-    var pasted by remember { mutableStateOf("") }
+    var recipient by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var memoKind by rememberSaveable { mutableStateOf<PaymentMemoKind?>(null) }
+    var memo by rememberSaveable { mutableStateOf("") }
+    var pasted by rememberSaveable { mutableStateOf("") }
     var isWorking by remember { mutableStateOf(false) }
 
     suspend fun load() {

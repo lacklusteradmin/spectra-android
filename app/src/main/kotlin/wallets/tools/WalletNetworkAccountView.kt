@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -262,10 +263,10 @@ internal val TonAccountState.explanation: String
 @Composable
 internal fun CloseAccountView(wallet: WalletState) {
     val app = LocalAppState.current
-    var destination by remember { mutableStateOf("") }
-    var memoKind by remember { mutableStateOf<PaymentMemoKind?>(null) }
-    var memoText by remember { mutableStateOf("") }
-    var understood by remember { mutableStateOf(false) }
+    var destination by rememberSaveable { mutableStateOf("") }
+    var memoKind by rememberSaveable { mutableStateOf<PaymentMemoKind?>(null) }
+    var memoText by rememberSaveable { mutableStateOf("") }
+    var understood by rememberSaveable { mutableStateOf(false) }
     val memoKinds = paymentMemoKinds(wallet.chainId)
 
     WalletOperationPage(

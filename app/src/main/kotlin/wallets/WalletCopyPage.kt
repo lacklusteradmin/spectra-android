@@ -156,7 +156,10 @@ internal fun WalletCopyPage(walletId: String) {
     }
 
     fun add(target: Chain) {
-        scope.launch {
+        // The app's scope, not the page's: core aborts a cancelled call at
+        // its next step, and leaving or recreating the page would cancel the
+        // copy midway.
+        app.scope.launch {
             isWorking = true
             error = null
             try {

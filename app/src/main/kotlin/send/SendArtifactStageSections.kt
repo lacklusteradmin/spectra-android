@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import dev.spectra.app.AppState
 import dev.spectra.app.DeviceAuthenticationAction
 import dev.spectra.app.authenticate
-import dev.spectra.app.refreshTransactionProjection
 import dev.spectra.components.SpectraBottomActionBar
 import dev.spectra.components.SpectraDetailCard
 import dev.spectra.components.SpectraErrorText
@@ -123,7 +122,9 @@ fun SendArtifactStageActionBar(
                 onClick = {
                     app.scope.launch {
                         val submitted = session.broadcast { id, endpoints -> app.bridge.ready().broadcastSend(id, endpoints) }
-                        if (submitted != null) app.refreshTransactionProjection()
+                        // What every broadcast is followed by: the history,
+                        // the ongoing send's notification and the refresh after a send.
+                        if (submitted != null) app.handleBroadcastCompletion(submitted)
                     }
                 },
                 enabled = !session.isBusy && session.selectedEndpoints.isNotEmpty() &&

@@ -226,7 +226,6 @@ private fun LockCard(app: AppState) {
  */
 @Composable
 private fun UnreadableStoreCard(app: AppState) {
-    val scope = rememberCoroutineScope()
     var isConfirming by remember { mutableStateOf(false) }
     var isDiscarding by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -253,7 +252,9 @@ private fun UnreadableStoreCard(app: AppState) {
             confirmButton = {
                 TextButton(onClick = {
                     isConfirming = false
-                    scope.launch {
+                    // The app's scope, not the screen's: a recreated activity
+                    // would cancel the discard and the reopening after it.
+                    app.scope.launch {
                         isDiscarding = true
                         error = app.discardUnreadableStore()
                         isDiscarding = false

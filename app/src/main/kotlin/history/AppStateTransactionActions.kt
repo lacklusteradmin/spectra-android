@@ -15,11 +15,14 @@ suspend fun AppState.retryUTXOTransactionStatus(transactionId: String): String =
     val change = bridge.ready().recheckTransactionStatus(transactionId)
     refreshTransactionProjection()
     notifications.deliverPendingStatusChanges(listOf(change), amounts)
-    when {
-        change.statusChanged -> AppLocalization.format("Status updated: %@.", change.newStatus.localizedTitle)
-        change.newStatus == TransactionStatus.PENDING ->
-            AppLocalization.string("No confirmation yet. Spectra will keep retrying automatically.")
-        else -> AppLocalization.string("Transaction is confirmed.")
+    if (change.statusChanged) {
+        AppLocalization.format("Status updated: %@.", change.newStatus.localizedTitle)
+    } else {
+        when (change.newStatus) {
+            TransactionStatus.PENDING -> AppLocalization.string("No confirmation yet. Spectra will keep retrying automatically.")
+            TransactionStatus.CONFIRMED -> AppLocalization.string("Transaction is confirmed.")
+            TransactionStatus.FAILED -> AppLocalization.string("The network reports this transaction as failed.")
+        }
     }
 } catch (cancelled: CancellationException) {
     throw cancelled

@@ -1,5 +1,37 @@
 # Changelog
 
+## Beta Commit 278
+
+- **Adding a wallet to another network and discarding an unreadable store
+  run to completion** (`WalletCopyPage`, `SpectraRoot`'s unreadable-store
+  card, now on `AppState.scope`; before: on the page's scope, so leaving the
+  page or recreating the activity, by a rotation, a theme or a language,
+  cancelled the call, and core aborted it at its next step)
+- **A wallet tool's staged transaction survives its page being composed
+  again** (`WalletOperationPage`; before: the session was the page's, so
+  after a rotation, a theme change or a visit to another tab, a transaction
+  on its Review or Sign step came back to its form, whose Review staged
+  another)
+  - The page saves the staged artifact's id and resumes it from core.
+  - The forms of multisig, Zcash shielded and MWEB sends, Close Account,
+    Send NFT and Sign Message keep their fields across a recreation;
+    passwords are not saved.
+- **A wallet tool's broadcast is followed as a send's is**
+  (`SendArtifactStageActionBar`, `AppState.handleBroadcastCompletion`;
+  before: only the history was read again, so revoking an approval, sending
+  an NFT, closing an account or token accounts, merging coins, refunding
+  storage, deleting a key, changing a trust line and Zcash shielded and MWEB
+  sends showed no ongoing-send notification, asked no notification
+  permission and ran no refresh after the send)
+- **Rechecking a transaction that is still failed says so**
+  (`AppState.retryUTXOTransactionStatus`, `assets/strings/` synced from
+  spectra; before: "Transaction is confirmed.")
+- Docs: `ARCHITECTURE.md` ("Navigation": what outlives a page's
+  composition).
+- Total: 11 .kt files changed, +68 −31 lines; asset files:
+  `assets/strings/` (3 tables); dependencies unchanged; `make lint`
+  passing; tests passing in `make test` 4 → 4 and `make test-device` 8 → 8.
+
 ## Beta Commit 277
 
 - **Turning off the device check, Auto Lock or Confirm Sends asks the device
