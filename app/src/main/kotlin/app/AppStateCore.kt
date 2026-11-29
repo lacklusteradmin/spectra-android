@@ -167,7 +167,11 @@ suspend fun AppState.refreshTransactionProjection(): Boolean = try {
         sendFlow.refreshProgress()
         replaceableSends = snapshot.replaceable
         pendingTransactionCount = snapshot.pendingCount
-        historyPaging.adopt(snapshot.walletsWithMoreHistory.toSet(), snapshot.walletsWithFailedHistory.toSet())
+        historyPaging.adopt(
+            snapshot.walletsWithMoreHistory.toSet(),
+            snapshot.walletsWithFailedHistory.toSet(),
+            snapshot.truncatedHistory.associate { it.walletId to it.keptSinceUnix },
+        )
         val firstActivity = snapshot.earliest.associate { it.walletId to it.earliestCreatedAtUnix }
         if (firstActivityByWalletId != firstActivity) firstActivityByWalletId = firstActivity
     }

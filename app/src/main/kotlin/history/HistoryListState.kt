@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import dev.spectra.app.AppState
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.HistorySortOrder
+import dev.spectra.models.TimeStyle
+import dev.spectra.models.formatUnixDate
 import dev.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -87,6 +89,15 @@ internal class HistoryListState(
         get() = pageError ?: app.historyReadError
             ?: AppLocalization.string("Some history couldn't be read from the network.")
                 .takeIf { app.historyPaging.hasFailedHistory(historyWalletIds) }
+
+    /** Where a visible wallet's history starts, when its network's nodes no longer keep older blocks. */
+    val historyKeptSinceNote: String?
+        get() = app.historyPaging.historyKeptSince(historyWalletIds)?.let { seconds ->
+            AppLocalization.format(
+                "Some history before %@ isn't kept by the network's nodes.",
+                formatUnixDate(seconds, time = TimeStyle.OMITTED),
+            )
+        }
 
     private val historyWalletIds: Set<String>
         get() = selectedWalletId?.let { setOf(it) } ?: app.wallets.map { it.id }.toSet()
