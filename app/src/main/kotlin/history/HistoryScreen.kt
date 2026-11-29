@@ -112,7 +112,6 @@ internal fun HistoryListScreen(walletId: String?) {
     }
     SpectraPage(
         title = AppLocalization.string("History"),
-        large = walletId == null,
         actions = { HistoryFilterMenu(state, app) },
         onRefresh = { app.performUserInitiatedRefresh() },
     ) {

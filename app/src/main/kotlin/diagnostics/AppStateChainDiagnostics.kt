@@ -2,7 +2,7 @@ package dev.spectra.diagnostics
 
 import dev.spectra.app.AppState
 import dev.spectra.app.performCoreRefresh
-import dev.spectra.app.refreshTransactionProjection
+import dev.spectra.history.refreshHistory
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.ChainCatalog
 import kotlinx.coroutines.CancellationException
@@ -10,7 +10,6 @@ import uniffi.spectra_core.AppRefreshIntent
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.ChainDiagnostics
 import uniffi.spectra_core.DiagnosticLog
-import uniffi.spectra_core.HistoryRefreshScope
 import uniffi.spectra_core.KeypoolDiagnostic
 
 // The diagnostics screen's actions. This side holds which runs are in
@@ -20,7 +19,7 @@ import uniffi.spectra_core.KeypoolDiagnostic
 suspend fun AppState.runHistoryDiagnostics(chain: Chain) {
     chainDiagnosticsState.run(WalletChainDiagnosticsState::runningHistory, chain) {
         // No deadline of its own: core's transport timeouts bound the run.
-        refreshChainHistory(chain)
+        refreshHistory(chain)
     }
 }
 
@@ -100,25 +99,6 @@ suspend fun AppState.operationalEvents(chain: Chain): List<DiagnosticLog> = try 
     throw cancelled
 } catch (_: Exception) {
     emptyList()
-}
-
-/**
- * Refresh [chain]'s history and adopt what it changed. Core records the
- * run's diagnostics rows and the chain's health itself; this re-reads them.
- */
-private suspend fun AppState.refreshChainHistory(chain: Chain) {
-    try {
-        val results = bridge.ready().refreshHistory(HistoryRefreshScope.Chains(listOf(chain)), false, null, 0.0)
-        chainDiagnosticsState.diagnosticsRevision += 1
-        diagnostics.loadFromSQLite()
-        if (results.any { (it.outcome?.added ?: 0u) > 0u || (it.outcome?.updated ?: 0u) > 0u }) {
-            refreshTransactionProjection()
-        }
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: Exception) {
-        appendOperationalLog("History", error.toString())
-    }
 }
 
 /** What a manual refresh's outcome says. */

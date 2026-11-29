@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -77,18 +76,16 @@ fun rememberBackAction(): (() -> Unit)? {
 /**
  * A page: its top app bar, its content and an optional bottom action bar.
  *
- * A tab's root has a [large] title that collapses as the page scrolls, as
- * the iOS app's large titles do; a detail or a flow's step has a small bar
- * with Back. A flow's primary action goes in [bottomBar] as a
- * [SpectraBottomActionBar], so the content scrolls above it and it rises
- * with the keyboard.
+ * Every page has a small bar with its title, as the iOS app's inline titles
+ * are, and Back below a tab's root. A flow's primary action goes in
+ * [bottomBar] as a [SpectraBottomActionBar], so the content scrolls above it
+ * and it rises with the keyboard.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SpectraScaffold(
     title: String,
     modifier: Modifier = Modifier,
-    large: Boolean = false,
     onBack: (() -> Unit)? = rememberBackAction(),
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
@@ -96,11 +93,7 @@ fun SpectraScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val scrollBehavior = if (large) {
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    } else {
-        TopAppBarDefaults.pinnedScrollBehavior()
-    }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
             IconButton(onClick = onBack) {
@@ -112,21 +105,12 @@ fun SpectraScaffold(
         Scaffold(
             modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                if (large) {
-                    LargeTopAppBar(
-                        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        navigationIcon = navigationIcon,
-                        actions = actions,
-                        scrollBehavior = scrollBehavior,
-                    )
-                } else {
-                    TopAppBar(
-                        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        navigationIcon = navigationIcon,
-                        actions = actions,
-                        scrollBehavior = scrollBehavior,
-                    )
-                }
+                TopAppBar(
+                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                )
             },
             bottomBar = bottomBar,
             floatingActionButton = floatingActionButton,
@@ -146,7 +130,6 @@ fun SpectraScaffold(
 fun SpectraPage(
     title: String,
     modifier: Modifier = Modifier,
-    large: Boolean = false,
     onBack: (() -> Unit)? = rememberBackAction(),
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
@@ -157,7 +140,6 @@ fun SpectraPage(
     SpectraScaffold(
         title = title,
         modifier = modifier,
-        large = large,
         onBack = onBack,
         actions = actions,
         bottomBar = bottomBar,

@@ -100,7 +100,6 @@ internal fun DashboardScreen() {
     var page by rememberSaveable { mutableStateOf(DashboardPage.ASSETS) }
     SpectraPage(
         title = AppLocalization.string("Spectra"),
-        large = true,
         actions = { DashboardToolbar(app) },
         onRefresh = { app.performUserInitiatedRefresh() },
     ) {

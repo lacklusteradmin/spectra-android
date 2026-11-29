@@ -27,12 +27,12 @@ suspend fun AppState.refreshHistory(chain: Chain) {
  */
 private suspend fun AppState.adoptHistoryRefresh(refreshScope: HistoryRefreshScope, loadMore: Boolean = false) {
     try {
-        val results = bridge.ready().refreshHistory(refreshScope, loadMore, null, 0.0)
+        bridge.ready().refreshHistory(refreshScope, loadMore, null, 0.0)
         chainDiagnosticsState.diagnosticsRevision += 1
         diagnostics.loadFromSQLite()
-        // Loading more always moves a cursor, even when every page was already stored.
-        val changed = results.any { (it.outcome?.added ?: 0u) > 0u || (it.outcome?.updated ?: 0u) > 0u }
-        if (loadMore || changed) refreshTransactionProjection()
+        // A run changes which wallets have more history, or failed to read
+        // it, even when it stores no record.
+        refreshTransactionProjection()
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (error: Exception) {

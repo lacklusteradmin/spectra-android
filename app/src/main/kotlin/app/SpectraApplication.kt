@@ -31,19 +31,13 @@ class SpectraApplication : Application() {
  * stopping the process, so it is not leaving.
  */
 private class AppActivityObserver(private val app: AppState) : DefaultLifecycleObserver {
-    private var hasBeenActive = false
-
+    /**
+     * Launch refreshes as a return does: the engine's first tick reads
+     * balances alone, so history and pending sends wait for this.
+     */
     override fun onStart(owner: LifecycleOwner) {
         app.setAppIsActive(true)
-        // The first start is the launch, whose refresh is the engine's first
-        // tick; only the send notifications left from a previous run need
-        // settling.
-        if (hasBeenActive) {
-            app.scope.launch { app.refreshForForegroundIfNeeded() }
-        } else {
-            app.scope.launch { app.notifications.reconcileSendProgress(app.amounts) }
-        }
-        hasBeenActive = true
+        app.scope.launch { app.refreshForForegroundIfNeeded() }
     }
 
     override fun onStop(owner: LifecycleOwner) {

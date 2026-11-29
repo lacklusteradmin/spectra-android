@@ -13,8 +13,7 @@ document is the authority for how Android draws it.
 | `TabView` with Home, History, Settings | `NavigationBar` with the same three tabs, each with its own back stack (`Navigator`) |
 | `NavigationStack` and `navigationDestination` | A `Route` pushed on the tab's stack and drawn by `NavDisplay` |
 | `.hidesTabBar()` in a flow | The navigation bar shows only at a tab's root |
-| Large title on a tab | `SpectraPage(large = true)`: a `LargeTopAppBar` that collapses as the page scrolls |
-| Inline title on a detail | `SpectraPage`: a `TopAppBar` with Back |
+| Inline title, on a tab or a detail | `SpectraPage`: a `TopAppBar`, with Back below a tab's root |
 | Liquid Glass card | `SpectraCard`: a `surfaceContainerLow` surface, or `surfaceContainerHigh` when `elevated` |
 | `spectraInsetFill` inside a card | `Modifier.spectraInsetFill()`: `surfaceContainerHighest` |
 | `SpectraRowGroup`, `SpectraRowSection` | The same names, in `SpectraCards.kt` |
@@ -32,6 +31,7 @@ document is the authority for how Android draws it.
 | `DisclosureGroup` | `SpectraDisclosure` |
 | `.pageRefreshable` | `SpectraPage(onRefresh = …)`: pull to refresh |
 | `.searchable` | `SpectraSearchField` at the top of the page's content |
+| `.onMove`, rows dragged into order | A `DragHandle` icon at the row's end that drags the row |
 | `AllChainsSelectionView` | `AllChainsSelectionPage`: pushed, or drawn in place of a form that keeps what was typed |
 | `SecureField` for a wallet password | `WalletPasswordField` |
 | `Link`, `openURL` | `openExternalUrl` |
@@ -90,9 +90,9 @@ document is the authority for how Android draws it.
 - **Dates and numbers:** formatted in `AppLocalization.locale` with
   `formatAppDate`, `formatUnixDate`, `formatPercent` and `AmountPresentation`,
   never the system locale.
-- **Typography:** Material's type scale. `.largeTitle` is the large app bar,
-  `.title` `headlineSmall`, `.headline` `titleMedium`, `.body` `bodyLarge`,
-  `.subheadline` `bodyMedium`, `.footnote` and `.caption` `bodySmall`.
+- **Typography:** Material's type scale. `.title` `headlineSmall`,
+  `.headline` `titleMedium`, `.body` `bodyLarge`, `.subheadline`
+  `bodyMedium`, `.footnote` and `.caption` `bodySmall`.
 - **Text colours:** `onSurface` for primary text and `secondaryText`
   (`onSurfaceVariant`) for secondary.
 - **Words:** every string a person reads comes from `AppLocalization`, keyed by

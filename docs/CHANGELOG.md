@@ -1,5 +1,55 @@
 # Changelog
 
+## Beta Commit 269
+
+- **Icons synced from spectra** (`assets/crypto/`: `cosmos`, `sei`,
+  `wormhole`, `thegraph`, `gnosis`, `gho`, `merlin`, `sonic`, `decentraland`,
+  `astar`, `monero`, `bitcoingold`, `katana`, `rocketpooleth`, `crvusd`,
+  `cbeth` and `ecash`; `assets/chain/`: `cosmos-hub`, `sei`, `sonic` and
+  `monero`; redrawn)
+- **Pinned Assets lists the pins in Home's order, and a search pins more**
+  (`PinnedAssetsScreen.kt`; core's `DashboardPins` and
+  `MoveDashboardAssetPin`; before: every pinnable asset as a switch, the pins
+  first by symbol)
+  - A pin is dragged by its handle into another place and removed with its
+    minus button; TalkBack moves it with Move Up and Move Down.
+  - A search lists every asset in symbol order with a check on the pinned
+    ones, and a tap pins or unpins it without moving the row.
+  - With nothing pinned, the page says so and points to the search.
+  - A catalog asset's row shows its symbol alone (before: with the network
+    of one of its deployments).
+- **Home, History and Settings have a small title bar, as on iOS**
+  (`DashboardScreen`, `HistoryScreen`, `SettingsPage`; `SpectraPage` and
+  `SpectraScaffold` lose `large`; before: a `LargeTopAppBar` that collapsed
+  as the page scrolled, while the iOS tabs' titles are inline)
+- **The chain picker filters by ZK Rollup, Cosmos and Staking**
+  (`ChainTag.title` in `ChainRegistry.kt`; core's `ChainTag.ZK_ROLLUP`,
+  `COSMOS` and `STAKING`)
+- **History says when a wallet's history could not be read**
+  (`HistoryListState`, `HistoryPagingState`; core's
+  `walletsWithFailedHistory`)
+  - A visible wallet whose last read failed shows Unable to load history with
+    Retry, in place of No activity yet (before: No activity yet with Load
+    more).
+  - Load more shows only for a wallet with a page read and pages left, as
+    core now reports.
+  - Every history run re-reads the transaction snapshot, the diagnostics
+    page's included, through one `refreshHistory` (before: only one that
+    stored a record, or Load more; the diagnostics page had a copy of its
+    own).
+- **Launch runs a foreground refresh, as a return to the app does**
+  (`AppActivityObserver.onStart`; before: the first start skipped it, and
+  the engine tick reads balances alone, so history and pending sends waited
+  for a pull to refresh)
+- **String tables synced from spectra** (`assets/strings/`: seven sentences
+  and `Cosmos` and `ZK Rollup` new, the page's footer replaced; `Pinned
+  Assets` and `Pin Assets` reworded in Chinese)
+- Docs: `ANDROID-UI.md` (component map, Typography).
+- Total: 14 .kt files changed, +275 −110 lines; asset files: `assets/strings/`
+  (3 tables), `assets/crypto/` and `assets/chain/` (21 icons); dependencies
+  unchanged; tests passing in `make test` 3 → 3 and `make test-device` 7 → 7;
+  `make lint` passing.
+
 ## Beta Commit 268
 
 - **A wallet's page has Tokens Held** (`WalletHeldTokensView.kt` new,
