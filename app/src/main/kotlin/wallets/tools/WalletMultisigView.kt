@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -343,6 +345,7 @@ internal fun MultisigSessionView(account: MultisigAccount, initial: MultisigSess
     val password = remember { TextFieldState() }
     var error by remember { mutableStateOf<String?>(null) }
     var isWorking by remember { mutableStateOf(false) }
+    var isConfirmingDiscard by rememberSaveable { mutableStateOf(false) }
 
     val signers = account.signerWalletIds.mapNotNull { id -> app.wallets.firstOrNull { it.id == id } }
     val signer = signers.firstOrNull { it.id == signerId } ?: signers.firstOrNull()
@@ -507,13 +510,7 @@ internal fun MultisigSessionView(account: MultisigAccount, initial: MultisigSess
             }
             if (session.submittedTxid == null) {
                 OutlinedButton(
-                    onClick = {
-                        work {
-                            val current = session
-                            runToCompletion { app.bridge.ready().discardMultisig(current.id) }
-                            navigator.pop()
-                        }
-                    },
+                    onClick = { isConfirmingDiscard = true },
                     enabled = !isWorking,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -521,6 +518,28 @@ internal fun MultisigSessionView(account: MultisigAccount, initial: MultisigSess
             }
         }
         error?.let { WalletToolErrorSection(it) }
+    }
+    if (isConfirmingDiscard) {
+        AlertDialog(
+            onDismissRequest = { isConfirmingDiscard = false },
+            title = { Text(AppLocalization.string("Discard Transaction")) },
+            text = {
+                Text(AppLocalization.string("This transaction and the signatures it has collected will be deleted from this device."))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    isConfirmingDiscard = false
+                    work {
+                        val current = session
+                        runToCompletion { app.bridge.ready().discardMultisig(current.id) }
+                        navigator.pop()
+                    }
+                }) { Text(AppLocalization.string("Discard"), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { isConfirmingDiscard = false }) { Text(AppLocalization.string("Cancel")) }
+            },
+        )
     }
 }
 

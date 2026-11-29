@@ -51,7 +51,6 @@ import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.isWatchOnly
 import uniffi.spectra_core.WalletAction
-import uniffi.spectra_core.WalletSecretFormat
 import uniffi.spectra_core.WalletSetupMethod
 import uniffi.spectra_core.WalletSetupOption
 import uniffi.spectra_core.walletSetupDescriptor
@@ -182,7 +181,7 @@ internal fun WalletSetupMethodsPage(route: WalletSetupMethodsRoute) {
                     Text(option.method.title, style = MaterialTheme.typography.titleMedium)
                     Text(option.method.subtitle, style = MaterialTheme.typography.bodySmall, color = secondaryText)
                     Text(
-                        option.formats.joinToString(" · ") { it.title },
+                        option.formats.joinToString(" · ") { AppLocalization.string(it.note) },
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                         color = secondaryText.copy(alpha = 0.75f),
                     )
@@ -229,33 +228,3 @@ val WalletSetupMethod.icon: ImageVector
         WalletSetupMethod.WATCH_VIEW_KEY -> Icons.Outlined.Preview
         WalletSetupMethod.WATCH_MULTISIG -> Icons.Outlined.Group
     }
-
-val WalletSecretFormat.title: String
-    get() = AppLocalization.string(
-        when (this) {
-            WalletSecretFormat.BIP39_PHRASE -> "BIP-39 phrase, 12 to 24 words"
-            WalletSecretFormat.MONERO_PHRASE -> "Monero seed, 25 words"
-            WalletSecretFormat.POLYSEED -> "Polyseed, 16 words"
-            WalletSecretFormat.TON_MNEMONIC -> "TON mnemonic, 24 words"
-            WalletSecretFormat.ALGORAND_MNEMONIC -> "Algorand mnemonic, 25 words"
-            WalletSecretFormat.HEX_SECRET32 -> "32-byte key in hex"
-            WalletSecretFormat.CARDANO_EXTENDED_KEY -> "64-byte extended key in hex"
-            WalletSecretFormat.WIF -> "WIF"
-            WalletSecretFormat.SOLANA_KEYPAIR -> "Base58 or JSON keypair"
-            WalletSecretFormat.STELLAR_SECRET_SEED -> "Secret seed (S…)"
-            WalletSecretFormat.SUI_PRIVATE_KEY -> "suiprivkey1…"
-            WalletSecretFormat.APTOS_PRIVATE_KEY -> "AIP-80 key (ed25519-priv-0x…)"
-            WalletSecretFormat.NEAR_SECRET_KEY -> "Key string (ed25519:…)"
-            WalletSecretFormat.TEZOS_SECRET_KEY -> "Secret key (edsk…)"
-            WalletSecretFormat.STARKNET_PRIVATE_KEY -> "Stark key in hex"
-            WalletSecretFormat.HEDERA_PRIVATE_KEY -> "DER key in hex (302e… or 3030…)"
-            WalletSecretFormat.ADDRESS -> "Addresses, one per line"
-            WalletSecretFormat.ACCOUNT_XPUB -> "Account public key"
-            WalletSecretFormat.MONERO_VIEW_KEY -> "Private view key, 64 hex digits"
-            WalletSecretFormat.MULTISIG_DESCRIPTOR -> "Output descriptor, sortedmulti(…)"
-            WalletSecretFormat.SUI_MULTISIG_PUBLIC_KEY -> "Threshold and weighted public keys, as Sui's SDK takes them"
-            WalletSecretFormat.APTOS_MULTI_KEY -> "Signatures required and public keys, as Aptos's SDK takes them"
-            WalletSecretFormat.CARDANO_NATIVE_SCRIPT -> "Native script, as cardano-cli writes it"
-            WalletSecretFormat.SUBSTRATE_MULTISIG -> "Threshold and signatory addresses"
-        },
-    )

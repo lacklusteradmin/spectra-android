@@ -10,6 +10,5 @@
   "Search": "搜索",
   "Check the spelling or try a new search.": "请检查拼写或尝试新的搜索。",
   "No Results for “%@”": "没有“%@”的结果",
-  "tor.footer.android": "Spectra 发出的每个请求都经由 Tor，被查询的 RPC 提供方和区块浏览器都看不到你的 IP 地址。Tor 连接中或断开时，不会发送任何请求。区块浏览器链接会在你的浏览器中打开，不经过 Tor。",
   "Choose which categories to remove from this device. Selected items are deleted locally and some options also clear data in secure storage.": "选择要从此设备中移除的类别。所选项目会在本地删除，某些选项还会清除安全存储中的数据。"
 }

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -30,16 +31,17 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.spectra.app.AppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Routes
-import dev.spectra.app.readOrNull
 import dev.spectra.app.reportCommandError
 import dev.spectra.components.SpectraColors
 import dev.spectra.components.SpectraDetailCard
 import dev.spectra.components.SpectraDivider
+import dev.spectra.components.SpectraErrorText
 import dev.spectra.components.SpectraHintText
 import dev.spectra.components.SpectraLabel
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.secondaryText
 import dev.spectra.models.AppLocalization
+import dev.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.AppSettingUpdate
@@ -56,16 +58,36 @@ import uniffi.spectra_core.WalletSetupSummary
  */
 @Composable
 internal fun WalletSetupSummaryCard(app: AppState, chain: Chain) {
-    val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
     var summary by remember { mutableStateOf<WalletSetupSummary?>(null) }
+    /** Why the summary could not be read; the one read before stays. */
+    var loadError by remember { mutableStateOf<String?>(null) }
     suspend fun reload() {
-        summary = readOrNull { app.bridge.ready().walletSetupSummary(chain) }
+        try {
+            summary = app.bridge.ready().walletSetupSummary(chain)
+            loadError = null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            loadError = userErrorMessage(error)
+        }
     }
     // Read again whenever settings change: an endpoint added, or the switch
     // below, changes whom the first refresh asks.
     LaunchedEffect(chain, app.appSettings) { reload() }
-    val shown = summary ?: return
+    summary?.let { SummaryCard(app, chain, it, ::reload) }
+    loadError?.let { message ->
+        SpectraDetailCard {
+            SpectraErrorText(message)
+            FilledTonalButton(onClick = { scope.launch { reload() } }) { Text(AppLocalization.string("Retry")) }
+        }
+    }
+}
+
+@Composable
+private fun SummaryCard(app: AppState, chain: Chain, shown: WalletSetupSummary, reload: suspend () -> Unit) {
+    val navigator = LocalNavigator.current
+    val scope = rememberCoroutineScope()
     SpectraDetailCard(title = AppLocalization.string("What This Wallet Does")) {
         CapabilityRow(AppLocalization.string("Balance"), shown.balance)
         CapabilityRow(AppLocalization.string("History"), shown.history)
