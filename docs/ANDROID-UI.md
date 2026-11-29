@@ -85,7 +85,9 @@ document is the authority for how Android draws it.
   the field at full width, and under it Paste filled and Scan and Contacts
   outlined beside it, one height, as iOS draws its system paste control
   beside glass ones; Scan and Contacts are disabled rather than hidden where
-  there is no camera or no saved contact. Where core names who holds an
+  there is no camera or nothing to pick. In the send composer the Contacts
+  menu lists the user's other wallets on the network, from core, under a
+  "Your wallets" heading over the contacts. Where core names who holds an
   address, an `EndpointHolderLabel` says so beside it.
 - **Options behind a form's defaults:** a seed phrase's Advanced Options is a
   pushed page opened from an `IconButton` in the setup page's top bar, and
