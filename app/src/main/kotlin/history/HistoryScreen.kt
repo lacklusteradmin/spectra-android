@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.HighlightOff
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.HistoryToggleOff
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -174,6 +175,12 @@ internal fun HistoryListScreen(walletId: String?) {
                     SpectraGap()
                 }
                 Text(AppLocalization.string(if (isLoadingMore) "Loading" else "Load more"))
+            }
+        }
+        state.historyKeptSinceNote?.let { note ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
+                Icon(Icons.Outlined.HistoryToggleOff, contentDescription = null, tint = secondaryText, modifier = Modifier.size(16.dp))
+                Text(note, style = MaterialTheme.typography.bodySmall, color = secondaryText)
             }
         }
     }
