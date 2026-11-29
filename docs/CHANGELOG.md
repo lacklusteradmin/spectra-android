@@ -1,5 +1,41 @@
 # Changelog
 
+## Beta Commit 279
+
+- **A staged transaction's fields are core's** (`SendStagesView`; before: the
+  page passed the artifact's `preparedDetails` back to core's
+  `preparedFields` to have it split into rows)
+- **Import formats are worded by core** (`AddWalletEntryPage`, `SetupPage`,
+  `WalletSecretStep`, `WalletKeyExportPage`; `WalletSecretFormat.title` is
+  removed, which wrote each format's word counts, lengths and prefixes here)
+- **Discarding a multisig transaction asks first** (`MultisigSessionView`;
+  before: Discard deleted the session and the signatures it had collected
+  at once)
+- **A wallet page whose actions cannot be read says so**
+  (`WalletDetailPage`; before: the failure removed the Send and Receive bar
+  and every tool)
+  - The actions read before stay, and the error shows with Retry.
+  - Pulling down reads the actions again.
+- **A network's setup summary that cannot be read says so**
+  (`WalletSetupSummaryCard`; before: the card disappeared). The summary read
+  before stays, and the error shows with Retry.
+- **Manage Wallet says so when its options cannot be read**
+  (`WalletAdvancedDetailsPage`; before: the page listed nothing, Delete
+  included). The options read before stay, and the error shows with Retry.
+- **The Next of the import flow is the send composer's** (`SetupPage`, the
+  "Next" key; `import_flow.next` is gone)
+- **A price alert's asset picker names an asset as the alert does**
+  (`PriceAlertsPage`, `common.assetOnChainFormat`; "%@ on %@" is gone)
+- **The Tor footer is the shared one** (`TorSettingsPage`, `tor.footer`;
+  `tor.footer.android` is removed from `AndroidStrings`, since spectra-apple
+  now says the same), with spectra's other string changes synced into
+  `assets/strings/`.
+- Total: 11 .kt files changed (0 new), +107 −59 lines; asset files:
+  `assets/strings/` (`RuntimeStrings` and `AndroidStrings`, 3 tables each);
+  dependencies unchanged; `make lint` passing; tests passing in
+  `make test` 4 → 4; `make test-device` 8 → 8, run before the Manage Wallet
+  change.
+
 ## Beta Commit 278
 
 - **Adding a wallet to another network and discarding an unreadable store

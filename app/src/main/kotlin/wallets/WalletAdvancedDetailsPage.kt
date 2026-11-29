@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,9 +35,9 @@ import androidx.compose.ui.unit.dp
 import dev.spectra.app.DeviceBiometry
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
-import dev.spectra.app.readOrNull
 import dev.spectra.components.SecureWindow
 import dev.spectra.components.SpectraDetailCard
+import dev.spectra.components.SpectraErrorText
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraNavigationRow
 import dev.spectra.components.SpectraPage
@@ -50,6 +51,8 @@ import dev.spectra.models.hasSeedPhrase
 import dev.spectra.models.isPrivateKey
 import dev.spectra.models.isWatchOnly
 import dev.spectra.models.requiresPassword
+import dev.spectra.models.userErrorMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletActionOffer
@@ -96,9 +99,19 @@ internal fun WalletAdvancedDetailsPage(walletId: String) {
 
     /** What core offers for managing the wallet, in its order: the detail page's own read. */
     var manageOffers by remember { mutableStateOf<List<WalletActionOffer>>(emptyList()) }
-    LaunchedEffect(walletId, app.walletIdentityRevision, app.appSettings) {
-        readOrNull { app.bridge.ready().walletActions(walletId) }?.let { manageOffers = it.actions(WalletActionSection.MANAGE) }
+    /** Why the offers could not be read; the ones read before stay. */
+    var offersError by remember { mutableStateOf<String?>(null) }
+    suspend fun loadOffers() {
+        try {
+            manageOffers = app.bridge.ready().walletActions(walletId).actions(WalletActionSection.MANAGE)
+            offersError = null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            offersError = userErrorMessage(error)
+        }
     }
+    LaunchedEffect(walletId, app.walletIdentityRevision, app.appSettings) { loadOffers() }
     fun offers(action: WalletAction) = manageOffers.any { it.action == action }
     fun note(action: WalletAction) = AppLocalization.string(manageOffers.firstOrNull { it.action == action }?.note ?: "")
 
@@ -115,6 +128,12 @@ internal fun WalletAdvancedDetailsPage(walletId: String) {
     }
 
     SpectraPage(title = AppLocalization.string("Manage Wallet")) {
+        offersError?.let { message ->
+            SpectraDetailCard {
+                SpectraErrorText(message)
+                FilledTonalButton(onClick = { scope.launch { loadOffers() } }) { Text(AppLocalization.string("Retry")) }
+            }
+        }
         if (offers(WalletAction.RENAME)) {
             SpectraRowSection {
                 row {

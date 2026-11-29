@@ -99,7 +99,7 @@ internal fun WalletSetupPageScreen(route: WalletSetupRoute) {
     val primaryActionTitle = when {
         nextPageInFlow == WalletSetupPage.BACKUP_VERIFICATION ->
             AppLocalization.string("import_flow.continue_to_backup_verification")
-        nextPageInFlow != null -> AppLocalization.string("import_flow.next")
+        nextPageInFlow != null -> AppLocalization.string("Next")
         else -> when (val mode = draft.mode) {
             WalletDraftMode.Edit -> AppLocalization.string("import_flow.save_wallet")
             is WalletDraftMode.Setup -> when (mode.method) {
@@ -274,7 +274,7 @@ private fun WatchPageContent(app: AppState, draft: WalletImportDraft) {
 
 private fun multisigFormatTitle(chain: Chain): String =
     walletSetupDescriptor(chain).options.firstOrNull { it.method == WalletSetupMethod.WATCH_MULTISIG }
-        ?.formats?.firstOrNull()?.title ?: ""
+        ?.formats?.firstOrNull()?.let { AppLocalization.string(it.note) } ?: ""
 
 /** Watched addresses, one per line, and what core's rule makes of them. */
 @Composable

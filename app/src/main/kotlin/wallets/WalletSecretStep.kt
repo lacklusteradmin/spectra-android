@@ -234,7 +234,7 @@ private fun PrivateKeyImportFields(draft: WalletImportDraft) {
 private fun privateKeyFormats(draft: WalletImportDraft): String {
     val chain = draft.chain ?: return ""
     val option = walletSetupDescriptor(chain).options.firstOrNull { it.method == WalletSetupMethod.IMPORT_PRIVATE_KEY }
-    return option?.formats.orEmpty().joinToString(" · ") { it.title }
+    return option?.formats.orEmpty().joinToString(" · ") { AppLocalization.string(it.note) }
 }
 
 /**

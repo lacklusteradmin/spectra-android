@@ -63,6 +63,7 @@ import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraDetailCard
 import dev.spectra.components.SpectraDivider
 import dev.spectra.components.SpectraEmptyStateContent
+import dev.spectra.components.SpectraErrorText
 import dev.spectra.components.SpectraHintText
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
@@ -86,6 +87,7 @@ import dev.spectra.models.isWatchOnly
 import dev.spectra.models.nativeChainBadge
 import dev.spectra.models.shownHoldings
 import dev.spectra.models.standardLabel
+import dev.spectra.models.userErrorMessage
 import dev.spectra.receive.beginReceive
 import dev.spectra.send.beginSend
 import kotlinx.coroutines.CancellationException
@@ -119,12 +121,22 @@ internal fun WalletDetailPage(walletId: String) {
     }
     /** Core's answer to what this wallet offers; read again when the wallet or the endpoints behind its notes change. */
     var actions by remember(walletId) { mutableStateOf<WalletActions?>(null) }
+    /** Why the actions could not be read; the ones read before stay. */
+    var actionsError by remember(walletId) { mutableStateOf<String?>(null) }
     /** The wallet's ENS primary name, where core finds one that resolves back. */
     var ensName by remember(walletId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(walletId, app.walletIdentityRevision, app.appSettings) {
-        // A wallet deleted under the page has no actions.
-        actions = readOrNull { app.bridge.ready().walletActions(walletId) }
+    /** A failed read keeps what the page offers and says why; a wallet deleted under the page pops it instead. */
+    suspend fun loadActions() {
+        try {
+            actions = app.bridge.ready().walletActions(walletId)
+            actionsError = null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            actionsError = userErrorMessage(error)
+        }
     }
+    LaunchedEffect(walletId, app.walletIdentityRevision, app.appSettings) { loadActions() }
     LaunchedEffect(walletId) {
         ensName = readOrNull { app.bridge.ready().walletEnsName(walletId) }
     }
@@ -177,7 +189,10 @@ internal fun WalletDetailPage(walletId: String) {
         title = AppLocalization.string("Wallet Details"),
         // Waits for the read to finish, as Home's does, so the spinner means
         // something; this wallet's network is what it reads.
-        onRefresh = { app.performCoreRefresh(AppRefreshIntent.Chain(wallet.chainId)) },
+        onRefresh = {
+            app.performCoreRefresh(AppRefreshIntent.Chain(wallet.chainId))
+            loadActions()
+        },
         actions = {
             // Name, keys, other networks and deletion: managing the wallet, not settings for experts.
             IconButton(onClick = { navigator.push(WalletManageRoute(walletId)) }) {
@@ -187,6 +202,12 @@ internal fun WalletDetailPage(walletId: String) {
     ) {
         WalletHeroCard(app, wallet, ensName)
         actions?.let { WalletEverydayActionBar(it.actions(WalletActionSection.EVERYDAY), ::perform) }
+        actionsError?.let { message ->
+            SpectraDetailCard {
+                SpectraErrorText(message)
+                FilledTonalButton(onClick = { scope.launch { loadActions() } }) { Text(AppLocalization.string("Retry")) }
+            }
+        }
         WalletHoldingsCard(app, wallet, ::setHidden)
         wallet.address?.let { WalletAddressCard(wallet, it) }
         actions?.let { loaded ->

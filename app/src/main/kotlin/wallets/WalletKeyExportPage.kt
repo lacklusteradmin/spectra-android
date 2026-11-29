@@ -204,7 +204,7 @@ private fun KeyExportSheet(export: WalletKeyExport, onDismiss: () -> Unit) {
     var didCopy by remember(export) { mutableStateOf(false) }
     SecretSheet(title = export.kind.title, onDismiss = onDismiss) {
         SpectraDetailCard {
-            Text(export.format.title, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
+            Text(AppLocalization.string(export.format.note), style = MaterialTheme.typography.bodyMedium, color = secondaryText)
             if (!export.kind.spends) {
                 QRCodeImage(
                     export.value,

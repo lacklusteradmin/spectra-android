@@ -102,7 +102,7 @@ internal fun TorSettingsPage() {
 private fun TorMainSection() {
     val app = LocalAppState.current
     val status = app.tor.status
-    FormSection(title = AppLocalization.string("Tor Network"), footer = AppLocalization.string("tor.footer.android")) {
+    FormSection(title = AppLocalization.string("Tor Network"), footer = AppLocalization.string("tor.footer")) {
         row {
             SpectraSwitchRow(
                 title = AppLocalization.string("Enable Tor"),

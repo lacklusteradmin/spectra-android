@@ -141,7 +141,7 @@ internal fun PriceAlertsPage() {
                         options = portfolio.map { it.id },
                         selected = selectedHoldingKey,
                         optionTitle = { key ->
-                            portfolio.firstOrNull { it.id == key }?.let { AppLocalization.format("%@ on %@", it.symbol, it.chainName) } ?: ""
+                            portfolio.firstOrNull { it.id == key }?.let { AppLocalization.format("common.assetOnChainFormat", it.symbol, it.chainName) } ?: ""
                         },
                         onSelect = { selectedHoldingKey = it },
                     )

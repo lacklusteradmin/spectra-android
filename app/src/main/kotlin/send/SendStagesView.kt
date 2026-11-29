@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -67,7 +66,6 @@ import uniffi.spectra_core.SendProgress
 import uniffi.spectra_core.SendStage
 import uniffi.spectra_core.SendStatus
 import uniffi.spectra_core.TransactionStatus
-import uniffi.spectra_core.preparedFields
 
 /**
  * A projection of core's durable artifact, its history record and the step
@@ -333,7 +331,7 @@ private fun TechnicalDetails(artifact: SendArtifact) {
  */
 @Composable
 private fun PreparedFieldRows(artifact: SendArtifact) {
-    val fields = remember(artifact.preparedDetails) { preparedFields(artifact.preparedDetails) }
+    val fields = artifact.preparedFields
     Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs)) {
         SendComposerSectionLabel(AppLocalization.string("Prepared transaction"))
         Column(modifier = Modifier.fillMaxWidth().spectraInsetFill().padding(horizontal = SpectraLayout.Space.m)) {
