@@ -69,7 +69,7 @@ internal class FundsFinderImportAllRoute(
 /** One page of the open import form [session]. Each page is its own route, so Back steps back one page. */
 internal data class WalletSetupRoute(val session: UUID, val page: WalletSetupPage) : Route
 
-/** The Advanced page over the secret step of the form [session]. */
+/** The Advanced page the secret step of the form [session] pushes from its top bar. */
 internal data class WalletDerivationOptionsRoute(val session: UUID) : Route
 
 /** Finding the accounts the phrase of the form [session] has used. */

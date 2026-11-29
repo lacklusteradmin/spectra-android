@@ -6,6 +6,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.PersistableBundle
 import androidx.core.content.FileProvider
 import androidx.compose.foundation.background
@@ -14,6 +15,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +42,7 @@ import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -46,6 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -65,6 +70,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -248,6 +255,13 @@ fun shareFile(context: Context, file: File, mimeType: String, text: String? = nu
  * core against [chain], so a payment URI yields its address and a code for
  * another network is refused rather than pasted in. [readScan] reads the
  * whole payment request instead, as the send composer does.
+ *
+ * The field takes the whole width, and Paste, Scan and Contacts sit under it
+ * as buttons of one height, on one line while they fit: Paste filled, the
+ * others outlined beside it, as on iOS, where Paste is the system control. A
+ * button that cannot be used here — no camera, no saved contact on [chain] —
+ * is disabled rather than gone. [contacts] is `null` where the page offers
+ * none: a contact's own address.
  */
 @Composable
 fun AddressEntryRow(
@@ -256,7 +270,7 @@ fun AddressEntryRow(
     onTextChange: (String) -> Unit,
     chain: Chain,
     modifier: Modifier = Modifier,
-    contacts: List<AddressBookEntry> = emptyList(),
+    contacts: List<AddressBookEntry>? = null,
     isError: Boolean = false,
     supportingText: String? = null,
     readScan: ((String) -> String)? = null,
@@ -265,62 +279,69 @@ fun AddressEntryRow(
     var isScanning by remember { mutableStateOf(false) }
     var scanProblem by remember { mutableStateOf<String?>(null) }
     var showsContacts by remember { mutableStateOf(false) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = { onTextChange(it.filterNot { c -> c == '\n' || c == '\r' }) },
-        modifier = modifier.fillMaxWidth(),
-        label = { Text(title) },
-        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-        isError = isError,
-        supportingText = supportingText?.let { { Text(it) } },
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.None,
-            autoCorrectEnabled = false,
-            keyboardType = KeyboardType.Ascii,
-            imeAction = ImeAction.Done,
-        ),
-        trailingIcon = {
-            Row {
-                IconButton(onClick = {
-                    val clipboard = context.getSystemService(ClipboardManager::class.java)
-                    val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()
-                    if (pasted != null) onTextChange(pasted.trim())
-                }) {
-                    Icon(Icons.Outlined.ContentPaste, contentDescription = AppLocalization.string("Paste"))
-                }
-                IconButton(onClick = { isScanning = true }) {
-                    Icon(Icons.Outlined.QrCodeScanner, contentDescription = AppLocalization.string("Scan QR Code"))
-                }
-                if (contacts.isNotEmpty()) {
-                    Box {
-                        IconButton(onClick = { showsContacts = true }) {
-                            Icon(Icons.Outlined.Contacts, contentDescription = AppLocalization.string("Contacts"))
-                        }
-                        DropdownMenu(expanded = showsContacts, onDismissRequest = { showsContacts = false }) {
-                            contacts.forEach { contact ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Column {
-                                            Text(contact.name)
-                                            Text(
-                                                shortAddress(contact.address),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = secondaryText,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        onTextChange(contact.address)
-                                        showsContacts = false
-                                    },
-                                )
-                            }
+    val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { onTextChange(it.filterNot { c -> c == '\n' || c == '\r' }) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(title) },
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            isError = isError,
+            supportingText = supportingText?.let { { Text(it) } },
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Ascii,
+                imeAction = ImeAction.Done,
+            ),
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
+            verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
+        ) {
+            AddressEntryButton(Icons.Outlined.ContentPaste, AppLocalization.string("Paste"), isPrimary = true) {
+                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()
+                if (pasted != null) onTextChange(pasted.trim())
+            }
+            AddressEntryButton(
+                Icons.Outlined.QrCodeScanner,
+                AppLocalization.string("Scan"),
+                spoken = AppLocalization.string("Scan QR Code"),
+                enabled = hasCamera,
+            ) { isScanning = true }
+            if (contacts != null) {
+                Box {
+                    AddressEntryButton(
+                        Icons.Outlined.Contacts,
+                        AppLocalization.string("Contacts"),
+                        enabled = contacts.isNotEmpty(),
+                    ) { showsContacts = true }
+                    DropdownMenu(expanded = showsContacts, onDismissRequest = { showsContacts = false }) {
+                        contacts.forEach { contact ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(contact.name)
+                                        Text(
+                                            shortAddress(contact.address),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = secondaryText,
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    onTextChange(contact.address)
+                                    showsContacts = false
+                                },
+                            )
                         }
                     }
                 }
             }
-        },
-    )
+        }
+    }
     if (isScanning) {
         QRScannerDialog(
             onDismiss = { isScanning = false },
@@ -347,6 +368,30 @@ fun AddressEntryRow(
             title = { Text(AppLocalization.string("Scan QR Code")) },
             text = { Text(problem) },
         )
+    }
+}
+
+/** One of [AddressEntryRow]'s buttons: an icon and a word, filled for the primary one and outlined otherwise. */
+@Composable
+private fun AddressEntryButton(
+    icon: ImageVector,
+    title: String,
+    spoken: String? = null,
+    isPrimary: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val modifier = if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier
+    val padding = PaddingValues(horizontal = SpectraLayout.Space.m, vertical = SpectraLayout.Space.xs)
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        SpectraGap(SpectraLayout.Space.xs)
+        Text(title)
+    }
+    if (isPrimary) {
+        Button(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = padding, content = content)
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = padding, content = content)
     }
 }
 

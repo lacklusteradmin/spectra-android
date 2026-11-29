@@ -142,10 +142,6 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
     var destinationWarnings by mutableStateOf<List<String>>(emptyList())
     var destinationInfoMessage by mutableStateOf<String?>(null)
 
-    /** Core's resolution of the recipient as typed, once it has answered for the address in the field now. */
-    var resolvedRecipient by mutableStateOf<SendDestinationResolution?>(null)
-        private set
-
     /** Why core turned the recipient as typed down. */
     var recipientProblem by mutableStateOf<SendRecipientProblem?>(null)
         private set
@@ -367,15 +363,21 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
 
     private val recipientKey: RecipientKey get() = RecipientKey(walletId, holdingKey, address)
 
-    private var resolvedRecipientKey: RecipientKey? = null
+    /**
+     * Core's resolution and the form it answered, as one snapshot value: a
+     * composable that asked for the recipient while it was unresolved — the
+     * composer's Next button — recomposes when the answer lands.
+     */
+    private data class ResolvedRecipient(val key: RecipientKey, val resolution: SendDestinationResolution)
+
+    private var resolvedRecipient by mutableStateOf<ResolvedRecipient?>(null)
 
     /** Core's resolution of the recipient, if it answered for the field as it reads now. */
     val currentRecipient: SendDestinationResolution?
-        get() = if (resolvedRecipientKey == recipientKey) resolvedRecipient else null
+        get() = resolvedRecipient?.takeIf { it.key == recipientKey }?.resolution
 
     private fun clearRecipientResolution() {
         resolvedRecipient = null
-        resolvedRecipientKey = null
         recipientProblem = null
         isResolvingRecipient = false
     }
@@ -432,8 +434,7 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             try {
                 val resolution = bridge.ready().resolveSendDestination(chain, key.address)
                 if (!isActive || recipientKey != key) return@launch
-                resolvedRecipient = resolution
-                resolvedRecipientKey = key
+                resolvedRecipient = ResolvedRecipient(key, resolution)
             } catch (error: Exception) {
                 error.rethrowIfCancellation()
                 if (!isActive || recipientKey != key) return@launch

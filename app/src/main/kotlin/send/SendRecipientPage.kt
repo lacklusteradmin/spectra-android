@@ -40,10 +40,7 @@ internal fun SendRecipientPage() {
     val flow = app.sendFlow
     val presentation = SendComposerPresentation(app)
     SendAssetContextView(presentation)
-    FlowPageHeading(
-        title = AppLocalization.string("Who are you sending to?"),
-        subtitle = AppLocalization.string("Enter an address or choose a saved contact."),
-    )
+    FlowPageHeading(title = AppLocalization.string("Who are you sending to?"))
     SpectraCard(elevated = true) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l),

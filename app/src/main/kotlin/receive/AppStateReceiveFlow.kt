@@ -17,20 +17,16 @@ import java.util.UUID
 // other features: `beginReceive` keeps its signature.
 
 /**
- * Open on [walletId], or with no wallet selected unless there is only one to
- * choose. Pushes the flow on the tab the user is on; Settings has none, so it
- * opens on Home.
+ * Open on [walletId]'s address, or on the only wallet's when one can
+ * receive; otherwise on the list of wallets, none selected. Pushes the flow
+ * on the tab the user is on; Settings has none, so it opens on Home.
  */
 fun AppState.beginReceive(walletId: String? = null) {
     val wallets = receiveEnabledWallets
     if (wallets.isEmpty()) return
-    receiveFlow.walletId = if (walletId != null && wallets.any { it.id == walletId }) {
-        walletId
-    } else if (wallets.size == 1) {
-        wallets[0].id
-    } else {
-        ""
-    }
+    val chosen = wallets.firstOrNull { it.id == walletId } ?: wallets.singleOrNull()
+    receiveFlow.walletId = chosen?.id ?: ""
+    receiveFlow.opensOnAddress = chosen != null
     syncReceiveAssetSelection()
     presentReceiveFlow()
 }

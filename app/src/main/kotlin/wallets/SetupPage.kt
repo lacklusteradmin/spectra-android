@@ -83,7 +83,7 @@ internal fun WalletSetupPageScreen(route: WalletSetupRoute) {
     val draft = session.draft
     val setupPage = route.page
     val isEditingWallet = draft.isEditingWallet
-    val pageCopy = setupPage.copy(draft.mode)
+    val pageTitle = setupPage.title(draft.mode)
     val nextPageInFlow = draft.setupFlow.next(setupPage)
     // Whether this page's part of the form is complete enough to leave it.
     // Pages before it were complete when they were left.
@@ -138,6 +138,9 @@ internal fun WalletSetupPageScreen(route: WalletSetupRoute) {
 
     SpectraPage(
         title = "",
+        actions = {
+            if (setupPage == WalletSetupPage.SEED_PHRASE) DerivationOptionsAction(route.session, draft)
+        },
         bottomBar = {
             SpectraBottomActionBar {
                 Button(
@@ -150,7 +153,7 @@ internal fun WalletSetupPageScreen(route: WalletSetupRoute) {
             }
         },
     ) {
-        SetupHeader(draft, setupPage, pageCopy)
+        SetupHeader(draft, setupPage, pageTitle)
         when (setupPage) {
             WalletSetupPage.WATCH_ADDRESSES -> WatchPageContent(app, draft)
             WalletSetupPage.SEED_PHRASE -> WalletSecretStep(route.session, draft, showsBackupVerification = false)
@@ -166,7 +169,7 @@ internal fun WalletSetupPageScreen(route: WalletSetupRoute) {
 
 /** The network the wallet is added on, how far through the form this page is, and what the page asks. */
 @Composable
-private fun SetupHeader(draft: WalletImportDraft, setupPage: WalletSetupPage, pageCopy: WalletSetupPageCopy) {
+private fun SetupHeader(draft: WalletImportDraft, setupPage: WalletSetupPage, pageTitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
         val chain = draft.chain
         val entry = chain?.entry
@@ -182,7 +185,7 @@ private fun SetupHeader(draft: WalletImportDraft, setupPage: WalletSetupPage, pa
                 StepIndicator(draft.setupFlow, setupPage)
             }
         }
-        FlowPageHeading(title = pageCopy.title, subtitle = pageCopy.subtitle)
+        FlowPageHeading(title = pageTitle)
     }
 }
 
