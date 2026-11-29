@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,10 +85,10 @@ private enum class MessageMode { SIGN, VERIFY }
 internal fun WalletMessageView(wallet: WalletState, canSign: Boolean) {
     val app = LocalAppState.current
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(if (canSign) MessageMode.SIGN else MessageMode.VERIFY) }
+    var mode by rememberSaveable { mutableStateOf(if (canSign) MessageMode.SIGN else MessageMode.VERIFY) }
     var scheme by remember { mutableStateOf<MessageScheme?>(null) }
-    var message by remember { mutableStateOf("") }
-    var signatureInput by remember { mutableStateOf("") }
+    var message by rememberSaveable { mutableStateOf("") }
+    var signatureInput by rememberSaveable { mutableStateOf("") }
     // Typed for one signature; never saved with the page.
     val password = remember { TextFieldState() }
     var signed by remember { mutableStateOf<SignedMessage?>(null) }

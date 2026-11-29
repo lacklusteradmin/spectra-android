@@ -8,9 +8,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
@@ -38,6 +41,11 @@ import uniffi.spectra_core.WalletState
  *
  * Pushed on the wallet's tool page. Back is Cancel until the transaction is
  * out of the stages' hands; then the bottom bar's Done closes it.
+ *
+ * Core keeps the transaction it built, and the page saves only its id: a
+ * page composed again — its activity recreated by a rotation, a theme or a
+ * language, or its tab left and come back to — resumes that transaction
+ * rather than showing the form, whose Review would stage another.
  */
 @Composable
 internal fun WalletOperationPage(
@@ -70,20 +78,35 @@ internal fun WalletOperationPage(
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val session = remember { SendSession(app.bridge) }
+    var stagedId by rememberSaveable { mutableStateOf<String?>(null) }
     // Typed for the signing step only; never saved with the page.
     val password = remember { TextFieldState() }
     val currentBuild by rememberUpdatedState(build)
     val currentEndpoints by rememberUpdatedState(endpoints)
+    val loadEndpoints: suspend (Chain) -> List<String> = { chain ->
+        currentEndpoints?.invoke(chain) ?: app.bridge.ready().sendEndpoints(chain)
+    }
 
     suspend fun load() {
         session.load(
             operation = SendSession.Operation.BUILD,
             prepare = { currentBuild() },
-            loadEndpoints = { chain -> currentEndpoints?.invoke(chain) ?: app.bridge.ready().sendEndpoints(chain) },
+            loadEndpoints = loadEndpoints,
         )
     }
 
-    LaunchedEffect(Unit) { if (formIsComplete == null) load() }
+    LaunchedEffect(session.artifact?.id) { session.artifact?.id?.let { stagedId = it } }
+    LaunchedEffect(Unit) {
+        val staged = stagedId
+        when {
+            staged != null -> session.load(
+                operation = SendSession.Operation.RESUME,
+                prepare = { app.bridge.ready().inspectSend(staged) },
+                loadEndpoints = loadEndpoints,
+            )
+            formIsComplete == null -> load()
+        }
+    }
 
     SpectraPage(
         title = title,

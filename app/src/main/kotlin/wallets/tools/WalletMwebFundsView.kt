@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -190,8 +191,8 @@ private fun MwebScanSection(wallet: WalletState, status: LitecoinMwebStatus, sca
 @Composable
 internal fun MwebTransactionView(wallet: WalletState, flow: PrivateFundsFlow) {
     val app = LocalAppState.current
-    var recipient by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
+    var recipient by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     val formIsComplete = (flow != PrivateFundsFlow.SEND || recipient.isNotBlank()) && amount.isNotBlank()
 
     suspend fun build(): SendArtifact {

@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,8 +121,8 @@ internal val NftStandard.label: String
 @Composable
 internal fun SendNftView(wallet: WalletState, nft: WalletNft) {
     val app = LocalAppState.current
-    var recipient by remember { mutableStateOf("") }
-    var quantity by remember { mutableStateOf("1") }
+    var recipient by rememberSaveable { mutableStateOf("") }
+    var quantity by rememberSaveable { mutableStateOf("1") }
 
     WalletOperationPage(
         wallet = wallet,

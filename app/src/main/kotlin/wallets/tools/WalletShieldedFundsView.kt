@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -229,9 +230,9 @@ internal fun PrivateAddressSection(address: String, title: String, footer: Strin
 @Composable
 internal fun ShieldedTransactionView(wallet: WalletState, flow: PrivateFundsFlow) {
     val app = LocalAppState.current
-    var recipient by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var memo by remember { mutableStateOf("") }
+    var recipient by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var memo by rememberSaveable { mutableStateOf("") }
     // Shielding asks for nothing and is built as the page opens.
     val formIsComplete = if (flow == PrivateFundsFlow.SEND) recipient.isNotBlank() && amount.isNotBlank() else null
 
