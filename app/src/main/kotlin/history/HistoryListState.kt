@@ -94,7 +94,7 @@ internal class HistoryListState(
     val historyKeptSinceNote: String?
         get() = app.historyPaging.historyKeptSince(historyWalletIds)?.let { seconds ->
             AppLocalization.format(
-                "Some history before %@ isn't kept by the network's nodes.",
+                "History before %@ isn't kept by the network's nodes.",
                 formatUnixDate(seconds, time = TimeStyle.OMITTED),
             )
         }
