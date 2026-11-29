@@ -29,7 +29,7 @@ import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.AssetPrecisionCatalog
 import uniffi.spectra_core.CommittedState
 import uniffi.spectra_core.DashboardAssetGroup
-import uniffi.spectra_core.DashboardPinOption
+import uniffi.spectra_core.DashboardPins
 import uniffi.spectra_core.FiatCurrency
 import uniffi.spectra_core.PortfolioValuation
 import uniffi.spectra_core.ReplaceableSend
@@ -155,7 +155,7 @@ class AppState(
         internal set
     var dashboardAssetGroups by mutableStateOf<List<DashboardAssetGroup>>(emptyList())
         internal set
-    var dashboardPinOptions by mutableStateOf<List<DashboardPinOption>>(emptyList())
+    var dashboardPins by mutableStateOf(DashboardPins(pinned = emptyList(), options = emptyList()))
         internal set
     var fiatRatesRefreshError by mutableStateOf<String?>(null)
         internal set

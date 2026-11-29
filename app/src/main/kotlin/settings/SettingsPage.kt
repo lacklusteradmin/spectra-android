@@ -87,7 +87,7 @@ internal fun SettingsPage() {
     val context = LocalContext.current
     val preferences = app.preferences
     val settings = app.appSettings
-    SpectraPage(title = AppLocalization.string("Settings"), large = true) {
+    SpectraPage(title = AppLocalization.string("Settings")) {
         SecuritySection()
         Section(AppLocalization.string("Display")) {
             row {

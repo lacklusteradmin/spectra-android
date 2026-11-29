@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import dev.spectra.app.AppState
+import dev.spectra.models.AppLocalization
 import dev.spectra.models.HistorySortOrder
 import dev.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
@@ -78,7 +79,14 @@ internal class HistoryListState(
             selectedFilter != HistoryQueryFilter.ALL ||
             hidesSmallAmounts
 
-    val historyError: String? get() = pageError ?: app.historyReadError
+    /**
+     * The store unread, the page unread, or a visible wallet's history unread
+     * from the network: each is said instead of "No activity yet".
+     */
+    val historyError: String?
+        get() = pageError ?: app.historyReadError
+            ?: AppLocalization.string("Some history couldn't be read from the network.")
+                .takeIf { app.historyPaging.hasFailedHistory(historyWalletIds) }
 
     private val historyWalletIds: Set<String>
         get() = selectedWalletId?.let { setOf(it) } ?: app.wallets.map { it.id }.toSet()

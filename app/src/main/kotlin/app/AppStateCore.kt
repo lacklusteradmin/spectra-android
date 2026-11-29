@@ -118,7 +118,7 @@ fun AppState.applyPortfolioSnapshot(snapshot: PortfolioSnapshot) {
     )
     if (walletDerivedCache != cache) walletDerivedCache = cache
     if (dashboardAssetGroups != snapshot.groups) dashboardAssetGroups = snapshot.groups
-    if (dashboardPinOptions != snapshot.pinOptions) dashboardPinOptions = snapshot.pinOptions
+    if (dashboardPins != snapshot.pins) dashboardPins = snapshot.pins
 }
 
 /** The only writer of the two quote notices, adopted with a newer, coherent snapshot. */
@@ -167,7 +167,7 @@ suspend fun AppState.refreshTransactionProjection(): Boolean = try {
         sendFlow.refreshProgress()
         replaceableSends = snapshot.replaceable
         pendingTransactionCount = snapshot.pendingCount
-        historyPaging.adopt(snapshot.walletsWithMoreHistory.toSet())
+        historyPaging.adopt(snapshot.walletsWithMoreHistory.toSet(), snapshot.walletsWithFailedHistory.toSet())
         val firstActivity = snapshot.earliest.associate { it.walletId to it.earliestCreatedAtUnix }
         if (firstActivityByWalletId != firstActivity) firstActivityByWalletId = firstActivity
     }

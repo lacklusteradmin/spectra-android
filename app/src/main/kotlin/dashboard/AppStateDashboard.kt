@@ -22,6 +22,11 @@ fun AppState.setDashboardAssetPinned(isPinned: Boolean, tokenId: String) {
     sendStateCommand(StateCommand.SetDashboardAssetPinned(tokenId = tokenId, isPinned = isPinned))
 }
 
+/** Move a pin before another pin, or to the end with `before` null: the order Home leads with. */
+fun AppState.moveDashboardAssetPin(tokenId: String, before: String?) {
+    sendStateCommand(StateCommand.MoveDashboardAssetPin(tokenId = tokenId, before = before))
+}
+
 fun AppState.resetPinnedDashboardAssets() {
     sendStateCommand(StateCommand.ResetPinnedDashboardAssets)
 }

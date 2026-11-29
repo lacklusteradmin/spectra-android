@@ -138,14 +138,17 @@ val ChainTag.title: String
         when (this) {
             ChainTag.LAYER1 -> "Layer 1"
             ChainTag.LAYER2 -> "Layer 2"
+            ChainTag.ZK_ROLLUP -> "ZK Rollup"
             ChainTag.EVM -> "EVM"
             ChainTag.UTXO -> "UTXO"
             ChainTag.EUTXO -> "eUTXO"
             ChainTag.MOVE -> "Move"
             ChainTag.SUBSTRATE -> "Substrate"
+            ChainTag.COSMOS -> "Cosmos"
             ChainTag.POW -> "PoW"
             ChainTag.PRIVACY -> "Privacy"
             ChainTag.PAYMENTS -> "Payments"
+            ChainTag.STAKING -> "Staking"
             ChainTag.TESTNET -> "Testnet"
         },
     )
