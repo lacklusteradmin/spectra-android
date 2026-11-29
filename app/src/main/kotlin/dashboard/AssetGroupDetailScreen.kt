@@ -85,7 +85,8 @@ internal fun AssetGroupDetailScreen(assetGroupId: String) {
 
 /**
  * Send and Receive for this asset, from the wallets that can: Send opens on
- * a wallet holding it, Receive on one whose network it lives on.
+ * a wallet holding it, Receive on the address of the one wallet on a network
+ * it lives on, or on the wallet list when several are.
  */
 @Composable
 private fun AssetMoveButtons(app: AppState, assetGroup: DashboardAssetGroup) {
@@ -94,12 +95,12 @@ private fun AssetMoveButtons(app: AppState, assetGroup: DashboardAssetGroup) {
         app.availableSendCoins(wallet.id).firstOrNull { it.id in holdingKeys }?.let { coin -> wallet.id to coin.id }
     }
     val chains = assetGroup.holdings.map { it.coin.chainId }.toSet()
-    val receiveWalletId = app.walletDerivedCache.receiveEnabledWallets.firstOrNull { it.chainId in chains }?.id
+    val receiveWalletIds = app.walletDerivedCache.receiveEnabledWallets.filter { it.chainId in chains }.map { it.id }
     MoveButtons(
         canSend = sendTarget != null,
-        canReceive = receiveWalletId != null,
+        canReceive = receiveWalletIds.isNotEmpty(),
         onSend = { sendTarget?.let { (walletId, holdingKey) -> app.beginSend(walletId = walletId, holdingKey = holdingKey) } },
-        onReceive = { receiveWalletId?.let { app.beginReceive(walletId = it) } },
+        onReceive = { app.beginReceive(walletId = receiveWalletIds.singleOrNull()) },
     )
 }
 

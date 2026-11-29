@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -31,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -58,10 +58,8 @@ import androidx.compose.ui.unit.dp
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.components.SecretWordField
-import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraColors
 import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
 import dev.spectra.components.SpectraGap
 import dev.spectra.components.SpectraHintText
 import dev.spectra.components.SpectraLabel
@@ -69,7 +67,6 @@ import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraStepper
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraInsetFill
-import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.title
 import dev.spectra.models.tonWalletVersionsInOrder
@@ -92,19 +89,19 @@ internal fun WalletSecretStep(session: UUID, draft: WalletImportDraft, showsBack
 }
 
 /**
- * Creating a wallet shows its phrase in one card. Importing a phrase shows
- * the entry, then the one way into everything a default already answers;
- * importing a private key shows the key.
+ * Creating a wallet shows its phrase in one card, importing a phrase shows
+ * the entry, and importing a private key shows the key. Everything a default
+ * already answers for a phrase is behind the top bar's Advanced Options
+ * ([DerivationOptionsAction]), and named under the phrase once changed.
  */
 @Composable
 private fun WalletSecretStepSection(session: UUID, draft: WalletImportDraft) {
     val app = LocalAppState.current
     val navigator = LocalNavigator.current
     when {
-        draft.isCreateMode -> SpectraDetailCard {
-            CreateWalletSeedPhraseSection(draft)
-            SpectraDivider()
-            DerivationOptionsLink(draft) { navigator.push(WalletDerivationOptionsRoute(session)) }
+        draft.isCreateMode -> {
+            SpectraDetailCard { CreateWalletSeedPhraseSection(draft) }
+            CustomizedDerivationOptionsNotice(draft) { navigator.push(WalletDerivationOptionsRoute(session)) }
         }
         draft.isPrivateKeyImportMode -> {
             SpectraDetailCard { PrivateKeyImportFields(draft) }
@@ -114,13 +111,13 @@ private fun WalletSecretStepSection(session: UUID, draft: WalletImportDraft) {
         }
         else -> {
             SpectraDetailCard { SeedPhraseEntryGrid(draft.seedEntry) }
+            CustomizedDerivationOptionsNotice(draft) { navigator.push(WalletDerivationOptionsRoute(session)) }
             if (draft.asksRestoreHeight) RestoreHeightCard(draft)
             DerivationAccountCard(draft) { FindUsedAccountsButton(draft) { navigator.push(UsedAccountsRoute(session)) } }
             JunctionPathCard(draft)
             NamedAccountCard(draft)
             TonWalletVersionCard(draft) { FindUsedAccountsButton(draft) { navigator.push(UsedAccountsRoute(session)) } }
             WalletAddressPreviewCard(app, draft)
-            AdvancedCard(draft) { navigator.push(WalletDerivationOptionsRoute(session)) }
         }
     }
 }
@@ -386,8 +383,8 @@ private fun BackupVerificationSection(draft: WalletImportDraft) {
 
 /**
  * The derivation options the Advanced page has moved off their defaults, by
- * name. The entry to it is deliberately quiet, so it says when something
- * behind it changes which addresses the seed derives.
+ * name. Its top-bar action is deliberately quiet, so the step says when
+ * something behind it changes which addresses the seed derives.
  */
 private fun customizedDerivationOptionNames(draft: WalletImportDraft): List<String> {
     val names = mutableListOf<String>()
@@ -414,72 +411,39 @@ private fun derivationOptionsSummary(draft: WalletImportDraft): String? {
 }
 
 /**
- * The import's Advanced entry, as a row in its own card. Says what is in
- * effect when nothing was changed, and what was changed otherwise.
+ * The way into Advanced Options, in the setup page's top bar on a phrase's
+ * step: in the warning colour once something there was changed. A private
+ * key and the backup check have no options.
  */
 @Composable
-private fun AdvancedCard(draft: WalletImportDraft, onClick: () -> Unit) {
-    val summary = derivationOptionsSummary(draft)
-    val verdict = draft.seedEntry.verdict
-    val language = verdict.language
-    val inEffect = if (verdict.isValid && language != null) {
-        AppLocalization.format("import_flow.advanced_in_effect_format", verdict.wordCount.toLong(), AppLocalization.string(language.name))
-    } else {
-        AppLocalization.string("import_flow.advanced_seed_subtitle")
-    }
-    val warning = SpectraColors.semantic.warning
-    SpectraCard {
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).spectraRowPadding(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
-        ) {
-            Icon(Icons.Outlined.Tune, contentDescription = null, tint = if (summary == null) MaterialTheme.colorScheme.primary else warning)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
-                Text(
-                    AppLocalization.string("import_flow.advancedTitle"),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                )
-                Text(
-                    summary ?: inEffect,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (summary == null) secondaryText else warning,
-                )
-            }
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = secondaryText)
-        }
+internal fun DerivationOptionsAction(session: UUID, draft: WalletImportDraft) {
+    if (draft.isPrivateKeyImportMode) return
+    val navigator = LocalNavigator.current
+    IconButton(onClick = { navigator.push(WalletDerivationOptionsRoute(session)) }) {
+        Icon(
+            Icons.Outlined.Tune,
+            contentDescription = AppLocalization.string("import_flow.advancedTitle"),
+            tint = if (derivationOptionsSummary(draft) == null) LocalContentColor.current else SpectraColors.semantic.warning,
+        )
     }
 }
 
-/** The quiet entry to Advanced under a created phrase. */
+/**
+ * What was changed under Advanced Options, under the phrase, and the way back
+ * to it: the top bar's action alone would not say that the seed now derives
+ * other addresses.
+ */
 @Composable
-private fun DerivationOptionsLink(draft: WalletImportDraft, onClick: () -> Unit) {
-    val summary = derivationOptionsSummary(draft)
+private fun CustomizedDerivationOptionsNotice(draft: WalletImportDraft, onClick: () -> Unit) {
+    val summary = derivationOptionsSummary(draft) ?: return
     val warning = SpectraColors.semantic.warning
-    Row(
+    SpectraLabel(
+        summary,
+        Icons.Outlined.Tune,
+        color = warning,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = SpectraLayout.Space.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
-    ) {
-        Icon(
-            Icons.Outlined.Tune,
-            contentDescription = null,
-            tint = if (summary == null) secondaryText else warning,
-            modifier = Modifier.size(18.dp),
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
-            Text(
-                AppLocalization.string("import_flow.advancedTitle"),
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Text(
-                summary ?: AppLocalization.string("import_flow.advancedSubtitle"),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (summary == null) secondaryText else warning,
-            )
-        }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = secondaryText)
-    }
+        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+    )
 }
 
 /**

@@ -67,9 +67,10 @@ import uniffi.spectra_core.seedPhraseLanguages
 /**
  * Everything about a seed wallet that has a working default: a new phrase's
  * length, the account and path it derives, and the passphrase and HMAC
- * overrides. A page over the secret step rather than a page of the setup
- * flow, so the linear flow never routes through it and most people never
- * open it.
+ * overrides. A page the secret step pushes from its top bar rather than a
+ * page of the setup flow, so the linear flow never routes through it and
+ * most people never open it; Back returns to the phrase with every choice
+ * kept.
  */
 @Composable
 internal fun WalletDerivationOptionsPage(route: WalletDerivationOptionsRoute) {
@@ -84,10 +85,7 @@ internal fun WalletDerivationOptionsPage(route: WalletDerivationOptionsRoute) {
     val draft = session.draft
     // A passphrase can be shown as typed.
     SecureWindow()
-    SpectraPage(
-        title = AppLocalization.string("import_flow.advancedTitle"),
-        actions = { TextButton(onClick = { navigator.pop() }) { Text(AppLocalization.string("Done")) } },
-    ) {
+    SpectraPage(title = AppLocalization.string("import_flow.advancedTitle")) {
         if (!draft.isCreateMode) {
             SeedPhraseReadingSection(draft.seedEntry)
         } else {

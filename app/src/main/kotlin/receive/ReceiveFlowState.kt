@@ -8,6 +8,12 @@ import java.util.UUID
 /** Transient flow state; persisted domain data remains in core. */
 class ReceiveFlowState {
     var walletId by mutableStateOf("")
+
+    /**
+     * The wallet was chosen before the flow opened, so the flow opens on its
+     * address rather than on the list, and Back leaves the flow.
+     */
+    var opensOnAddress by mutableStateOf(false)
     var holdingKey by mutableStateOf("")
     var resolvedAddress by mutableStateOf("")
     var error by mutableStateOf<String?>(null)
@@ -37,6 +43,7 @@ class ReceiveFlowState {
     fun reset() {
         clearAddress()
         walletId = ""
+        opensOnAddress = false
         holdingKey = ""
         isPresented = false
     }

@@ -69,10 +69,7 @@ private val AssetBadgeSize = 40.dp
 internal fun SendFromPage() {
     val app = LocalAppState.current
     val presentation = SendComposerPresentation(app)
-    FlowPageHeading(
-        title = AppLocalization.string("Choose an asset to send"),
-        subtitle = AppLocalization.string("Choose an asset from your wallet."),
-    )
+    FlowPageHeading(title = AppLocalization.string("Choose an asset to send"))
     // Both cards headed alike: a title over its rows.
     SpectraRowSection(title = AppLocalization.string("Sending wallet")) {
         row { SendingWalletRow(app, presentation) }

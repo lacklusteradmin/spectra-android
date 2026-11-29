@@ -40,7 +40,7 @@ document is the authority for how Android draws it.
 | `ContentUnavailableView` | `SpectraEmptyStateCard` |
 | SF Symbol | A Material icon from `Icons.Outlined`, `Icons.Filled` for a selected tab |
 | `.secretShield()` | `SecureWindow()`: the window is kept out of screenshots, recordings and recents |
-| `PasteButton`, QR scanner | `AddressEntryRow`'s paste and scan buttons; `QRScannerDialog` |
+| `PasteButton`, QR scanner | `AddressEntryRow`'s Paste (`Button`) and Scan (`OutlinedButton`) under the field; `QRScannerDialog` |
 | Haptics | None beyond what Material components give |
 
 ## Design baseline
@@ -81,9 +81,15 @@ document is the authority for how Android draws it.
   figures, an amount being typed and one a review asks a person to sign are
   never masked.
 - **Addresses:** a recipient field is an `AddressEntryRow` — typed, pasted,
-  scanned (read by core against the network) or picked from the contacts.
-  Where core names who holds an address, an `EndpointHolderLabel` says so
-  beside it.
+  scanned (read by core against the network) or picked from the contacts:
+  the field at full width, and under it Paste filled and Scan and Contacts
+  outlined beside it, one height, as iOS draws its system paste control
+  beside glass ones; Scan and Contacts are disabled rather than hidden where
+  there is no camera or no saved contact. Where core names who holds an
+  address, an `EndpointHolderLabel` says so beside it.
+- **Options behind a form's defaults:** a seed phrase's Advanced Options is a
+  pushed page opened from an `IconButton` in the setup page's top bar, and
+  the step names under the phrase what was changed there.
 - **Hashes and payloads:** shown with `breakableAnywhere`, or as a
   `SpectraValueRow` with `SpectraValueStyle.Identifier`, and copied whole with
   `CopyButton` or `CopyRow`.

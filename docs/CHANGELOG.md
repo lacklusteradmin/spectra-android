@@ -1,5 +1,56 @@
 # Changelog
 
+## Beta Commit 270
+
+- **The send composer's Next no longer depends on another redraw to see the
+  recipient core accepted** (`SendFlowState.currentRecipient`; before: the
+  form a resolution answered was kept outside snapshot state, so Next, read
+  while the recipient was unresolved, updated only because the quote's
+  progress redrew the composer, and stayed disabled when the quote landed
+  first)
+- **Receive from a wallet's page opens on that wallet's address**
+  (`AppState.beginReceive`, `ReceiveFlowState.opensOnAddress`,
+  `ReceiveScreen`; before: with several wallets, the list asking which wallet
+  to receive into)
+  - An asset's Receive opens on the address of the one wallet on its
+    networks, and on the wallet list when several are
+    (`AssetGroupDetailScreen`; before: the list whenever several wallets
+    could receive anything).
+- **A recipient field's buttons sit under it** (`AddressEntryRow`; the send
+  composer, a contact and the wallet tools that send)
+  - Paste is a filled button, and Scan and Contacts outlined beside it, on a
+    line under the field (before: paste, scan and contact icons inside the
+    field's end).
+  - Scan is disabled on a device without a camera (before: always enabled),
+    and Contacts when no contact is saved on the network (before: hidden);
+    the contact page still offers no Contacts button.
+- **A seed phrase's Advanced Options opens from the setup page's top bar**
+  (`DerivationOptionsAction` in `SetupPage`, `WalletSecretStep`; before: a
+  card under the import's entry, or a row in the new phrase's card)
+  - The action takes the warning colour once an option is changed, and
+    "Customized: …" under the phrase names what was changed and opens the
+    page (before: the card or row said so, and named the length and wordlist
+    in effect otherwise).
+  - The page has Back alone (`WalletDerivationOptionsPage`; before: Done as
+    well).
+- **Add Wallet's setup pages and Send's steps show their title alone**
+  (`WalletSetupPage.title` in place of `WalletSetupPageCopy`, `SendFromPage`,
+  `SendRecipientPage`; before: a line under each title that restated it or
+  what the form below asks)
+- **String tables synced from spectra** (`assets/strings/`: the import's
+  three Advanced card subtitles and the 13 page subtitles removed)
+- Measured: 2026-11-28, `Spectra_Pixel_9`: a wallet's Receive opened on its
+  address with two wallets; Next enabled beside a valid recipient; the top
+  bar's action opened Advanced Options and "Customized: Word Count" showed
+  on return; the recipient row drew Paste filled, Scan outlined and Contacts
+  disabled with no saved contact; Send's first two steps and Watch Addresses
+  showed their title alone.
+- Docs: `ANDROID-UI.md` (component map, Addresses, Options behind a form's
+  defaults).
+- Total: 13 .kt files changed, +199 −226 lines; asset files:
+  `assets/strings/` (3 tables); dependencies unchanged; `make lint` passing;
+  `make test` passing; `make test-device` not run.
+
 ## Beta Commit 269
 
 - **Icons synced from spectra** (`assets/crypto/`: `cosmos`, `sei`,

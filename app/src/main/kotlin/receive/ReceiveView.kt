@@ -102,15 +102,16 @@ import uniffi.spectra_core.paymentRequestsSupported
 private val QrCodeSize = 216.dp
 
 /**
- * Receive starts on the wallet list; choosing a wallet pushes its address, so
- * Back returns to the list. One wallet leaves nothing to choose:
- * `beginReceive` selected it, and the flow opens on its address.
+ * Receive opens on the address of the wallet `beginReceive` chose: the one
+ * the opening page named — a wallet's own page names it — or the only one
+ * that can receive. Otherwise it starts on the wallet list, and choosing a
+ * wallet pushes its address, so Back returns to the list.
  */
 @Composable
 internal fun ReceiveScreen() {
     val app = LocalAppState.current
     DisposableEffect(Unit) { onDispose { app.receiveFlowLeftScreen() } }
-    if (app.receiveEnabledWallets.size == 1) ReceiveAddressPage() else ReceiveWalletList()
+    if (app.receiveFlow.opensOnAddress) ReceiveAddressPage() else ReceiveWalletList()
 }
 
 /**
