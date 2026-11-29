@@ -34,6 +34,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Takes a copied secret off the clipboard when its minute is over,
+             delivered by an alarm to a process frozen or ended meanwhile. -->
+        <receiver
+            android:name=".components.SecretClipboardExpiry"
+            android:exported="false" />
         <!-- Hands the share sheet the files under res/xml/shared_files.xml,
              each for as long as the destination it was shared with reads it. -->
         <provider

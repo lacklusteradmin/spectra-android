@@ -111,7 +111,7 @@ class AppState(
 
     /** The six preferences this platform keeps for itself. Settings core owns are [appSettings]. */
     val preferences = AppUserPreferences(this.context)
-    val notifications = PlatformNotifications(this.context, bridge, diagnostics)
+    val notifications = PlatformNotifications(this.context, bridge, diagnostics, preferences)
     val navigator = Navigator(this)
 
     // ── Projections of core state ──────────────────────────────────────

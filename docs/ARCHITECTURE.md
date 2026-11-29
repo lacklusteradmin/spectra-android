@@ -85,7 +85,9 @@ Nothing in the app is backed up or moved to another device
 `AppState.authenticate` asks the device owner through `BiometricPrompt` —
 strong biometrics or the screen lock — for the actions spectra-apple asks
 for: unlock, a send while "Authenticate Sends" is on, deleting a wallet,
-resetting data, and always for signing material leaving its seal.
+resetting data, turning off the device check, Auto Lock or Confirm Sends
+(`AppState.setDeviceProtection`), and always for signing material leaving its
+seal.
 
 ## Keeping the shell thin
 

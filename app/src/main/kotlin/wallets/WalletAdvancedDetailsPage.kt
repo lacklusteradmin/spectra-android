@@ -68,7 +68,7 @@ internal fun WalletAdvancedDetailsPage(walletId: String) {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val seedReveal = remember { SeedPhraseRevealState() }
+    val seedReveal = remember { SecretRevealState<String>() }
     var isShowingDeleteWalletAlert by remember { mutableStateOf(false) }
     val wallet = app.wallet(walletId)
     val resumed = isLifecycleResumed()
@@ -298,13 +298,13 @@ internal fun WalletAdvancedDetailsPage(walletId: String) {
         )
     }
 
-    if (seedReveal.isShowingPhraseSheet) {
+    if (seedReveal.isShowingSecret) {
         SecureWindow()
         SecretSheet(
             title = AppLocalization.string("Seed Phrase"),
             onDismiss = {
-                seedReveal.isShowingPhraseSheet = false
-                seedReveal.clearPhrase()
+                seedReveal.isShowingSecret = false
+                seedReveal.clearSecret()
             },
         ) {
             SpectraDetailCard {
@@ -316,7 +316,7 @@ internal fun WalletAdvancedDetailsPage(walletId: String) {
                 // Numbered as it was shown when created, so it is copied down
                 // in order. No Copy: Add to Another Network takes a phrase to
                 // another network without the clipboard.
-                SeedPhraseWordGrid(seedReveal.phrase.whitespaceSeparatedWords())
+                SeedPhraseWordGrid(seedReveal.revealed.orEmpty().whitespaceSeparatedWords())
             }
         }
     }

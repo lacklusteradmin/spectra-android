@@ -15,11 +15,13 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Route
+import dev.spectra.components.BalanceText
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraValueRow
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
+import dev.spectra.models.AmountPresentation
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.isWatchOnly
 import dev.spectra.wallets.title
@@ -65,8 +67,9 @@ internal fun WalletCoinObjectsView(wallet: WalletState) {
                         )
                         Text(objectCount(type.objects), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
                     }
-                    Text(
-                        type.balance,
+                    BalanceText(
+                        text = AmountPresentation.localizedDecimal(type.balance),
+                        isHidden = LocalAppState.current.preferences.hideBalances,
                         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                         color = secondaryText,
                     )

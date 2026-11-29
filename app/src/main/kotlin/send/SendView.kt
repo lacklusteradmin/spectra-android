@@ -165,10 +165,13 @@ internal fun SendScreen() {
     LaunchedEffect(flow.isShowingHighRiskConfirmation) {
         if (!flow.isShowingHighRiskConfirmation) walletPassword.clearText()
     }
+    // Off screen is not closed: a recreated activity (a rotation, a theme
+    // change) composes the page again on the step it was on, and a broadcast
+    // send must come back on its outcome, not its form ready to build again.
+    // Closing the composer resets it.
     DisposableEffect(Unit) {
         onDispose {
             walletPassword.clearText()
-            flow.invalidateSession()
             app.sendFlowLeftScreen()
         }
     }

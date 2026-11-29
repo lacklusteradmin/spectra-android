@@ -217,14 +217,43 @@ fun LazyListScope.pageItem(key: Any? = null, content: @Composable () -> Unit) {
 /**
  * Keeps the window out of screenshots, screen recordings and the recents
  * thumbnail while this is composed: around a recovery phrase or a private
- * key on screen.
+ * key on screen. Two pages in a transition are composed at once, each with
+ * its own, so the window is secure from the first to arrive until the last
+ * leaves (`SecureWindowHolds`).
  */
 @Composable
 fun SecureWindow() {
     val activity = LocalActivity.current ?: return
     DisposableEffect(activity) {
-        activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (SecureWindowHolds.hold(activity)) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose {
+            if (SecureWindowHolds.release(activity)) activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+}
+
+/**
+ * How many `SecureWindow`s each window's owner has composed, counted on the
+ * main thread. `hold` says when it is the first, `release` when it was the
+ * last.
+ */
+internal object SecureWindowHolds {
+    private val holds = java.util.WeakHashMap<Any, Int>()
+
+    fun hold(owner: Any): Boolean {
+        val held = holds[owner] ?: 0
+        holds[owner] = held + 1
+        return held == 0
+    }
+
+    fun release(owner: Any): Boolean {
+        val held = holds[owner] ?: return false
+        if (held > 1) {
+            holds[owner] = held - 1
+            return false
+        }
+        holds.remove(owner)
+        return true
     }
 }
 

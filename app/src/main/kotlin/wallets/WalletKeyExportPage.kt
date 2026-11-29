@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,10 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.DeviceAuthenticationAction
 import dev.spectra.app.LocalAppState
-import dev.spectra.app.authenticate
-import dev.spectra.app.readOrNull
 import dev.spectra.components.QRCodeImage
 import dev.spectra.components.SecureWindow
 import dev.spectra.components.SpectraDetailCard
@@ -85,72 +83,86 @@ val WalletKeyKind.spends: Boolean get() = this == WalletKeyKind.PRIVATE_KEY || t
 /**
  * A wallet's keys, as other wallets import them. Core lists what this wallet
  * can export and writes each in its network's encoding; every export is shown
- * after device authentication, and a copy stays on this device for a minute.
+ * after device authentication, only on a page still on show
+ * ([SecretRevealState]), and a copy stays on this device for a minute.
  */
 @Composable
 internal fun WalletKeyExportPage(walletId: String) {
     val app = LocalAppState.current
     val scope = rememberCoroutineScope()
     val wallet = app.wallet(walletId)
-    var kinds by remember { mutableStateOf<List<WalletKeyKind>>(emptyList()) }
+    // `null` until core has listed them, or while that read failed.
+    var kinds by remember { mutableStateOf<List<WalletKeyKind>?>(null) }
+    var listingError by remember { mutableStateOf<String?>(null) }
+    var listingAttempt by remember { mutableIntStateOf(0) }
     // Never saved with the page: a password lives only while the page is shown.
     val password = remember { TextFieldState() }
-    var shown by remember { mutableStateOf<WalletKeyExport?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var isWorking by remember { mutableStateOf(false) }
-    SecretLifecycleEffect(onStop = {
-        password.clearText()
-        shown = null
-    })
-    DisposableEffect(Unit) {
+    val reveal = remember { SecretRevealState<WalletKeyExport>() }
+    val resumed = isLifecycleResumed()
+    DisposableEffect(reveal) {
+        reveal.activate(sceneIsActive = resumed)
         onDispose {
             password.clearText()
-            shown = null
+            reveal.deactivate()
         }
     }
-    LaunchedEffect(walletId) {
-        kinds = readOrNull { app.bridge.ready().walletKeyExports(walletId) } ?: emptyList()
+    // The device prompt may pause the activity briefly. Leaving the app
+    // invalidates the request as well as what it shows.
+    SecretLifecycleEffect(
+        onPause = { reveal.setSceneIsActive(false) },
+        onResume = { reveal.setSceneIsActive(true) },
+        onStop = {
+            password.clearText()
+            reveal.invalidate()
+        },
+    )
+    LaunchedEffect(walletId, listingAttempt) {
+        listingError = null
+        try {
+            kinds = app.bridge.ready().walletKeyExports(walletId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            kinds = null
+            listingError = userErrorMessage(failure)
+        }
     }
     if (wallet == null) {
-        LaunchedEffect(walletId) { app.dismissWalletPages(walletId) }
+        LaunchedEffect(walletId) {
+            reveal.invalidate()
+            app.dismissWalletPages(walletId)
+        }
         SpectraPage(title = WalletAction.EXPORT_KEYS.title) {}
         return
     }
     val needsPassword = wallet.signing.requiresPassword
 
     fun export(kind: WalletKeyKind) {
+        val supplied = if (needsPassword) password.text.toString() else null
         scope.launch {
-            isWorking = true
-            error = null
-            try {
-                app.authenticate(
-                    DeviceAuthenticationAction.SECRET_MATERIAL,
-                    AppLocalization.format("Authenticate to export a key of %@", wallet.name),
-                )?.let { failure ->
-                    error = failure
-                    return@launch
-                }
-                shown = app.bridge.ready().exportWalletKey(walletId, kind, if (needsPassword) password.text.toString() else null)
-                password.clearText()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                error = userErrorMessage(failure)
-            } finally {
-                isWorking = false
-            }
+            val revealed = reveal.reveal(
+                canPresent = { app.wallet(walletId) != null },
+                operation = { app.exportWalletKey(wallet, kind, supplied) },
+            )
+            if (revealed == true) password.clearText()
         }
     }
 
     SpectraPage(title = WalletAction.EXPORT_KEYS.title) {
+        listingError?.let { message ->
+            SpectraDetailCard {
+                SpectraErrorText(message)
+                FilledTonalButton(onClick = { listingAttempt += 1 }) { Text(AppLocalization.string("Retry")) }
+            }
+        }
         SpectraRowSection(
             footer = AppLocalization.string(
                 "Anyone with a private or spend key controls this wallet's funds; anyone with a view or account key sees all of its activity.",
             ),
         ) {
-            kinds.forEach { kind ->
+            kinds.orEmpty().forEach { kind ->
                 row {
-                    val enabled = !isWorking && !(needsPassword && password.text.isEmpty())
+                    val enabled = !reveal.isRevealing && !(needsPassword && password.text.isEmpty())
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -173,12 +185,16 @@ internal fun WalletKeyExportPage(walletId: String) {
                 WalletPasswordField(password, label = null, placeholder = AppLocalization.string("Wallet Password"))
             }
         }
-        error?.let { SpectraDetailCard { SpectraErrorText(it) } }
+        reveal.errorMessage?.let { SpectraDetailCard { SpectraErrorText(it) } }
     }
 
-    shown?.let { export ->
+    val shown = reveal.revealed
+    if (reveal.isShowingSecret && shown != null) {
         SecureWindow()
-        KeyExportSheet(export) { shown = null }
+        KeyExportSheet(shown) {
+            reveal.isShowingSecret = false
+            reveal.clearSecret()
+        }
     }
 }
 
