@@ -46,6 +46,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -92,6 +93,7 @@ import kotlinx.coroutines.delay
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.ChainTag
+import uniffi.spectra_core.OwnWalletRecipient
 import uniffi.spectra_core.SendArtifact
 import uniffi.spectra_core.chainMatchesSearch
 import uniffi.spectra_core.readScannedAddress
@@ -259,9 +261,11 @@ fun shareFile(context: Context, file: File, mimeType: String, text: String? = nu
  * The field takes the whole width, and Paste, Scan and Contacts sit under it
  * as buttons of one height, on one line while they fit: Paste filled, the
  * others outlined beside it, as on iOS, where Paste is the system control. A
- * button that cannot be used here — no camera, no saved contact on [chain] —
+ * button that cannot be used here — no camera, nothing to pick on [chain] —
  * is disabled rather than gone. [contacts] is `null` where the page offers
- * none: a contact's own address.
+ * none: a contact's own address. [ownWallets] are the user's other wallets on
+ * [chain], each at the address core gave it, which the send composer's
+ * Contacts menu lists under a heading of their own over the contacts.
  */
 @Composable
 fun AddressEntryRow(
@@ -271,6 +275,7 @@ fun AddressEntryRow(
     chain: Chain,
     modifier: Modifier = Modifier,
     contacts: List<AddressBookEntry>? = null,
+    ownWallets: List<OwnWalletRecipient> = emptyList(),
     isError: Boolean = false,
     supportingText: String? = null,
     readScan: ((String) -> String)? = null,
@@ -316,26 +321,23 @@ fun AddressEntryRow(
                     AddressEntryButton(
                         Icons.Outlined.Contacts,
                         AppLocalization.string("Contacts"),
-                        enabled = contacts.isNotEmpty(),
+                        enabled = contacts.isNotEmpty() || ownWallets.isNotEmpty(),
                     ) { showsContacts = true }
                     DropdownMenu(expanded = showsContacts, onDismissRequest = { showsContacts = false }) {
-                        contacts.forEach { contact ->
-                            DropdownMenuItem(
-                                text = {
-                                    Column {
-                                        Text(contact.name)
-                                        Text(
-                                            shortAddress(contact.address),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = secondaryText,
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    onTextChange(contact.address)
-                                    showsContacts = false
-                                },
-                            )
+                        val pick = { address: String ->
+                            onTextChange(address)
+                            showsContacts = false
+                        }
+                        if (ownWallets.isEmpty()) {
+                            contacts.forEach { contact -> AddressEntryMenuItem(contact.name, contact.address, pick) }
+                        } else {
+                            AddressEntryMenuHeading(AppLocalization.string("Your wallets"))
+                            ownWallets.forEach { wallet -> AddressEntryMenuItem(wallet.name, wallet.address, pick) }
+                            if (contacts.isNotEmpty()) {
+                                HorizontalDivider()
+                                AddressEntryMenuHeading(AppLocalization.string("Contacts"))
+                                contacts.forEach { contact -> AddressEntryMenuItem(contact.name, contact.address, pick) }
+                            }
                         }
                     }
                 }
@@ -369,6 +371,34 @@ fun AddressEntryRow(
             text = { Text(problem) },
         )
     }
+}
+
+/**
+ * A recipient in [AddressEntryRow]'s Contacts menu. The menu is the network's
+ * already; the address tells two recipients of one name apart.
+ */
+@Composable
+private fun AddressEntryMenuItem(name: String, address: String, onPick: (String) -> Unit) {
+    DropdownMenuItem(
+        text = {
+            Column {
+                Text(name)
+                Text(shortAddress(address), style = MaterialTheme.typography.bodySmall, color = secondaryText)
+            }
+        },
+        onClick = { onPick(address) },
+    )
+}
+
+/** A heading over a group of [AddressEntryRow]'s Contacts menu, at the items' inset. */
+@Composable
+private fun AddressEntryMenuHeading(title: String) {
+    Text(
+        title,
+        modifier = Modifier.padding(horizontal = SpectraLayout.Space.m, vertical = SpectraLayout.Space.s),
+        style = MaterialTheme.typography.labelMedium,
+        color = secondaryText,
+    )
 }
 
 /** One of [AddressEntryRow]'s buttons: an icon and a word, filled for the primary one and outlined otherwise. */
