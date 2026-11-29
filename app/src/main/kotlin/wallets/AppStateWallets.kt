@@ -14,6 +14,8 @@ import dev.spectra.models.title
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.spectra_core.SeedPhraseReveal
+import uniffi.spectra_core.WalletKeyExport
+import uniffi.spectra_core.WalletKeyKind
 import uniffi.spectra_core.WalletState
 
 /**
@@ -40,6 +42,15 @@ suspend fun AppState.revealSeedPhrase(wallet: WalletState, password: String? = n
         SeedPhraseReveal.IncorrectPassword -> throw DisplayedError(AppLocalization.string("The wallet password is incorrect."))
         SeedPhraseReveal.PasswordNotRequired -> throw DisplayedError(AppLocalization.string("This wallet has no password."))
     }
+}
+
+/** One of [wallet]'s keys, written as other wallets import it, after device authentication. */
+suspend fun AppState.exportWalletKey(wallet: WalletState, kind: WalletKeyKind, password: String?): WalletKeyExport {
+    authenticate(
+        DeviceAuthenticationAction.SECRET_MATERIAL,
+        AppLocalization.format("Authenticate to export a key of %@", wallet.name),
+    )?.let { throw DisplayedError(it) }
+    return bridge.ready().exportWalletKey(wallet.id, kind, password)
 }
 
 /**

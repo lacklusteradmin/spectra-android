@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dev.spectra.R
+import dev.spectra.components.HIDDEN_BALANCE_MASK
 import dev.spectra.components.shortAddress
 import dev.spectra.diagnostics.WalletDiagnosticsState
 import dev.spectra.models.AmountPresentation
@@ -37,12 +38,15 @@ import uniffi.spectra_core.TransactionStatusChange
  * portfolio movement, a send reaching a terminal status — and logs it. A
  * send waiting on its chain has an ongoing notification, as iOS has a Live
  * Activity. No view reads anything here, so nothing is kept: the system holds
- * the posted notifications, and gives them back after a relaunch.
+ * the posted notifications, and gives them back after a relaunch. While Hide
+ * Balances is on, none shows how much the user holds or sent.
  */
 class PlatformNotifications(
     context: Context,
     private val bridge: WalletServiceBridge,
     private val diagnostics: WalletDiagnosticsState,
+    /** Hide Balances, read as each notification is posted. */
+    private val preferences: AppUserPreferences,
 ) {
     private val context = context.applicationContext
 
@@ -127,13 +131,20 @@ class PlatformNotifications(
         )
     }
 
+    /** The change in value, and its share of the portfolio; the share alone while balances are hidden. */
     fun deliverPortfolioMovement(evaluation: LargeMovementEvaluation, amounts: AmountPresentation) {
         val percent = formatPercent(evaluation.ratio)
-        post(
-            identifier = "portfolio-movement-${System.nanoTime()}",
-            channel = CHANNEL_ALERTS,
-            title = AppLocalization.string("Large portfolio movement detected"),
-            body = AppLocalization.format(
+        val body = if (preferences.hideBalances) {
+            AppLocalization.format(
+                if (evaluation.directionUp) {
+                    "Your portfolio rose by %@ since the last sync."
+                } else {
+                    "Your portfolio fell by %@ since the last sync."
+                },
+                percent,
+            )
+        } else {
+            AppLocalization.format(
                 if (evaluation.directionUp) {
                     "Your portfolio rose by %@ (%@) since the last sync."
                 } else {
@@ -141,7 +152,13 @@ class PlatformNotifications(
                 },
                 amounts.formattedFiat(evaluation.absoluteDelta, evaluation.currency),
                 percent,
-            ),
+            )
+        }
+        post(
+            identifier = "portfolio-movement-${System.nanoTime()}",
+            channel = CHANNEL_ALERTS,
+            title = AppLocalization.string("Large portfolio movement detected"),
+            body = body,
         )
     }
 
@@ -174,7 +191,13 @@ class PlatformNotifications(
 
     private fun sendProgressBuilder(transaction: TransactionRecord, title: String, body: String, amounts: AmountPresentation) =
         builder(CHANNEL_SENDS, title, body)
-            .setSubText(amounts.formattedAssetAmount(transaction.amount, transaction.symbol, transaction.deploymentId))
+            .setSubText(
+                if (preferences.hideBalances) {
+                    "$HIDDEN_BALANCE_MASK ${transaction.symbol}"
+                } else {
+                    amounts.formattedAssetAmount(transaction.amount, transaction.symbol, transaction.deploymentId)
+                },
+            )
             .setContentInfo(shortAddress(transaction.address))
             .setWhen((transaction.createdAtUnix * 1000).toLong())
             .setShowWhen(true)

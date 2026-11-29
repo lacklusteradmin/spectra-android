@@ -110,9 +110,9 @@ fun copyToClipboard(context: Context, text: String, label: String = "Spectra") {
 const val SECRET_CLIPBOARD_LIFETIME_MILLIS = 60_000L
 
 /**
- * Put a secret — a seed phrase — on the clipboard, marked sensitive so the
- * system's paste preview hides it, and clear it after a minute unless
- * something else was copied since.
+ * Put a secret — a seed phrase, a private or spend key — on the clipboard,
+ * marked sensitive so the system's paste preview hides it, and clear it
+ * after a minute ([SecretClipboardExpiry]).
  */
 fun copySecretToClipboard(context: Context, secret: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
@@ -120,10 +120,7 @@ fun copySecretToClipboard(context: Context, secret: String) {
         description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
     }
     clipboard.setPrimaryClip(clip)
-    val stamp = clip.description.timestamp
-    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-        if (clipboard.primaryClipDescription?.timestamp == stamp) clipboard.clearPrimaryClip()
-    }, SECRET_CLIPBOARD_LIFETIME_MILLIS)
+    SecretClipboardExpiry.schedule(context, clip.description.timestamp)
 }
 
 /**

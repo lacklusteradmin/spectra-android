@@ -16,6 +16,7 @@ import uniffi.spectra_core.ResetScope
 import uniffi.spectra_core.SpectraBridgeException
 import uniffi.spectra_core.StateCommand
 import uniffi.spectra_core.StateTransition
+import kotlin.reflect.KMutableProperty0
 
 // Core is the canonical store for wallets, settings, contacts, tokens, alerts
 // and pins; the state on AppState and its domain objects are projections of
@@ -353,6 +354,22 @@ suspend fun AppState.unlockApp() {
     val failure = authenticate(DeviceAuthenticationAction.UNLOCK, AppLocalization.string("Authenticate to unlock Spectra"))
     appLockError = failure
     if (failure == null) isAppLocked = false
+}
+
+/**
+ * Turn one of the protections device authentication gives — the check itself,
+ * Auto Lock, Confirm Sends — on or off. Off asks the device owner first and
+ * stays on unless they pass, so whoever holds the unlocked device cannot
+ * switch off what guards signing, deleting and resetting; on asks nothing.
+ * `null` once the preference is as asked; otherwise why it is not.
+ */
+suspend fun AppState.setDeviceProtection(protection: KMutableProperty0<Boolean>, on: Boolean): String? {
+    if (!on && protection.get()) {
+        authenticate(DeviceAuthenticationAction.UNLOCK, AppLocalization.string("Authenticate to turn off a security setting"))
+            ?.let { return it }
+    }
+    protection.set(on)
+    return null
 }
 
 /**

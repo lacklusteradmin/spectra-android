@@ -15,10 +15,12 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Routes
+import dev.spectra.components.BalanceText
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
+import dev.spectra.models.AmountPresentation
 import dev.spectra.models.AppLocalization
 import dev.spectra.wallets.title
 import uniffi.spectra_core.WalletAction
@@ -68,7 +70,11 @@ private fun HeldTokenRow(token: WalletHeldToken, add: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = if (token.isTracked) MaterialTheme.colorScheme.onSurface else secondaryText,
             )
-            Text(token.balance, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
+            BalanceText(
+                text = AmountPresentation.localizedDecimal(token.balance),
+                isHidden = LocalAppState.current.preferences.hideBalances,
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            )
         }
         IdentifierText(token.contract)
         if (!token.isTracked) {

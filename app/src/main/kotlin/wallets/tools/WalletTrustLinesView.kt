@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Route
+import dev.spectra.components.BalanceText
 import dev.spectra.components.SpectraColors
 import dev.spectra.components.SpectraLabel
 import dev.spectra.components.SpectraLayout
@@ -120,8 +121,9 @@ private fun TrustLineRow(wallet: WalletState, line: WalletTrustLine, remove: () 
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1,
             )
-            Text(
-                AmountPresentation.localizedDecimal(line.balance),
+            BalanceText(
+                text = AmountPresentation.localizedDecimal(line.balance),
+                isHidden = LocalAppState.current.preferences.hideBalances,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 maxLines = 1,
             )

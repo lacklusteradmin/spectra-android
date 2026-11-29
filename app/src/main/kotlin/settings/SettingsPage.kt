@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,7 @@ import dev.spectra.app.DeviceBiometry
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Routes
+import dev.spectra.app.setDeviceProtection
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraRowSection
@@ -68,7 +70,9 @@ import dev.spectra.models.AppLocalization
 import dev.spectra.models.FiatCurrencies
 import dev.spectra.models.code
 import dev.spectra.models.displayName
+import kotlinx.coroutines.launch
 import uniffi.spectra_core.AppSettingUpdate
+import kotlin.reflect.KMutableProperty0
 
 /** Opens the support page itself; a page in between would hold only its link. */
 private const val REPORT_PROBLEM_URL = "https://spectrawallet.org/bug/"
@@ -176,8 +180,9 @@ internal fun SettingsPage() {
 
 /**
  * Locking and confirming sends both ask the device owner, so neither does
- * anything while the device check is off. Android names what proves the
- * owner — biometrics or the screen lock — where iOS names Face ID.
+ * anything while the device check is off. Turning any of the three off asks
+ * the device owner first. Android names what proves the owner — biometrics
+ * or the screen lock — where iOS names Face ID.
  */
 @Composable
 private fun SecuritySection() {
@@ -186,16 +191,24 @@ private fun SecuritySection() {
     val preferences = app.preferences
     val biometry = DeviceBiometry.current(LocalContext.current)
     val isProtected = preferences.useDeviceAuthentication
+    val scope = rememberCoroutineScope()
+    // Why a protection the user turned off is still on.
+    var protectionFailure by remember { mutableStateOf<String?>(null) }
+    val setProtection = { protection: KMutableProperty0<Boolean>, on: Boolean ->
+        scope.launch { protectionFailure = app.setDeviceProtection(protection, on) }
+        Unit
+    }
     SpectraRowSection(
         title = AppLocalization.string("Security & Privacy"),
-        footer = if (isProtected) null else AppLocalization.format("settings.security.off_footer_format", biometry.displayName),
+        footer = protectionFailure
+            ?: if (isProtected) null else AppLocalization.format("settings.security.off_footer_format", biometry.displayName),
         dividerInset = SettingsDividerInset,
     ) {
         row {
             SpectraSwitchRow(
                 title = AppLocalization.format("Use %@", biometry.displayName),
                 checked = preferences.useDeviceAuthentication,
-                onCheckedChange = { preferences.useDeviceAuthentication = it },
+                onCheckedChange = { setProtection(preferences::useDeviceAuthentication, it) },
                 icon = if (biometry == DeviceBiometry.BIOMETRICS) Icons.Outlined.Fingerprint else Icons.Outlined.Password,
             )
         }
@@ -203,7 +216,7 @@ private fun SecuritySection() {
             SpectraSwitchRow(
                 title = AppLocalization.string("Auto Lock"),
                 checked = preferences.useAutoLock,
-                onCheckedChange = { preferences.useAutoLock = it },
+                onCheckedChange = { setProtection(preferences::useAutoLock, it) },
                 icon = Icons.Outlined.LockClock,
                 enabled = isProtected,
             )
@@ -212,7 +225,7 @@ private fun SecuritySection() {
             SpectraSwitchRow(
                 title = AppLocalization.format("Confirm Sends with %@", biometry.displayName),
                 checked = preferences.authenticateSends,
-                onCheckedChange = { preferences.authenticateSends = it },
+                onCheckedChange = { setProtection(preferences::authenticateSends, it) },
                 icon = Icons.Outlined.VerifiedUser,
                 enabled = isProtected,
             )

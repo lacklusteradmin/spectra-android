@@ -1,5 +1,63 @@
 # Changelog
 
+## Beta Commit 277
+
+- **Turning off the device check, Auto Lock or Confirm Sends asks the device
+  owner first** (`SettingsPage`, `AppState.setDeviceProtection`; before: each
+  was a plain switch, so whoever held the unlocked device could turn off what
+  guards signing, deleting and resetting)
+  - A switch the device owner did not allow off stays on, and the section's
+    footer says why. Turning one on asks nothing.
+- **The window stays secure until the last secret page leaves**
+  (`SecureWindow`, `SecureWindowHolds`; before: each cleared `FLAG_SECURE`
+  when it left, so in a transition between two pages that hold it, the
+  leaving one cleared the flag the arriving one had set)
+- **The send composer keeps its staged send when its page is composed
+  again** (`SendScreen`; before: disposing the page let the session go, so
+  after a rotation or a theme change recreated the activity, a broadcast
+  send came back on its Review step, ready to be built, signed and broadcast
+  again)
+- **A key export is shown only on a page still on screen and in the
+  foreground** (`WalletKeyExportPage`, `AppState.exportWalletKey`; before: an
+  export finishing after the page stopped was shown on return)
+  - `SeedPhraseRevealState` is `SecretRevealState<Secret>`, which the seed
+    phrase reveal and the key export share.
+  - A failed read of the keys a wallet exports shows its error and Retry
+    (before: an empty list).
+- **A copied secret leaves the clipboard after its minute while Spectra is
+  in the background** (`copySecretToClipboard`, `SecretClipboardExpiry`, new
+  receiver in `AndroidManifest.xml`; before: it was cleared only if the clip
+  was still the one copied, which an app in the background cannot read, so
+  pasting it into another app left it there)
+  - Not in the foreground, the clipboard is cleared whatever it holds; in
+    the foreground, a clip copied since is still left alone.
+  - An alarm times the minute beside the main thread, so a process the
+    system froze or ended after Spectra left the foreground still clears it,
+    a little late where the system batches alarms (before: the timer waited
+    for the process to run again).
+- **Hide Balances covers notifications and three wallet tools**
+  (`PlatformNotifications`, `WalletHeldTokensView`, `WalletCoinObjectsView`,
+  `WalletTrustLinesView`)
+  - A large-movement notification states only the percentage while balances
+    are hidden (before: the value too).
+  - A send's ongoing row posted while balances are hidden shows the mask in
+    place of the amount.
+  - Held tokens and Sui coin objects show their balance with the reader's
+    decimal separator, and all three tools as `BalanceText` (before: always
+    shown, the first two as core wrote them).
+- **String tables synced from spectra** (`assets/strings/`: "Authenticate to
+  turn off a security setting", "Your portfolio rose by %@ since the last
+  sync." and "Your portfolio fell by %@ since the last sync.", new)
+- Tests: 2 new
+  - secure window 1: the flag cleared while another page still holds it.
+  - secret clipboard 1: a secret kept when the clipboard cannot be read, or
+    a clip copied since cleared.
+- Docs: `ARCHITECTURE.md` ("Device authentication").
+- Total: 17 .kt files changed (3 new, 1 renamed), +339 −92 lines; asset
+  files: `assets/strings/` (3 tables), `AndroidManifest.xml`; dependencies
+  unchanged; `make lint` passing; tests passing in `make test` 3 → 4 and
+  `make test-device` 7 → 8.
+
 ## Beta Commit 276
 
 - **The history note reads "History before <date> isn't kept by the
