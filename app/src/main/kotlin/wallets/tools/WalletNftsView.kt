@@ -37,6 +37,7 @@ import uniffi.spectra_core.WalletNft
 import uniffi.spectra_core.WalletNfts
 import uniffi.spectra_core.WalletOperation
 import uniffi.spectra_core.WalletState
+import uniffi.spectra_core.displayAddress
 
 /** Sending one NFT the wallet holds. */
 internal data class SendNftRoute(val walletId: String, val nft: WalletNft) : Route
@@ -172,7 +173,7 @@ internal fun SendNftView(wallet: WalletState, nft: WalletNft) {
                     "A contract recipient must accept the token, or the transfer is refused and only the fee is spent.",
                 ),
             ) {
-                IdentifierValueRow(AppLocalization.string("To"), artifact.recipient)
+                IdentifierValueRow(AppLocalization.string("To"), displayAddress(artifact.chainId, artifact.recipient))
                 SpectraValueRow(label = AppLocalization.string("Quantity"), value = transfer.quantity)
             }
         }

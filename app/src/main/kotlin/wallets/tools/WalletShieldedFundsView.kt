@@ -35,6 +35,7 @@ import dev.spectra.components.SpectraHintText
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraValueRow
 import dev.spectra.components.WalletPasswordField
+import dev.spectra.components.readableAddress
 import dev.spectra.models.AmountPresentation
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.coinSymbol
@@ -44,12 +45,14 @@ import dev.spectra.wallets.PrivateFundsFlow
 import dev.spectra.wallets.ScanRun
 import dev.spectra.wallets.title
 import kotlinx.coroutines.CancellationException
+import uniffi.spectra_core.Chain
 import uniffi.spectra_core.SendArtifact
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletOperation
 import uniffi.spectra_core.WalletState
 import uniffi.spectra_core.ZcashShieldedStatus
 import java.util.UUID
+import uniffi.spectra_core.displayAddress
 
 /** Shielding transparent funds, or paying from the shielded pool. */
 internal data class ShieldedTransactionRoute(val walletId: String, val flow: PrivateFundsFlow) : Route
@@ -155,6 +158,7 @@ internal fun WalletShieldedFundsView(wallet: WalletState) {
                 }
                 current.address?.let { address ->
                     PrivateAddressSection(
+                        chain = wallet.chainId,
                         address = address,
                         title = AppLocalization.string("Shielded Address"),
                         footer = AppLocalization.string(
@@ -212,11 +216,11 @@ private fun ShieldedScanSection(wallet: WalletState, status: ZcashShieldedStatus
 
 /** The address a private-funds page receives at: its code, its text and its copy button. */
 @Composable
-internal fun PrivateAddressSection(address: String, title: String, footer: String) {
+internal fun PrivateAddressSection(chain: Chain, address: String, title: String, footer: String) {
     ToolSection(title = title, footer = footer) {
         QRCodeImage(text = address, modifier = Modifier.widthIn(max = 220.dp).align(Alignment.CenterHorizontally))
         SelectionContainer {
-            Text(address, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+            Text(readableAddress(address, chain), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
         }
         CopyButton(value = address, title = AppLocalization.string("Copy Address"), wide = true)
     }
@@ -303,7 +307,7 @@ internal fun ShieldedTransactionView(wallet: WalletState, flow: PrivateFundsFlow
 internal fun PrivatePaymentSummary(wallet: WalletState, artifact: SendArtifact, memo: String?) {
     val app = LocalAppState.current
     ToolSection {
-        IdentifierValueRow(AppLocalization.string("To"), artifact.recipient)
+        IdentifierValueRow(AppLocalization.string("To"), displayAddress(artifact.chainId, artifact.recipient))
         SpectraValueRow(
             label = AppLocalization.string("Amount"),
             value = app.amounts.formattedNativeAmount(artifact.amount, wallet.chainId),

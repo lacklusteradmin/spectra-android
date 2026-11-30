@@ -43,6 +43,7 @@ import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraRowSection
 import dev.spectra.components.WalletPasswordField
+import dev.spectra.components.sensitiveData
 import dev.spectra.components.breakableAnywhere
 import dev.spectra.components.copySecretToClipboard
 import dev.spectra.components.secondaryText
@@ -214,6 +215,7 @@ private fun KeyExportSheet(export: WalletKeyExport, onDismiss: () -> Unit) {
             Text(
                 breakableAnywhere(export.value),
                 modifier = Modifier
+                    .sensitiveData()
                     .fillMaxWidth()
                     .spectraInsetFill()
                     .padding(SpectraLayout.Space.m),

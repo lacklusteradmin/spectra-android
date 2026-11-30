@@ -61,7 +61,7 @@ val AppState.appNoticeItems: List<AppNoticeItem>
         }
         fiatRatesRefreshError?.let { message ->
             notices += AppNoticeItem(
-                title = AppLocalization.string("Fiat Rates Degraded Mode"),
+                title = AppLocalization.string("Exchange Rates May Be Out of Date"),
                 message = message,
                 severity = AppNoticeSeverity.WARNING,
                 icon = Icons.Outlined.CloudOff,
@@ -70,12 +70,11 @@ val AppState.appNoticeItems: List<AppNoticeItem>
         }
         notices += diagnostics.chainDegradedBanners.map { banner ->
             AppNoticeItem(
-                title = AppLocalization.format("%@ Degraded Mode", banner.chainName),
+                title = AppLocalization.format("%@ May Be Out of Date", banner.chainName),
                 message = banner.message,
                 severity = AppNoticeSeverity.WARNING,
                 icon = Icons.Outlined.CloudOff,
-                timestampUnix = banner.lastGoodSyncAtUnix,
-                action = AppNoticeAction.OpenEndpoints,
+                action = AppNoticeAction.OpenEndpoints(banner.chain),
             )
         }
         walletImport.error?.trim()?.takeIf { it.isNotEmpty() }?.let { message ->

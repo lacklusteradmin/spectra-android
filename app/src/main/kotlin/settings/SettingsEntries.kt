@@ -48,7 +48,7 @@ fun EntryProviderScope<Route>.settingsEntries() {
     entry<SettingsRoute.Appearance> { AppearanceSettingsPage() }
     entry<SettingsRoute.PriceAlerts> { PriceAlertsPage() }
     entry<SettingsRoute.LargeMovementAlerts> { LargeMovementAlertsSettingsPage() }
-    entry<Routes.EndpointSettings> { EndpointCatalogSettingsPage() }
+    entry<Routes.EndpointSettings> { EndpointCatalogSettingsPage(chain = it.chain) }
     entry<Routes.AddCustomEndpoint> { AddCustomEndpointPage(it, editing = null, initialChain = it.chain) }
     entry<SettingsRoute.EditEndpoint> { AddCustomEndpointPage(it, editing = it.editing, initialChain = null) }
     entry<SettingsRoute.Explorers> { ExplorerSettingsPage() }

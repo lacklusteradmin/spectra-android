@@ -10,6 +10,10 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import dev.spectra.models.AppLocalization
@@ -62,6 +66,10 @@ enum class DeviceBiometry {
 
     val displayName: String
         get() = AppLocalization.string(if (this == BIOMETRICS) "Biometrics" else "Screen Lock")
+
+    /** How this device proves its owner, as an icon. */
+    val icon: ImageVector
+        get() = if (this == BIOMETRICS) Icons.Outlined.Fingerprint else Icons.Outlined.Lock
 
     companion object {
         fun current(context: Context): DeviceBiometry =

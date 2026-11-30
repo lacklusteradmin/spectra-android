@@ -35,6 +35,7 @@ import uniffi.spectra_core.EmptyTokenAccounts
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletOperation
 import uniffi.spectra_core.WalletState
+import uniffi.spectra_core.displayAddress
 
 /** Closing every closable empty token account of the wallet. */
 internal data class CloseTokenAccountsRoute(val walletId: String) : Route
@@ -103,7 +104,7 @@ private fun TokenAccountRow(wallet: WalletState, account: EmptyTokenAccount) {
                 textAlign = TextAlign.End,
             )
         }
-        IdentifierText(account.address, style = MaterialTheme.typography.labelSmall)
+        IdentifierText(displayAddress(wallet.chainId, account.address), style = MaterialTheme.typography.labelSmall)
         account.blocked?.let { blocked ->
             SpectraLabel(text = AppLocalization.string(blocked), icon = Icons.Outlined.Lock, color = SpectraColors.semantic.warning)
         }

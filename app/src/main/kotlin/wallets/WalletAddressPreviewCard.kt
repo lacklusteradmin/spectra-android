@@ -17,7 +17,8 @@ import dev.spectra.app.AppState
 import dev.spectra.components.SpectraDetailCard
 import dev.spectra.components.SpectraHintText
 import dev.spectra.components.SpectraLabel
-import dev.spectra.components.breakableAnywhere
+import dev.spectra.components.groupedAddress
+import dev.spectra.components.readableAddress
 import dev.spectra.models.AppLocalization
 import dev.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
@@ -64,12 +65,12 @@ internal fun WalletAddressPreviewCard(app: AppState, draft: WalletImportDraft) {
                     AppLocalization.string(if (shown.addresses.size == 1) "Address" else "Addresses"),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
-                // Wrapped without a layout hyphen, which a TON address could
-                // hold for real; not selectable, since a copy would carry the
-                // break marks.
+                // In groups, which wrap between them and never add a hyphen a
+                // TON address could hold for real; not selectable, since a copy
+                // would carry the spaces.
                 shown.addresses.forEach { address ->
                     Text(
-                        breakableAnywhere(address),
+                        draft.chain?.let { readableAddress(address, it) } ?: groupedAddress(address),
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     )
                 }

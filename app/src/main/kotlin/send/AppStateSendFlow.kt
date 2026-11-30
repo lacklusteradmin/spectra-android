@@ -181,7 +181,7 @@ suspend fun AppState.prepareReplacementContext(pending: ReplaceableSend, cancel:
     } catch (error: Exception) {
         error.rethrowIfCancellation()
         if (!sendFlow.session.isCurrent(session)) return
-        sendFlow.session.error = AppLocalization.format("Unable to prepare replacement context: %@", userErrorMessage(error))
+        sendFlow.session.error = AppLocalization.format("Could not prepare to speed up or cancel the transaction: %@", userErrorMessage(error))
     } finally {
         if (sendFlow.session.id == session) sendFlow.isPreparingReplacement = false
     }

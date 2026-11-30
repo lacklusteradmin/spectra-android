@@ -34,8 +34,8 @@ import dev.spectra.components.SpectraRowGroup
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AppLocalization
-import dev.spectra.models.formatUnixDate
 import kotlinx.coroutines.launch
+import uniffi.spectra_core.Chain
 
 enum class AppNoticeSeverity {
     WARNING,
@@ -62,8 +62,8 @@ sealed interface AppNoticeAction {
     /** Run the read that failed again. */
     class Retry(val run: suspend () -> Unit) : AppNoticeAction
 
-    /** Where a network's endpoints are chosen. */
-    data object OpenEndpoints : AppNoticeAction
+    /** Where [chain]'s endpoints are chosen. */
+    data class OpenEndpoints(val chain: Chain) : AppNoticeAction
 
     /** Seen, with nothing else to do. */
     class Dismiss(val run: () -> Unit) : AppNoticeAction
@@ -74,8 +74,6 @@ class AppNoticeItem(
     val message: String,
     val severity: AppNoticeSeverity,
     val icon: ImageVector,
-    /** When the chain last synced cleanly, in Unix seconds. */
-    val timestampUnix: Double? = null,
     /** What can be done about it from the notices page, if anything. */
     val action: AppNoticeAction? = null,
 ) {
@@ -125,10 +123,10 @@ private fun NoticeRow(notice: AppNoticeItem) {
     val navigator = LocalNavigator.current
     val scope = LocalAppState.current.scope
     when (val action = notice.action) {
-        AppNoticeAction.OpenEndpoints -> Row(
+        is AppNoticeAction.OpenEndpoints -> Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button) { navigator.openEndpointSettings() }
+                .clickable(role = Role.Button) { navigator.openEndpointSettings(action.chain) }
                 .spectraRowPadding(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
@@ -182,12 +180,5 @@ internal fun DashboardNoticeCard(notice: AppNoticeItem, modifier: Modifier = Mod
             )
         }
         Text(notice.message, style = MaterialTheme.typography.bodyMedium)
-        notice.timestampUnix?.let { timestamp ->
-            Text(
-                AppLocalization.format("Last known healthy sync: %@", formatUnixDate(timestamp)),
-                style = MaterialTheme.typography.bodySmall,
-                color = secondaryText,
-            )
-        }
     }
 }

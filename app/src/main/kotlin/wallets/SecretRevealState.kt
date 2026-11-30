@@ -1,7 +1,5 @@
 package dev.spectra.wallets
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,10 +19,7 @@ import java.util.UUID
  * answer waits and is shown on return.
  */
 class SecretRevealState<Secret : Any> {
-    var isShowingPasswordPrompt by mutableStateOf(false)
     var isShowingSecret by mutableStateOf(false)
-    /** Typed in the prompt's [dev.spectra.components.WalletPasswordField]; never saved with the page. */
-    val passwordInput = TextFieldState()
     var revealed by mutableStateOf<Secret?>(null)
         private set
     var errorMessage by mutableStateOf<String?>(null)
@@ -81,9 +76,7 @@ class SecretRevealState<Secret : Any> {
 
     fun clearPresentation() {
         pending = null
-        isShowingPasswordPrompt = false
         isShowingSecret = false
-        passwordInput.clearText()
         revealed = null
         errorMessage = null
     }
@@ -107,7 +100,6 @@ class SecretRevealState<Secret : Any> {
             val secret = operation()
             if (requestId != request || !isVisible || !currentCoroutineContext().isActive || !canPresent()) return null
             revealed = secret
-            passwordInput.clearText()
             errorMessage = null
             if (isSceneActive) isShowingSecret = true else pending = PendingOutcome.Revealed
             return true

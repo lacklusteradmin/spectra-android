@@ -30,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -147,7 +149,10 @@ internal fun PriceAlertsPage() {
                     )
                 }
                 row {
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().spectraRowPadding()) {
+                    val conditionLabel = AppLocalization.string("Condition")
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier.fillMaxWidth().spectraRowPadding().semantics { contentDescription = conditionLabel },
+                    ) {
                         priceAlertConditions.forEachIndexed { index, condition ->
                             SegmentedButton(
                                 selected = selectedCondition == condition,

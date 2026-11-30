@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,7 +77,7 @@ private fun HeldTokenRow(token: WalletHeldToken, add: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
             )
         }
-        IdentifierText(token.contract)
+        SelectionContainer { IdentifierText(token.contract) }
         if (!token.isTracked) {
             ToolRowButton(text = AppLocalization.string("Add to Known Tokens"), onClick = add)
         }

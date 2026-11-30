@@ -1,5 +1,122 @@
 # Changelog
 
+## Beta Commit 280
+
+- **A progress read that lands after a signature or a broadcast is dropped**
+  (`SendSession.refresh`; before: a read the staking page or the composer
+  started before the step replaced the newer progress). Core's
+  `artifact.revision` says which is newer.
+- **A Tor status delivered during a reconnect is kept** (`TorState.reconnect`;
+  before: the reconnect's answer, read when it was asked, overwrote a newer
+  status from the refresh observer)
+- **The Keystore keys are created under one process-wide lock**
+  (`KeystoreKey.obtain`; before: two first saves racing on a fresh install
+  could each generate the key, the second replacing the first and leaving
+  what was sealed under it unreadable)
+- **A QR scanner closed before the camera starts leaves it off**
+  (`QRScannerDialog`, now on `LifecycleCameraController`; before: the
+  camera bound once CameraX initialised even after the dialog had closed,
+  and closing blocked the main thread on the provider)
+  - A code read after the dialog closes no longer fills the form.
+- **A message is read-only while it is signed** (`WalletMessageView`;
+  before: text edited during signing showed under the late signature)
+- **The endpoints page searches, loads and says when nothing matches**
+  (`EndpointCatalogSettingsPage`)
+  - A search field: a network's name lists its endpoints, other text the
+    endpoints whose address holds it.
+  - A loading row until core's directory is read, then "No Endpoints" when
+    the source filter leaves none and "No Results" for a search (before: an
+    empty page either way).
+  - Opened from a network's notice or its diagnostics
+    (`Routes.EndpointSettings(chain)`), it lists that network alone and Add
+    starts on it (before: every network).
+- **A wallet password is typed on the page, never in a dialog**
+  - The composer's Sign step shows the field under the review, and Sign
+    Transaction waits for it; the confirmation only confirms (`SendView`;
+    before: the field was in the confirmation).
+  - Staking's Sign Transaction waits for the page's field; the confirmation
+    no longer asks for a missing one (`WalletStakingView`).
+  - Manage Wallet's seed phrase password is a field in Security above "Show
+    Seed Phrase", with the hint as the section's footer (before: a dialog;
+    "Show Seed Phrase (Password)" and "Reveal Seed Phrase" are no longer
+    looked up). `SecretRevealState` holds no password prompt.
+- **Staking's validators are a page** (`StakingValidatorPage`; before: a
+  bottom sheet). It is drawn in place of the staking page, so the form and
+  its password stay.
+- **Addresses read as on iOS** (`readableAddress`, moved to
+  `SpectraText.kt`)
+  - Core's display form in groups of four in Sign Message, multisig, the
+    private-funds and stake addresses, Coins, a saved send's and the amount
+    page's recipient, a contact, Save Contact, Add to Another Network, the
+    import preview and a payment proof (before: as stored, ungrouped, an EVM
+    address without its EIP-55 case).
+  - A one-line identifier in a tool (multisig inputs and outputs, token
+    accounts, an NFT's, a private payment's or a closing account's
+    recipient) is in core's display form.
+  - Coins copies the display form.
+  - Receive's disabled Copy Address is `CopyButton(enabled = false)` (before:
+    a button drawn to look like it).
+- **Built-In and Custom are one pill on every page** (`SourceLabel`,
+  `SourceFilter`, new in `components/SourceFilter.kt`; before: the endpoints
+  page and a network's setup summary wrote them as plain text, and the
+  endpoints page and the known tokens each had a filter type of their own)
+- **The unlock button shows the device's method** (`LockCard`; before:
+  always the fingerprint). Settings' "Use %@" row shows the lock for a
+  screen lock as well (before: a password icon). `DeviceBiometry.icon` is
+  in `DeviceServices.kt`.
+- **Token contracts, provider ids and a contact's address are selectable**
+  (`SettingsTokenComponents`, `WalletHeldTokensView`,
+  `TokenRegistryDetailPage`, `AddressBookContactPages`)
+- **A price alert's condition and Sign Message's mode name their group**
+  ("Condition", "Mode", as the segmented row's content description)
+- **A notice says data may be out of date** ("Exchange Rates May Be Out of
+  Date", "%@ May Be Out of Date"; before: "Degraded Mode")
+  - A network's notice gives its last update once, in its message; the
+    card's own "Last known healthy sync" line is gone.
+- **Chain pickers show the catalog's name** (`ChainSelectionDescriptor`;
+  before: the name looked up as a string key) and match a search by core's
+  rule and the tags.
+- **Speeding up or cancelling a send is worded as on iOS** ("Preparing to
+  speed up or cancel the transaction…", "Could not prepare to speed up or
+  cancel the transaction: %@")
+- **`Navigator.replaceTop` and `formatDuration` are deleted** (no callers)
+- **The app needs Android 14** (`minSdk` 34, with core's package linked for
+  API 34; before: Android 13, which no longer gets security updates)
+- **A secret typed or shown is given only to accessibility tools**
+  (`Modifier.sensitiveData`; before: any accessibility service could read
+  it, a masked field's included, since Compose gives a secure field's node
+  its unmasked text and `FLAG_SECURE` stops only screenshots)
+  - `WalletPasswordField`, `MaskedTextField` (a BIP-39 passphrase, a custom
+    HMAC key) and `SecretWordField` (a seed word, a private key) are
+    sensitive data.
+  - So are a shown seed phrase's words, the word suggestions while one is
+    typed, and an exported key's text (`SeedPhraseWordGrid`,
+    `SeedPhraseEntryView`, `WalletKeyExportPage`).
+- **String tables synced from spectra** (`assets/strings/`)
+- Measured: 2026-11-29, `Spectra_Pixel_9`: the endpoints page showed both
+  empty states; a seed phrase with a password revealed from the page's
+  field, which was then empty; picking a validator kept the staking amount;
+  the scanner dismissed at once left the camera closed (`dumpsys
+  media.camera`). The send and staking signatures were not run (no funds).
+- Measured: 2026-11-29, `Spectra_Pixel_9`, Android 17: a BIP-39 passphrase
+  typed in Advanced Options read as its text through uiautomator, where
+  Settings' PIN read as dots → a throwaway accessibility service that is not
+  a tool read a search field's typed text and Settings' PIN as dots, and
+  neither the passphrase field nor its typing events nor any of a revealed
+  phrase's 12 words (uiautomator, a tool, read all 12).
+- Tests: 6 new
+  - secret store 1: racing first uses minting two keys.
+  - sensitive data 5: a wallet password, passphrase, seed word or key, or a
+    shown seed phrase, held by a node any accessibility service is given;
+    and a secure field taken as sensitive without the mark.
+- Docs: `ANDROID-UI.md` (mapping: `.pageSheet`, `Picker(.segmented)`,
+  `.textSelection`; design baseline: Secrets, Addresses); `README.md`,
+  `KOTLIN-BINDINGS.md` and `AGENTS.md` (the minimum, Android 14).
+- Total: 55 .kt files changed (2 new), +638 −434 lines; asset and config
+  files: `assets/strings/` (`RuntimeStrings`, 3 tables),
+  `app/build.gradle.kts`; dependencies unchanged;
+  tests passing in `make test` 4 → 4 and `make test-device` 8 → 14.
+
 ## Beta Commit 279
 
 - **A staged transaction's fields are core's** (`SendStagesView`; before: the

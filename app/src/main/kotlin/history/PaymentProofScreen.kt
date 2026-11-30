@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import dev.spectra.components.CopyRow
 import dev.spectra.components.SpectraLayout
@@ -15,6 +16,7 @@ import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraRowSection
 import dev.spectra.components.SpectraValueRow
 import dev.spectra.components.breakableAnywhere
+import dev.spectra.components.readableAddress
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AmountPresentation
@@ -40,7 +42,7 @@ internal fun PaymentProofScreen(proof: MoneroPaymentProof, chain: Chain) {
         ) {
             row { ProofCopyRow(AppLocalization.string("Transaction ID"), proof.txid) }
             row { ProofCopyRow(AppLocalization.string("Transaction Key"), proof.txKey) }
-            row { ProofCopyRow(AppLocalization.string("Address"), proof.address) }
+            row { ProofCopyRow(AppLocalization.string("Address"), proof.address, shown = readableAddress(proof.address, chain)) }
             row {
                 SpectraValueRow(
                     label = AppLocalization.string("Proves"),
@@ -59,14 +61,18 @@ internal fun PaymentProofScreen(proof: MoneroPaymentProof, chain: Chain) {
     }
 }
 
-/** A value copied whole: a key or a command cut in the middle cannot be read back or checked against what was pasted. */
+/**
+ * A value copied whole: a key or a command cut in the middle cannot be read
+ * back or checked against what was pasted. It shows [shown], else the value
+ * itself.
+ */
 @Composable
-private fun ProofCopyRow(title: String, value: String) {
+private fun ProofCopyRow(title: String, value: String, shown: AnnotatedString? = null) {
     CopyRow(value = value) {
         Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
             Text(title, style = MaterialTheme.typography.bodySmall, color = secondaryText)
             Text(
-                breakableAnywhere(value),
+                shown ?: AnnotatedString(breakableAnywhere(value)),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 modifier = Modifier.semantics { contentDescription = value },
             )

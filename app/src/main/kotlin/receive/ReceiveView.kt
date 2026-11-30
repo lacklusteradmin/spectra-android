@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.Refresh
@@ -257,20 +256,13 @@ internal fun ReceiveAddressPage() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
         ) {
-            if (address != null) {
-                CopyButton(
-                    value = address,
-                    title = AppLocalization.string("Copy Address"),
-                    wide = true,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                )
-            } else {
-                FilledTonalButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                    SpectraGap()
-                    Text(AppLocalization.string("Copy Address"))
-                }
-            }
+            CopyButton(
+                value = address.orEmpty(),
+                title = AppLocalization.string("Copy Address"),
+                wide = true,
+                enabled = address != null,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            )
             OutlinedButton(
                 onClick = { encoded?.let { viewScope.launch { shareQRCode(context, it) } } },
                 enabled = address != null,

@@ -65,8 +65,11 @@ object Routes {
     /** Tor's settings and status: from Home's Tor indicator. */
     data object TorSettings : Route
 
-    /** The endpoint catalog's settings: from a degraded-endpoint notice. */
-    data object EndpointSettings : Route
+    /**
+     * The endpoint catalog's settings, opened at [chain]'s network when one is
+     * named: from settings, a degraded network's notice and its diagnostics.
+     */
+    data class EndpointSettings(val chain: Chain? = null) : Route
 
     /** A known token's detail in the token registry, by its token id: from an asset group. */
     data class TokenDetail(val tokenId: String) : Route
@@ -179,12 +182,6 @@ class Navigator(private val app: AppState) {
 
     /** Whether [route] is on any tab's stack: covered by another page or behind another tab, but not closed. */
     fun isOnAnyTab(route: Route): Boolean = stacks.values.any { route in it }
-
-    /** Replace the page on top with [route]: a flow's next step that Back should skip. */
-    fun replaceTop(route: Route) {
-        val stack = stacks.getValue(selectedTab)
-        if (stack.size <= 1) stack.add(route) else stack[stack.lastIndex] = route
-    }
 
     fun popToRoot() {
         val stack = stacks.getValue(selectedTab)

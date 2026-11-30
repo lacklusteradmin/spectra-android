@@ -21,16 +21,17 @@ document is the authority for how Android draws it.
 | `.buttonStyle(.glass)` | `FilledTonalButton`, or `OutlinedButton` beside a filled one |
 | Toolbar button | `IconButton` in the top app bar's `actions` |
 | `safeAreaBar(edge: .bottom)` with `SpectraBottomActionBar` | `SpectraPage(bottomBar = { SpectraBottomActionBar { … } })` |
-| `.pageSheet` | A pushed route for a flow or a form; `ModalBottomSheet` for a short choice |
+| `.pageSheet` | A pushed route for a flow or a form; `ModalBottomSheet` for a short choice. A page over one whose form lives in its composition (the validators over staking) is drawn in its place, with its own Back |
 | `confirmationDialog`, `alert` | `AlertDialog` |
 | `Menu` | `DropdownMenu` from an `IconButton` |
-| `Picker(.segmented)` | `SingleChoiceSegmentedButtonRow` |
+| `Picker(.segmented)` | `SingleChoiceSegmentedButtonRow`, the picker's title as the row's content description when no label shows |
 | `Toggle` | `SpectraSwitchRow`, or `Switch` |
 | `Stepper` | `SpectraStepper` |
 | `Label` | `SpectraLabel`: the symbol by the text's first line |
 | `DisclosureGroup` | `SpectraDisclosure` |
 | `.pageRefreshable` | `SpectraPage(onRefresh = …)`: pull to refresh |
 | `.searchable` | `SpectraSearchField` at the top of the page's content |
+| `.textSelection(.enabled)` | `SelectionContainer` |
 | `.onMove`, rows dragged into order | A `DragHandle` icon at the row's end that drags the row |
 | `AllChainsSelectionView` | `AllChainsSelectionPage`: pushed, or drawn in place of a form that keeps what was typed |
 | `SecureField` for a wallet password | `WalletPasswordField` |
@@ -74,8 +75,14 @@ document is the authority for how Android draws it.
   `SecureWindow()`. A seed word is typed in a `SecretWordField`, and a
   wallet's password in a `WalletPasswordField` on an unsaved `TextFieldState`
   (`remember { TextFieldState() }`), never written to the saved instance
-  state. A copied secret goes through `copySecretToClipboard`: marked
-  sensitive and cleared after a minute.
+  state. The field sits on the page before the action it is for, never in a
+  dialog or a sheet; a confirmation asks only to confirm or cancel. A copied secret goes through `copySecretToClipboard`: marked
+  sensitive and cleared after a minute. Every node that holds a secret,
+  typed or shown, is `Modifier.sensitiveData()`, which only an accessibility
+  tool such as TalkBack is given: the three secret fields
+  are, and a secret drawn as text takes it on that text. `SecureWindow()`
+  keeps a secret out of screenshots, not out of accessibility services, and
+  Compose gives a masked field's node its unmasked text.
 - **Balances:** every amount and value a person can hide goes through
   `BalanceText` or `SpectraValueRow(isHidden = …)`. Prices, a network's own
   figures, an amount being typed and one a review asks a person to sign are
@@ -88,7 +95,11 @@ document is the authority for how Android draws it.
   there is no camera or nothing to pick. In the send composer the Contacts
   menu lists the user's other wallets on the network, from core, under a
   "Your wallets" heading over the contacts. Where core names who holds an
-  address, an `EndpointHolderLabel` says so beside it.
+  address, an `EndpointHolderLabel` says so beside it. An address a person
+  reads is `readableAddress`: core's display form (an EVM address in its
+  EIP-55 case) in groups of four; one cut to a single line in a tool's row
+  is `displayAddress`'s form. A copy takes the display form, never the
+  grouped text.
 - **Options behind a form's defaults:** a seed phrase's Advanced Options is a
   pushed page opened from an `IconButton` in the setup page's top bar, and
   the step names under the phrase what was changed there.

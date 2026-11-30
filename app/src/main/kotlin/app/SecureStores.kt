@@ -37,15 +37,25 @@ internal class KeystoreKey(private val alias: String, private val preferStrongBo
     /** The key, or `null` when none was ever created. */
     fun existing(): SecretKey? = keyStore().getKey(alias, null) as SecretKey?
 
-    /** The key, created now when there is none. */
+    /**
+     * The key, created now when there is none. Core calls the store from
+     * several threads, and generating under an alias replaces the key there,
+     * so the check and the generation hold one lock for the whole process:
+     * two first saves never mint two keys, the second unsealing nothing the
+     * first sealed.
+     */
     fun obtain(context: Context): SecretKey {
         existing()?.let { return it }
-        val strongBox = preferStrongBox &&
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
-        return try {
-            generate(strongBox)
-        } catch (_: StrongBoxUnavailableException) {
-            generate(strongBox = false)
+        return synchronized(GENERATION_LOCK) {
+            existing() ?: run {
+                val strongBox = preferStrongBox &&
+                    context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+                try {
+                    generate(strongBox)
+                } catch (_: StrongBoxUnavailableException) {
+                    generate(strongBox = false)
+                }
+            }
         }
     }
 
@@ -65,6 +75,9 @@ internal class KeystoreKey(private val alias: String, private val preferStrongBo
 
     companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
+
+        /** Held while a key is looked up and created, by every store in the process. */
+        private val GENERATION_LOCK = Any()
 
         /** `iv || ciphertext+tag`. The IV is the Keystore's own, never chosen here. */
         fun seal(key: SecretKey, plaintext: ByteArray): ByteArray {

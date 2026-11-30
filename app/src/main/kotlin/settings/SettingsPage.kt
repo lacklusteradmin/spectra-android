@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.outlined.LockClock
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Paid
-import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.PendingActions
 import androidx.compose.material.icons.outlined.Token
 import androidx.compose.material.icons.outlined.UnfoldMore
@@ -138,7 +136,7 @@ internal fun SettingsPage() {
             row { SettingsLinkRow(AppLocalization.string("Address Book"), Icons.AutoMirrored.Outlined.MenuBook, { navigator.push(SettingsRoute.AddressBook) }) }
             row { SettingsLinkRow(AppLocalization.string("Known Tokens"), Icons.Outlined.Token, { navigator.push(SettingsRoute.KnownTokens) }) }
             row { CurrencyRow() }
-            row { SettingsLinkRow(AppLocalization.string("Endpoints"), Icons.Outlined.Hub, { navigator.push(Routes.EndpointSettings) }) }
+            row { SettingsLinkRow(AppLocalization.string("Endpoints"), Icons.Outlined.Hub, { navigator.push(Routes.EndpointSettings()) }) }
             row { SettingsLinkRow(AppLocalization.string("Explorers"), Icons.Outlined.Explore, { navigator.push(SettingsRoute.Explorers) }) }
         }
         Section(AppLocalization.string("Help & About")) {
@@ -209,7 +207,7 @@ private fun SecuritySection() {
                 title = AppLocalization.format("Use %@", biometry.displayName),
                 checked = preferences.useDeviceAuthentication,
                 onCheckedChange = { setProtection(preferences::useDeviceAuthentication, it) },
-                icon = if (biometry == DeviceBiometry.BIOMETRICS) Icons.Outlined.Fingerprint else Icons.Outlined.Password,
+                icon = biometry.icon,
             )
         }
         row {

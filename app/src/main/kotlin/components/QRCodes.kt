@@ -9,8 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -31,11 +30,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -166,48 +165,54 @@ fun QRScannerDialog(onDismiss: () -> Unit, onScan: (String) -> Unit, onUnavailab
     }
 }
 
+/**
+ * The back camera's preview, reading each frame for a QR code until one is
+ * delivered or the view goes. The controller binds once CameraX has
+ * initialised, and not at all if it was unbound first, so a dialog closed
+ * before then leaves the camera off; nothing waits on the main thread.
+ */
 @Composable
 private fun CameraScanner(onScan: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val deliver by rememberUpdatedState(onScan)
+    // Read and written on the main thread only.
+    var isReading by remember { mutableStateOf(true) }
     val executor = remember { Executors.newSingleThreadExecutor() }
-    var delivered by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) { onDispose { executor.shutdown() } }
+    val controller = remember {
+        LifecycleCameraController(context).apply {
+            cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+            setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
+            imageAnalysisBackpressureStrategy = ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
+        }
+    }
     AndroidView(
-        modifier = Modifier.fillMaxWidth().fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         factory = { viewContext ->
-            val previewView = PreviewView(viewContext)
-            val providerFuture = ProcessCameraProvider.getInstance(viewContext)
-            providerFuture.addListener({
-                val provider = providerFuture.get()
-                val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
-                val reader = MultiFormatReader().apply {
-                    setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
-                }
-                val analysis = ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                    .also { analysis ->
-                        analysis.setAnalyzer(executor) { image ->
-                            val text = decode(reader, image)
-                            image.close()
-                            if (text != null) {
-                                ContextCompat.getMainExecutor(context).execute {
-                                    if (!delivered) {
-                                        delivered = true
-                                        onScan(text)
-                                    }
-                                }
-                            }
+            val reader = MultiFormatReader().apply {
+                setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
+            }
+            val main = ContextCompat.getMainExecutor(viewContext)
+            controller.setImageAnalysisAnalyzer(executor) { image ->
+                val text = decode(reader, image)
+                image.close()
+                if (text != null) {
+                    main.execute {
+                        if (isReading) {
+                            isReading = false
+                            deliver(text)
                         }
                     }
-                provider.unbindAll()
-                provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-            }, ContextCompat.getMainExecutor(viewContext))
-            previewView
+                }
+            }
+            controller.bindToLifecycle(lifecycleOwner)
+            PreviewView(viewContext).apply { this.controller = controller }
         },
         onRelease = {
-            runCatching { ProcessCameraProvider.getInstance(context).get().unbindAll() }
+            isReading = false
+            controller.clearImageAnalysisAnalyzer()
+            controller.unbind()
+            executor.shutdown()
         },
     )
 }

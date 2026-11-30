@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import dev.spectra.app.AppState
 import dev.spectra.app.LocalAppState
 import dev.spectra.components.SpectraBottomActionBar
+import dev.spectra.components.SpectraDetailCard
 import dev.spectra.components.SpectraDisclosure
 import dev.spectra.components.SpectraGap
 import dev.spectra.components.SpectraLayout
@@ -97,7 +98,8 @@ internal fun SendScreen() {
     // The artifact on screen was resumed from the list, not built from the
     // form, which it does not fill: Back returns to that list.
     var isShowingResumedSend by rememberSaveable(flow.presentationCount) { mutableStateOf(false) }
-    // Never saved with the page's state: a password lives only while asked for.
+    // Never saved with the page's state: typed on the page for the signing
+    // step only, and cleared when that step leaves the screen.
     val walletPassword = remember { TextFieldState() }
 
     val selectedCoin = app.availableSendCoins(flow.walletId).firstOrNull { it.id == flow.holdingKey }
@@ -162,9 +164,6 @@ internal fun SendScreen() {
     LaunchedEffect(currentStep) {
         if (currentStep == SendFlowStep.FROM) flow.loadSavedArtifacts()
     }
-    LaunchedEffect(flow.isShowingHighRiskConfirmation) {
-        if (!flow.isShowingHighRiskConfirmation) walletPassword.clearText()
-    }
     // Off screen is not closed: a recreated activity (a rotation, a theme
     // change) composes the page again on the step it was on, and a broadcast
     // send must come back on its outcome, not its form ready to build again.
@@ -197,6 +196,7 @@ internal fun SendScreen() {
                         currentStep = currentStep,
                         selectedCoin = selectedCoin,
                         isSendBusy = isSendBusy,
+                        passwordIsTyped = walletPassword.text.isNotBlank(),
                         onRebroadcast = ::startBroadcast,
                         onPrimary = ::handlePrimaryAction,
                     )
@@ -206,7 +206,7 @@ internal fun SendScreen() {
     ) {
         if (session.artifact == null) StepProgress(currentStep)
         if (flow.isPreparingReplacement) {
-            SpectraLoadingRow(title = AppLocalization.string("Preparing replacement/cancel context..."))
+            SpectraLoadingRow(title = AppLocalization.string("Preparing to speed up or cancel the transaction…"))
         }
         AnimatedContent(
             targetState = currentStep,
@@ -238,7 +238,16 @@ internal fun SendScreen() {
                     SendFlowStep.AMOUNT -> SendAmountPage()
                     SendFlowStep.CONFIRM -> {
                         val progress = session.progress
-                        if (progress != null) SendStagesView(progress) else SendConfirmationStep()
+                        if (progress != null) {
+                            SendStagesView(progress)
+                            // Typed before the action, as every wallet password is.
+                            if (progress.next == SendNextStep.SIGN && app.stagedSendRequiresPassword) {
+                                DisposableEffect(Unit) { onDispose { walletPassword.clearText() } }
+                                SpectraDetailCard { WalletPasswordField(walletPassword) }
+                            }
+                        } else {
+                            SendConfirmationStep()
+                        }
                     }
                 }
             }
@@ -248,11 +257,7 @@ internal fun SendScreen() {
     if (flow.isShowingHighRiskConfirmation) {
         SigningConfirmationDialog(
             app = app,
-            password = walletPassword,
-            onCancel = {
-                walletPassword.clearText()
-                flow.isShowingHighRiskConfirmation = false
-            },
+            onCancel = { flow.isShowingHighRiskConfirmation = false },
             onSign = {
                 val password = if (app.stagedSendRequiresPassword) walletPassword.text.toString() else null
                 walletPassword.clearText()
@@ -337,6 +342,7 @@ private fun RowScope.FlowBottomBar(
     currentStep: SendFlowStep,
     selectedCoin: AssetHolding?,
     isSendBusy: Boolean,
+    passwordIsTyped: Boolean,
     onRebroadcast: () -> Unit,
     onPrimary: () -> Unit,
 ) {
@@ -368,7 +374,7 @@ private fun RowScope.FlowBottomBar(
     val showsProgress = currentStep == SendFlowStep.CONFIRM && isSendBusy
     Button(
         onClick = onPrimary,
-        enabled = canUsePrimaryAction(app, currentStep, selectedCoin, isSendBusy),
+        enabled = canUsePrimaryAction(app, currentStep, selectedCoin, isSendBusy, passwordIsTyped),
         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
     ) {
         if (showsProgress) {
@@ -381,7 +387,13 @@ private fun RowScope.FlowBottomBar(
     }
 }
 
-private fun canUsePrimaryAction(app: AppState, currentStep: SendFlowStep, selectedCoin: AssetHolding?, isSendBusy: Boolean): Boolean {
+private fun canUsePrimaryAction(
+    app: AppState,
+    currentStep: SendFlowStep,
+    selectedCoin: AssetHolding?,
+    isSendBusy: Boolean,
+    passwordIsTyped: Boolean,
+): Boolean {
     val flow = app.sendFlow
     return when (currentStep) {
         SendFlowStep.FROM -> app.selectedWalletForSend() != null && selectedCoin != null
@@ -394,7 +406,8 @@ private fun canUsePrimaryAction(app: AppState, currentStep: SendFlowStep, select
                 return when (progress.next) {
                     SendNextStep.BROADCAST -> flow.session.selectedEndpoints.isNotEmpty()
                     SendNextStep.REBROADCAST -> flow.session.selectedEndpoints.isNotEmpty() && progress.canRebroadcast
-                    SendNextStep.SIGN, SendNextStep.DONE -> true
+                    SendNextStep.SIGN -> !app.stagedSendRequiresPassword || passwordIsTyped
+                    SendNextStep.DONE -> true
                 }
             }
             !isSendBusy &&
@@ -411,19 +424,17 @@ private fun canUsePrimaryAction(app: AppState, currentStep: SendFlowStep, select
 }
 
 /**
- * Signing's confirmation: what is signed, every review warning, and the
- * wallet's password where it has one. Signing is destructive in the sense
- * that matters — it authorizes the transfer — so the action is drawn in the
- * error colour.
+ * Signing's confirmation: what is signed and every review warning; the
+ * wallet's password is typed on the page before it. Signing is destructive in
+ * the sense that matters — it authorizes the transfer — so the action is
+ * drawn in the error colour.
  */
 @Composable
 private fun SigningConfirmationDialog(
     app: AppState,
-    password: TextFieldState,
     onCancel: () -> Unit,
     onSign: () -> Unit,
 ) {
-    val requiresPassword = app.stagedSendRequiresPassword
     val artifact = app.sendFlow.session.artifact
     AlertDialog(
         onDismissRequest = onCancel,
@@ -436,15 +447,11 @@ private fun SigningConfirmationDialog(
                 if (artifact != null) {
                     Text(sendSigningConfirmationMessage(artifact, app.amounts), style = MaterialTheme.typography.bodyMedium)
                 }
-                if (requiresPassword) {
-                    WalletPasswordField(password)
-                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = onSign,
-                enabled = !requiresPassword || password.text.isNotBlank(),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text(AppLocalization.string("Sign Transaction")) }
         },

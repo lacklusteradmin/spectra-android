@@ -29,7 +29,7 @@ core commit the package came from. In spectra, `make android` takes:
 |---|---|---|
 | `PROFILE` | `dev` | `release` for a build that ships; a release build refuses a dev package |
 | `ABIS` | `arm64-v8a x86_64` | Fewer build faster; an emulator on Apple silicon is `arm64-v8a` |
-| `ANDROID_MIN_SDK` | `33` | This app's `minSdk`, which every library is linked for |
+| `ANDROID_MIN_SDK` | `34` | This app's `minSdk`, which every library is linked for |
 
 It finds the NDK through `ANDROID_NDK_HOME`, or the newest one under
 `ANDROID_HOME`'s `ndk/` (`~/Library/Android/sdk` on a Mac), and refuses one
