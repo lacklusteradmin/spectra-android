@@ -17,14 +17,12 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Speed
@@ -101,13 +99,6 @@ val WalletAction.title: String
             WalletAction.DELETE -> "Delete Wallet"
         },
     )
-
-/** How this device proves its owner, as an icon. */
-val DeviceBiometry.icon: ImageVector
-    get() = when (this) {
-        DeviceBiometry.BIOMETRICS -> Icons.Outlined.Fingerprint
-        DeviceBiometry.SCREEN_LOCK -> Icons.Outlined.Lock
-    }
 
 /** The action's icon; showing the phrase takes the device's own proof of its owner. */
 val WalletAction.icon: ImageVector

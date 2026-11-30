@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +46,7 @@ import dev.spectra.components.SpectraDivider
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraRowGroup
 import dev.spectra.components.SpectraRowSection
+import dev.spectra.components.readableAddress
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AmountPresentation
@@ -245,7 +247,10 @@ private fun SavedSendRow(artifact: SendArtifact, walletName: String?, onClick: (
                 }
             }
             Text(
-                "→ ${artifact.recipient}",
+                buildAnnotatedString {
+                    append("→ ")
+                    append(readableAddress(artifact.recipient, chain))
+                },
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = secondaryText,
                 maxLines = 1,

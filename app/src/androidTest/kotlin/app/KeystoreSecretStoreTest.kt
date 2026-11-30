@@ -16,6 +16,9 @@ import java.io.File
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 
 /**
  * These read and write the device's real Keystore and the app's no-backup
@@ -99,5 +102,37 @@ class KeystoreSecretStoreTest {
         assertThrows(SecretStoreException.Backend::class.java) { store.unwrapDeviceKey(byteArrayOf(4, 1, 2, 3)) }
         val tampered = store.wrapDeviceKey(ByteArray(32)).also { it[it.lastIndex] = (it.last() + 1).toByte() }
         assertThrows(SecretStoreException.Backend::class.java) { store.unwrapDeviceKey(tampered) }
+    }
+
+    /**
+     * First uses racing on threads, as core calls the store, mint one key:
+     * what each sealed, the key that stays opens.
+     */
+    @Test
+    fun racingFirstUsesMintOneKey() {
+        val alias = "test.race.${UUID.randomUUID()}"
+        val threads = 8
+        val pool = Executors.newFixedThreadPool(threads)
+        val start = CountDownLatch(1)
+        try {
+            val sealed = (0 until threads).map { index ->
+                pool.submit(
+                    Callable {
+                        start.await()
+                        KeystoreKey.seal(KeystoreKey(alias, preferStrongBox = false).obtain(context), "value $index".toByteArray())
+                    },
+                )
+            }
+            start.countDown()
+            val values = sealed.map { it.get() }
+            val kept = KeystoreKey(alias, preferStrongBox = false).existing()
+            assertNotNull(kept)
+            values.forEachIndexed { index, value ->
+                assertEquals("value $index", KeystoreKey.open(kept!!, value).toString(Charsets.UTF_8))
+            }
+        } finally {
+            pool.shutdown()
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(alias)
+        }
     }
 }

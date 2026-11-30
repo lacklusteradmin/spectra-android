@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isSensitiveData
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -128,7 +129,7 @@ fun copySecretToClipboard(context: Context, secret: String) {
  * [title] it is a tonal button; without, an icon button for the end of a row.
  */
 @Composable
-fun CopyButton(value: String, modifier: Modifier = Modifier, title: String? = null, wide: Boolean = false) {
+fun CopyButton(value: String, modifier: Modifier = Modifier, title: String? = null, wide: Boolean = false, enabled: Boolean = true) {
     val context = LocalContext.current
     var didCopy by remember { mutableStateOf(false) }
     LaunchedEffect(didCopy) {
@@ -143,17 +144,17 @@ fun CopyButton(value: String, modifier: Modifier = Modifier, title: String? = nu
     }
     val icon = if (didCopy) Icons.Outlined.Check else Icons.Outlined.ContentCopy
     if (title != null) {
-        FilledTonalButton(onClick = copy, modifier = if (wide) modifier.fillMaxWidth() else modifier) {
+        FilledTonalButton(onClick = copy, modifier = if (wide) modifier.fillMaxWidth() else modifier, enabled = enabled) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             SpectraGap()
             Text(if (didCopy) AppLocalization.string("Copied") else title)
         }
     } else {
-        IconButton(onClick = copy, modifier = modifier) {
+        IconButton(onClick = copy, modifier = modifier, enabled = enabled) {
             Icon(
                 icon,
                 contentDescription = AppLocalization.string(if (didCopy) "Copied" else "Copy"),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (enabled) MaterialTheme.colorScheme.primary else LocalContentColor.current,
             )
         }
     }
@@ -425,9 +426,23 @@ private fun AddressEntryButton(
 // ── Secrets ──────────────────────────────────────────────────────────────
 
 /**
+ * Marks a node that holds a secret — a password, a passphrase, a seed word
+ * or a key, typed or shown — as sensitive data: only an accessibility tool
+ * such as TalkBack is given the node and its events, and any other
+ * accessibility service never reads it (Android 14, the app's minimum). A masked field needs it
+ * too: Compose gives a secure field's node its unmasked text, where a
+ * View's password field gives its dots. `FLAG_SECURE` keeps a secret out of
+ * screenshots, not out of accessibility services. The mark is the node's
+ * own and no child inherits it, so it goes on each node that holds the
+ * secret.
+ */
+fun Modifier.sensitiveData(): Modifier = semantics { isSensitiveData = true }
+
+/**
  * A seed word or secret typed in a field that turns off every keyboard aid
  * that reads or learns what is typed: no suggestions, no autocorrect, no
  * personalised learning. Keyboards treat a password field as incognito.
+ * The field is [sensitiveData].
  */
 @Composable
 fun SecretWordField(
@@ -444,7 +459,7 @@ fun SecretWordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.sensitiveData(),
         label = label?.let { { Text(it) } },
         placeholder = placeholder?.let { { Text(it) } },
         isError = isError,
@@ -465,7 +480,8 @@ fun SecretWordField(
  * keyboard aid that learns what is typed turned off. [state] is the
  * caller's, made with `remember { TextFieldState() }` rather than
  * `rememberTextFieldState()`, so the password is never written to the saved
- * instance state; the caller clears it once used.
+ * instance state; the caller clears it once used. The field is
+ * [sensitiveData].
  */
 @Composable
 fun WalletPasswordField(
@@ -477,7 +493,7 @@ fun WalletPasswordField(
 ) {
     OutlinedSecureTextField(
         state = state,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().sensitiveData(),
         enabled = enabled,
         label = label?.let { { Text(it) } },
         placeholder = placeholder?.let { { Text(it) } },
@@ -684,10 +700,9 @@ data class ChainSelectionDescriptor(
     /** The tags as one line under the chain's name. */
     val tagLine: String get() = tags.joinToString(" · ") { it.title }
 
-    /** Core's match — name, symbol, keywords, tags — or the reader's words for the chain and its tags. */
+    /** Core's match — name, symbol, keywords, tags — or what its tags are called in the reader's language. */
     fun matches(query: String): Boolean =
         chainMatchesSearch(chain, query) ||
-            title.contains(query, ignoreCase = true) ||
             tags.any { it.title.contains(query, ignoreCase = true) }
 
     companion object {
@@ -695,7 +710,7 @@ data class ChainSelectionDescriptor(
             val entry = chain.entry ?: return null
             return ChainSelectionDescriptor(
                 chain = chain,
-                title = AppLocalization.string(entry.name),
+                title = entry.name,
                 symbol = entry.coinSymbol,
                 artworkName = entry.artworkName,
                 color = entry.color.color,

@@ -73,6 +73,9 @@ internal fun ColumnScope.StakingTransactionView(
     val needsReadPassword = staking.rules.positionsRequireAuthorization &&
         (app.wallet(artifact.walletId)?.signing?.requiresPassword ?: true)
     val readPasswordMissing = needsReadPassword && staking.password.text.isEmpty()
+    // Typed in the page's field, before the action; the confirmation asks for nothing.
+    val signPasswordMissing = (app.wallet(artifact.walletId)?.signing?.requiresPassword ?: true) &&
+        staking.password.text.isEmpty()
 
     ReviewCard(staking, artifact)
     StatusCard(progress)
@@ -83,7 +86,7 @@ internal fun ColumnScope.StakingTransactionView(
         SpectraHintText(AppLocalization.string("staking.review_before_signing"))
         Button(
             onClick = onSign,
-            enabled = !staking.isBusy && artifact.review.networkFee != null,
+            enabled = !staking.isBusy && artifact.review.networkFee != null && !signPasswordMissing,
             modifier = Modifier.fillMaxWidth(),
         ) { Text(AppLocalization.string(SendNextStep.SIGN.titleKey)) }
     } else if (canBroadcast) {

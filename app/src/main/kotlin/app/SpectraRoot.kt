@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PieChart
@@ -211,7 +210,7 @@ private fun LockCard(app: AppState) {
         error = app.appLockError,
     ) {
         Button(onClick = { scope.launch { app.unlockApp() } }) {
-            Icon(Icons.Outlined.Fingerprint, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(biometry.icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
                 AppLocalization.format("Unlock with %@", biometry.displayName),
                 modifier = Modifier.padding(start = SpectraLayout.Space.s),

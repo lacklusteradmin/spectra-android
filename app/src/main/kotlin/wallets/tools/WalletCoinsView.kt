@@ -27,17 +27,20 @@ import dev.spectra.components.SpectraColors
 import dev.spectra.components.SpectraLabel
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
+import dev.spectra.components.readableAddress
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AmountPresentation
 import dev.spectra.models.AppLocalization
 import dev.spectra.wallets.title
 import uniffi.spectra_core.AddressBranch
+import uniffi.spectra_core.Chain
 import uniffi.spectra_core.OwnedAddressCoins
 import uniffi.spectra_core.UnspentOutput
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletCoins
 import uniffi.spectra_core.WalletState
+import uniffi.spectra_core.displayAddress
 
 /**
  * The addresses an account-discovery UTXO wallet has handed out and the
@@ -62,7 +65,7 @@ private fun CoinsContent(coins: WalletCoins) {
         ToolSection(
             title = AppLocalization.string("Next Receive Address"),
             footer = AppLocalization.string("Unused: a payment to it does not link to your other addresses."),
-        ) { AddressCopyRow(next) }
+        ) { AddressCopyRow(coins.chain, next) }
     }
     if (coins.maturing != "0") {
         ToolSection {
@@ -134,7 +137,7 @@ private fun AddressSection(title: String, rows: List<OwnedAddressCoins>, coins: 
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 )
             }
-            AddressCopyRow(row.address)
+            AddressCopyRow(coins.chain, row.address)
             if (!row.used) {
                 Text(AppLocalization.string("Unused"), style = MaterialTheme.typography.labelSmall, color = secondaryText)
             }
@@ -142,12 +145,12 @@ private fun AddressSection(title: String, rows: List<OwnedAddressCoins>, coins: 
     }
 }
 
-/** An address on one line, copied whole wherever it is tapped. */
+/** An address on one line, copied whole, in core's display form, wherever it is tapped. */
 @Composable
-private fun AddressCopyRow(address: String) {
-    CopyRow(value = address, padded = false) {
+private fun AddressCopyRow(chain: Chain, address: String) {
+    CopyRow(value = displayAddress(chain, address), padded = false) {
         Text(
-            address,
+            readableAddress(address, chain),
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             maxLines = 1,
             overflow = TextOverflow.MiddleEllipsis,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -33,8 +35,14 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Routes
+import dev.spectra.components.SourceFilter
+import dev.spectra.components.SourceLabel
+import dev.spectra.components.SpectraCard
+import dev.spectra.components.SpectraEmptyStateCard
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraLazyPage
+import dev.spectra.components.SpectraLoadingRow
+import dev.spectra.components.SpectraSearchField
 import dev.spectra.components.SpectraSwitchRow
 import dev.spectra.components.pageItem
 import dev.spectra.components.secondaryText
@@ -48,27 +56,24 @@ import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.AppSettingUpdate
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.EndpointDirectoryEntry
+import uniffi.spectra_core.chainMatchesSearch
 import uniffi.spectra_core.endpointCapabilityId
 
-/** Which endpoints the catalog shows by where they came from. */
-private enum class EndpointSourceFilter(val key: String) {
-    ALL("All"),
-    BUILT_IN("Built-In"),
-    CUSTOM("Custom"),
-}
-
 /**
- * Every endpoint Spectra asks, by network: the catalog's and the user's.
- * A custom endpoint can be edited or removed from its menu; a built-in one
- * is the catalog's.
+ * Every endpoint Spectra asks, by network: the catalog's and the user's,
+ * searched by network or address. A custom endpoint can be edited or removed
+ * from its menu; a built-in one is the catalog's. Opened for [chain], from a
+ * notice about that network's reads, it lists that network alone.
  */
 @Composable
-internal fun EndpointCatalogSettingsPage() {
+internal fun EndpointCatalogSettingsPage(chain: Chain? = null) {
     val app = LocalAppState.current
     val navigator = LocalNavigator.current
-    var entries by remember { mutableStateOf<List<EndpointDirectoryEntry>>(emptyList()) }
+    // `null` until core's directory is first read.
+    var entries by remember { mutableStateOf<List<EndpointDirectoryEntry>?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
-    var sourceFilter by rememberSaveable { mutableStateOf(EndpointSourceFilter.ALL) }
+    var sourceFilter by rememberSaveable { mutableStateOf(SourceFilter.ALL) }
+    var searchText by rememberSaveable { mutableStateOf("") }
     val customEndpoints = app.appSettings.customEndpoints
     val onlyMine = app.appSettings.customEndpointsOnly
     LaunchedEffect(customEndpoints) {
@@ -82,29 +87,70 @@ internal fun EndpointCatalogSettingsPage() {
         }
     }
 
-    fun visibleEntries(chain: Chain): List<EndpointDirectoryEntry> {
-        val chains = CoreReferenceTables.endpointGroups(chain).map { it.chainId }.toSet() + chain
-        return entries.filter { entry ->
+    val directory = entries.orEmpty()
+    val query = searchText.trim()
+    /** Each mainnet with its testnets, as the catalog groups them. */
+    fun networks(section: Chain): Set<Chain> = CoreReferenceTables.endpointGroups(section).map { it.chainId }.toSet() + section
+    /**
+     * A section's entries the filter keeps: all of them when the search names
+     * its network, as the chain pickers match one, else those whose address
+     * holds the search.
+     */
+    fun visibleEntries(section: Chain): List<EndpointDirectoryEntry> {
+        val chains = networks(section)
+        val named = query.isEmpty() || chains.any { chainMatchesSearch(it, query) }
+        return directory.filter { entry ->
             entry.record.chainId in chains &&
-                (sourceFilter == EndpointSourceFilter.ALL || entry.isBuiltIn == (sourceFilter == EndpointSourceFilter.BUILT_IN))
+                sourceFilter.admits(entry.isBuiltIn) &&
+                (named || entry.record.endpoint.contains(query, ignoreCase = true))
         }
     }
-    val sections = ChainCatalog.mainnets.mapNotNull { chain -> visibleEntries(chain).takeIf { it.isNotEmpty() }?.let { chain to it } }
+    val sections = ChainCatalog.mainnets
+        .filter { section -> chain == null || chain in networks(section) }
+        .mapNotNull { section -> visibleEntries(section).takeIf { it.isNotEmpty() }?.let { section to it } }
 
     SpectraLazyPage(
         title = AppLocalization.string("endpoints.navigationTitle"),
         actions = {
-            IconButton(onClick = { endpointNetworks.firstOrNull()?.let { navigator.push(Routes.AddCustomEndpoint(it)) } }) {
+            IconButton(onClick = {
+                (chain?.takeIf { it in endpointNetworks } ?: endpointNetworks.firstOrNull())?.let { navigator.push(Routes.AddCustomEndpoint(it)) }
+            }) {
                 Icon(Icons.Outlined.Add, contentDescription = AppLocalization.string("endpoints.addEndpointTitle"))
             }
             SourceFilterMenu(sourceFilter, onSelect = { sourceFilter = it })
         },
     ) {
+        pageItem { SpectraSearchField(searchText, { searchText = it }, AppLocalization.string("Search network or endpoint")) }
         loadError?.let { error -> pageItem { FormSection { row { FormErrorRow(error) } } } }
-        sections.forEach { (chain, rows) ->
-            pageItem(key = chain) {
-                FormSection(title = chain.displayName) {
-                    val groups = CoreReferenceTables.endpointGroups(chain)
+        if (entries == null && loadError == null) {
+            pageItem { SpectraCard { SpectraLoadingRow(AppLocalization.string("Loading"), Modifier.padding(SpectraLayout.cardPadding)) } }
+        } else if (entries != null && sections.isEmpty()) {
+            pageItem {
+                if (query.isEmpty()) {
+                    SpectraEmptyStateCard(
+                        title = AppLocalization.string("No Endpoints"),
+                        message = AppLocalization.string(
+                            if (sourceFilter == SourceFilter.CUSTOM) {
+                                "Endpoints you add are listed here."
+                            } else {
+                                "No endpoints match the selected filter."
+                            },
+                        ),
+                        icon = Icons.Outlined.FilterList,
+                    )
+                } else {
+                    SpectraEmptyStateCard(
+                        title = AppLocalization.format("No Results for “%@”", query),
+                        message = AppLocalization.string("Check the spelling or try a new search."),
+                        icon = Icons.Outlined.Search,
+                    )
+                }
+            }
+        }
+        sections.forEach { (section, rows) ->
+            pageItem(key = section) {
+                FormSection(title = section.displayName) {
+                    val groups = CoreReferenceTables.endpointGroups(section)
                     if (groups.size > 1) {
                         groups.forEach { group ->
                             val groupRows = rows.filter { it.record.chainId == group.chainId }
@@ -117,12 +163,12 @@ internal fun EndpointCatalogSettingsPage() {
                                     )
                                 }
                                 groupRows.forEach { entry -> row { EndpointRow(entry) } }
-                                if (offersOnlyMine(group.chainId, entries, onlyMine)) row { OnlyMineToggle(group.chainId) }
+                                if (offersOnlyMine(group.chainId, directory, onlyMine)) row { OnlyMineToggle(group.chainId) }
                             }
                         }
                     } else {
                         rows.forEach { entry -> row { EndpointRow(entry) } }
-                        if (offersOnlyMine(chain, entries, onlyMine)) row { OnlyMineToggle(chain) }
+                        if (offersOnlyMine(section, directory, onlyMine)) row { OnlyMineToggle(section) }
                     }
                 }
             }
@@ -166,11 +212,7 @@ private fun EndpointRow(entry: EndpointDirectoryEntry) {
             Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
                 Text(entry.record.endpoint, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), maxLines = 3)
                 Text(tags.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = secondaryText)
-                Text(
-                    AppLocalization.string(if (entry.isBuiltIn) "Built-In" else "Custom"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondaryText,
-                )
+                SourceLabel(entry.isBuiltIn)
             }
         }
         if (!entry.isBuiltIn) {
@@ -202,9 +244,9 @@ private fun EndpointRow(entry: EndpointDirectoryEntry) {
 }
 
 @Composable
-private fun SourceFilterMenu(selected: EndpointSourceFilter, onSelect: (EndpointSourceFilter) -> Unit) {
+private fun SourceFilterMenu(selected: SourceFilter, onSelect: (SourceFilter) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    val isFiltered = selected != EndpointSourceFilter.ALL
+    val isFiltered = selected != SourceFilter.ALL
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(
@@ -215,8 +257,8 @@ private fun SourceFilterMenu(selected: EndpointSourceFilter, onSelect: (Endpoint
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             MenuHeader(AppLocalization.string("Source"))
-            EndpointSourceFilter.entries.forEach { filter ->
-                CheckedMenuItem(AppLocalization.string(filter.key), selected == filter) {
+            SourceFilter.entries.forEach { filter ->
+                CheckedMenuItem(filter.title, selected == filter) {
                     onSelect(filter)
                     expanded = false
                 }

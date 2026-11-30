@@ -140,11 +140,15 @@ pre-existing without evidence.
   `docs/FFI-BOUNDARY.md`.
 - Never hand-edit `core-android/`. Change the Rust API in the core
   checkout and rebuild and copy the package.
-- The app's `minSdk` is **33** and its `targetSdk` **37**. Write for that floor
-  with the current idiom: no `Build.VERSION` checks or fallbacks for older
-  releases, Compose rather than views, coroutines rather than callbacks or
-  threads, Navigation 3 back stacks, Material 3 components. Raising `minSdk`
-  means rebuilding core with spectra's `make android ANDROID_MIN_SDK=<level>`.
+- The app's `minSdk` is **34** (Android 14) and its `targetSdk` **37**. Write
+  for that floor with the current idiom: no `Build.VERSION` checks or
+  fallbacks for older releases, Compose rather than views, coroutines rather
+  than callbacks or threads, Navigation 3 back stacks, Material 3 components.
+  Raising `minSdk` means raising spectra's `ANDROID_MIN_SDK` (its Makefile) to
+  match and rebuilding core with `make android`. (2026-11-29: raised from 33.
+  Android 14 is the first that gives a node marked sensitive data to
+  accessibility tools alone, which keeps a typed secret from every other
+  accessibility service; Android 13 no longer gets security updates.)
 - [docs/ANDROID-UI.md](docs/ANDROID-UI.md) is the authority for colour,
   typography, spacing and radii.
 

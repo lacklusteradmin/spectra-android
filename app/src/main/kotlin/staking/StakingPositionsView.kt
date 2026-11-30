@@ -8,10 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -19,20 +16,15 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,14 +33,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.SpectraCard
 import dev.spectra.components.SpectraColors
 import dev.spectra.components.SpectraDetailCard
 import dev.spectra.components.SpectraDivider
 import dev.spectra.components.SpectraLabel
 import dev.spectra.components.SpectraLayout
+import dev.spectra.components.SpectraLazyPage
 import dev.spectra.components.SpectraSearchField
 import dev.spectra.components.SpectraValueRow
+import dev.spectra.components.lazyRowGroup
+import dev.spectra.components.pageItem
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
 import dev.spectra.models.AmountPresentation
@@ -186,57 +180,44 @@ internal fun StakingErrorText(message: String) {
 
 /**
  * The network's validators to stake with, searchable by name or identifier,
- * the chosen one checked. A network can list thousands, so the list is lazy.
+ * the chosen one checked: a page of its own with its own Back, drawn in place
+ * of the staking page so its form and password stay. A network can list
+ * thousands, so the list is lazy.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun StakingValidatorPicker(
+internal fun StakingValidatorPage(
     validators: List<StakingValidator>,
     isLoading: Boolean,
     selected: String,
     onSelect: (String) -> Unit,
-    onDismiss: () -> Unit,
+    onBack: () -> Unit,
 ) {
-    var search by remember { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
     val filtered = if (search.isEmpty()) {
         validators
     } else {
         validators.filter { it.displayName.contains(search, ignoreCase = true) || it.identifier.contains(search, ignoreCase = true) }
     }
-    // Opened full height: a list long enough to search has no half state.
-    val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = SpectraLayout.screenHorizontal)
-                .padding(bottom = SpectraLayout.screenBottom),
-            verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(AppLocalization.string("Validators"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                TextButton(onClick = onDismiss) { Text(AppLocalization.string("Done")) }
-            }
-            SpectraSearchField(search, { search = it }, AppLocalization.string("Search"))
-            when {
-                // Loading is not empty: "No validators" waits for the answer.
-                isLoading && validators.isEmpty() -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    SpectraLazyPage(title = AppLocalization.string("Validators"), onBack = onBack) {
+        pageItem { SpectraSearchField(search, { search = it }, AppLocalization.string("Search")) }
+        when {
+            // Loading is not empty: "No validators" waits for the answer.
+            isLoading && validators.isEmpty() -> pageItem {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
                 }
-                filtered.isEmpty() -> Text(
+            }
+            filtered.isEmpty() -> pageItem {
+                Text(
                     AppLocalization.string("staking.no_validators"),
                     style = MaterialTheme.typography.bodyLarge,
                     color = secondaryText,
                 )
-                else -> SpectraCard {
-                    LazyColumn {
-                        itemsIndexed(filtered, key = { _, validator -> validator.identifier }) { index, validator ->
-                            if (index > 0) SpectraDivider(startInset = SpectraLayout.rowHorizontal)
-                            ValidatorRow(validator, isSelected = validator.identifier == selected) {
-                                onSelect(validator.identifier)
-                                onDismiss()
-                            }
-                        }
-                    }
+            }
+            else -> lazyRowGroup(filtered, key = { it.identifier }, dividerInset = SpectraLayout.rowHorizontal) { validator ->
+                ValidatorRow(validator, isSelected = validator.identifier == selected) {
+                    onSelect(validator.identifier)
+                    onBack()
                 }
             }
         }

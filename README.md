@@ -51,7 +51,7 @@ build needs `make android PROFILE=release`.
 [Kotlin bindings](docs/KOTLIN-BINDINGS.md) has the rest.
 
 Then `make build`, or open the repository in Android Studio and run the `app`
-configuration. The app's minimum is Android 13 (API 33).
+configuration. The app's minimum is Android 14 (API 34).
 
 The secret store keeps secrets only on a device with a screen lock, so set a
 PIN on an emulator before creating or importing a wallet:

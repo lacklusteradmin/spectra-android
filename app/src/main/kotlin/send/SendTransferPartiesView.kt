@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -42,7 +41,7 @@ import dev.spectra.app.rethrowIfCancellation
 import dev.spectra.components.CopyButton
 import dev.spectra.components.SpectraGap
 import dev.spectra.components.SpectraLayout
-import dev.spectra.components.groupedAddress
+import dev.spectra.components.readableAddress
 import dev.spectra.components.name
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraInsetFill
@@ -205,7 +204,7 @@ private fun SaveContactDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false),
                 )
-                Text(address, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = secondaryText)
+                Text(readableAddress(address, chain), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = secondaryText)
                 refusal?.let { message ->
                     Row(horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
                         Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
@@ -240,12 +239,3 @@ private fun SaveContactDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(AppLocalization.string("Cancel")) } },
     )
 }
-
-/**
- * An address as a person compares it, character by character: core's display
- * form (an EVM address in its EIP-55 case) in groups of four. Copying goes
- * through `displayAddress`, never this text, which carries spaces.
- */
-@Composable
-private fun readableAddress(address: String, chain: Chain): AnnotatedString =
-    groupedAddress(displayAddress(chain, address))

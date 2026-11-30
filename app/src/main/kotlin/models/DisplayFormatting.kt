@@ -1,7 +1,6 @@
 package dev.spectra.models
 
 import android.icu.text.DateFormat
-import android.icu.text.MeasureFormat
 import android.icu.text.NumberFormat
 import android.icu.text.RelativeDateTimeFormatter
 import uniffi.spectra_core.EvmRecipientPreflightWarning
@@ -184,17 +183,3 @@ fun formatPercent(fraction: Double, fractionDigits: Int = 0): String =
 
 /** A plain number in the display locale, with grouping. */
 fun formatNumber(value: Number): String = NumberFormat.getNumberInstance(AppLocalization.locale).format(value)
-
-/** A duration in seconds as the display locale words it ("2 hr, 5 min"). */
-fun formatDuration(seconds: Long): String {
-    val format = MeasureFormat.getInstance(AppLocalization.locale, MeasureFormat.FormatWidth.SHORT)
-    val hours = seconds / 3600
-    val minutes = (seconds % 3600) / 60
-    val rest = seconds % 60
-    val parts = buildList {
-        if (hours > 0) add(android.icu.util.Measure(hours, android.icu.util.MeasureUnit.HOUR))
-        if (minutes > 0) add(android.icu.util.Measure(minutes, android.icu.util.MeasureUnit.MINUTE))
-        if (rest > 0 || isEmpty()) add(android.icu.util.Measure(rest, android.icu.util.MeasureUnit.SECOND))
-    }
-    return format.formatMeasures(*parts.toTypedArray())
-}

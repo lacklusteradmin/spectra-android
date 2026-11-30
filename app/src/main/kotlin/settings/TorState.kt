@@ -18,18 +18,28 @@ class TorState(private val bridge: WalletServiceBridge, private val scope: Corou
     var status by mutableStateOf<TorStatus>(TorStatus.Stopped)
         private set
 
+    /** How many statuses the refresh observer has delivered. */
+    private var adopted = 0L
+
     /** The refresh observer's writer. */
     fun adopt(status: TorStatus) {
+        adopted += 1
         this.status = status
     }
 
+    /**
+     * Ask core to reconnect. Its answer is the status when it was asked; one
+     * the refresh observer delivers meanwhile is newer and is kept.
+     */
     fun reconnect() {
+        val asked = adopted
         scope.launch {
-            status = try {
+            val answer = try {
                 bridge.ready().reconnectTor()
             } catch (error: Exception) {
                 TorStatus.Error(userErrorMessage(error))
             }
+            if (adopted == asked) status = answer
         }
     }
 }

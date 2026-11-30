@@ -13,6 +13,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.spectra.models.AppLocalization
+import uniffi.spectra_core.Chain
+import uniffi.spectra_core.displayAddress
 
 /** The mask a hidden balance shows. */
 const val HIDDEN_BALANCE_MASK = "••••••"
@@ -241,6 +244,15 @@ fun groupedAddress(address: String): AnnotatedString {
         }
     }
 }
+
+/**
+ * An address as a person compares it, character by character: core's display
+ * form (an EVM address in its EIP-55 case) in groups of four. Copying goes
+ * through `displayAddress`, never this text, which carries spaces.
+ */
+@Composable
+fun readableAddress(address: String, chain: Chain): AnnotatedString =
+    groupedAddress(remember(chain, address) { displayAddress(chain, address) })
 
 /**
  * Both ends of an address or hash, which is how one is recognised, where a

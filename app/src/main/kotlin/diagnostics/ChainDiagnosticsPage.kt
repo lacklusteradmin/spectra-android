@@ -231,7 +231,7 @@ internal fun ChainDiagnosticsPage(chain: Chain) {
             row {
                 SpectraNavigationRow(
                     title = AppLocalization.string("endpoints.navigationTitle"),
-                    onClick = { navigator.push(Routes.EndpointSettings) },
+                    onClick = { navigator.push(Routes.EndpointSettings(chain)) },
                 )
             }
         }

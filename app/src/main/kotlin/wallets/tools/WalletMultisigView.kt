@@ -60,6 +60,7 @@ import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraPage
 import dev.spectra.components.SpectraValueRow
 import dev.spectra.components.WalletPasswordField
+import dev.spectra.components.readableAddress
 import dev.spectra.components.secondaryText
 import dev.spectra.components.shareText
 import dev.spectra.components.spectraRowPadding
@@ -85,6 +86,7 @@ import uniffi.spectra_core.PaymentMemo
 import uniffi.spectra_core.PaymentMemoKind
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletState
+import uniffi.spectra_core.displayAddress
 import uniffi.spectra_core.formatNativeAmount
 import uniffi.spectra_core.paymentMemoKinds
 
@@ -271,7 +273,7 @@ internal fun WalletMultisigView(wallet: WalletState) {
 private fun MultisigPolicySections(account: MultisigAccount) {
     ToolSection(title = AppLocalization.string("Account")) {
         SelectionContainer {
-            Text(account.address, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+            Text(readableAddress(account.address, account.chain), style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
         }
     }
     account.permissions.forEach { permission ->
@@ -439,7 +441,7 @@ internal fun MultisigSessionView(account: MultisigAccount, initial: MultisigSess
                                 session.threshold.toLong(),
                             ),
                         )
-                        IdentifierText(input.address)
+                        IdentifierText(displayAddress(session.chain, input.address))
                     }
                 }
             }
@@ -451,7 +453,7 @@ internal fun MultisigSessionView(account: MultisigAccount, initial: MultisigSess
                         label = if (output.asset == null) amount(output.value) else output.value,
                         value = if (output.isChange) AppLocalization.string("Change") else null,
                     )
-                    IdentifierText(output.address)
+                    IdentifierText(displayAddress(session.chain, output.address))
                     output.asset?.let { Text(it, style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace), color = secondaryText) }
                     output.memo?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)) }
                     output.data?.let {

@@ -183,7 +183,9 @@ class SendSession(private val readProgress: suspend (SendArtifact) -> SendProgre
 
     /**
      * Read core's answer for the staged transaction again: its history record
-     * moves without the artifact changing.
+     * moves without the artifact changing. A read that started before a
+     * signature or a broadcast and lands after it is older than what that
+     * step adopted, and core's revision says so: it is dropped.
      */
     suspend fun refresh() {
         val artifact = artifact
@@ -191,7 +193,9 @@ class SendSession(private val readProgress: suspend (SendArtifact) -> SendProgre
         val request = id
         try {
             val next = readProgress(artifact)
-            if (!isCurrent(request) || operation != null || this.artifact?.id != artifact.id) return
+            val held = this.artifact
+            if (!isCurrent(request) || operation != null || held?.id != artifact.id) return
+            if (next.artifact.revision < held.revision) return
             progress = next
         } catch (failure: Exception) {
             failure.rethrowIfCancellation()

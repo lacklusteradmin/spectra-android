@@ -141,6 +141,7 @@ internal fun WalletMwebFundsView(wallet: WalletState) {
                 }
                 current.address?.let { address ->
                     PrivateAddressSection(
+                        chain = wallet.chainId,
                         address = address,
                         title = AppLocalization.string("MWEB Address"),
                         footer = AppLocalization.string(

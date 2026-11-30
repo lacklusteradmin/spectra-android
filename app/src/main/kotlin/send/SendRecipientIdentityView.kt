@@ -27,8 +27,10 @@ import dev.spectra.app.LocalAppState
 import dev.spectra.app.readOrNull
 import dev.spectra.components.EndpointHolderLabel
 import dev.spectra.components.SpectraLayout
+import dev.spectra.components.groupedAddress
 import dev.spectra.components.icon
 import dev.spectra.components.name
+import dev.spectra.components.readableAddress
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraInsetFill
 import dev.spectra.models.AppLocalization
@@ -68,7 +70,10 @@ internal fun SendRecipientIdentityView(chain: Chain?, address: String, compact: 
             if (current != null) {
                 EndpointHolderLabel(current)
             } else {
-                Text(address, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                Text(
+                    chain?.let { readableAddress(address, it) } ?: groupedAddress(address),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                )
             }
         }
     } else if (current != null) {

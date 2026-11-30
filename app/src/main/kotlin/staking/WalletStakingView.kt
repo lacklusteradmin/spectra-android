@@ -1,5 +1,6 @@
 package dev.spectra.staking
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,11 +74,8 @@ internal fun WalletStakingView(wallet: WalletState) {
     val app = LocalAppState.current
     val chain = wallet.chainId
     val staking = remember(wallet.id) { StakingState(chain, app.bridge).also { it.selectWallet(wallet.id) } }
-    var showsValidators by remember { mutableStateOf(false) }
+    var showsValidators by rememberSaveable { mutableStateOf(false) }
     var confirmsSigning by remember { mutableStateOf(false) }
-    // Whether the signing confirmation asks for the password: decided when it
-    // opens, so the field stays while it is typed in.
-    var signingAsksPassword by remember { mutableStateOf(false) }
     var confirmsBroadcast by remember { mutableStateOf(false) }
 
     val current = app.wallet(staking.walletId)
@@ -92,6 +91,20 @@ internal fun WalletStakingView(wallet: WalletState) {
     LaunchedEffect(staking.request?.id) { staking.request?.id?.let { staking.perform(it, app) } }
     LaunchedEffect(staking.session.artifact?.id, app.transactionRevision) { staking.session.refresh() }
     DisposableEffect(staking) { onDispose { staking.cancel() } }
+
+    // A page over this one, drawn in its place rather than pushed: pushing
+    // would dispose this page and the staking form and password it holds.
+    if (showsValidators) {
+        BackHandler { showsValidators = false }
+        StakingValidatorPage(
+            validators = staking.validators,
+            isLoading = staking.isLoading,
+            selected = staking.validatorId,
+            onSelect = { staking.validatorId = it },
+            onBack = { showsValidators = false },
+        )
+        return
+    }
 
     SpectraPage(title = AppLocalization.string("Staking")) {
         CoreReferenceTables.stakingEntry(chain)?.let { Mechanics(it) }
@@ -110,10 +123,7 @@ internal fun WalletStakingView(wallet: WalletState) {
                 StakingTransactionView(
                     staking = staking,
                     progress = progress,
-                    onSign = {
-                        signingAsksPassword = requiresPassword && staking.password.text.isEmpty()
-                        confirmsSigning = true
-                    },
+                    onSign = { confirmsSigning = true },
                     onBroadcast = { confirmsBroadcast = true },
                 )
             } else {
@@ -135,15 +145,6 @@ internal fun WalletStakingView(wallet: WalletState) {
         }
     }
 
-    if (showsValidators) {
-        StakingValidatorPicker(
-            validators = staking.validators,
-            isLoading = staking.isLoading,
-            selected = staking.validatorId,
-            onSelect = { staking.validatorId = it },
-            onDismiss = { showsValidators = false },
-        )
-    }
     if (confirmsSigning) {
         val artifact = staking.session.artifact
         val message = artifact?.let { staged ->
@@ -153,25 +154,17 @@ internal fun WalletStakingView(wallet: WalletState) {
                 sendSigningConfirmationMessage(staged, app.amounts, action)
             }
         }
-        val passwordMissing = requiresPassword && staking.password.text.isEmpty()
+        // Confirm or cancel only: the page's password field, above, signs.
         AlertDialog(
             onDismissRequest = { confirmsSigning = false },
             title = { Text(AppLocalization.string("Sign this transaction?")) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
-                    if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium)
-                    // Asked here only for a review resumed before the password
-                    // was typed; otherwise the page's password signs.
-                    if (signingAsksPassword) WalletPasswordField(staking.password)
-                }
-            },
+            text = { if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         confirmsSigning = false
                         staking.begin(StakingState.Operation.Sign)
                     },
-                    enabled = !passwordMissing,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) { Text(AppLocalization.string("Sign Transaction")) }
             },

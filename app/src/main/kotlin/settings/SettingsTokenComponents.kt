@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -24,8 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.spectra.components.CoinBadge
+import dev.spectra.components.SourceLabel
 import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPill
 import dev.spectra.components.breakableAnywhere
 import dev.spectra.components.secondaryText
 import dev.spectra.components.spectraRowPadding
@@ -78,15 +79,9 @@ internal fun KnownTokenRow(token: KnownToken, modifier: Modifier = Modifier) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (!token.isBuiltIn) TokenSourceTag(isBuiltIn = false)
+        if (!token.isBuiltIn) SourceLabel(isBuiltIn = false)
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-/** Whether a token ships with the app or was added by the user. */
-@Composable
-internal fun TokenSourceTag(isBuiltIn: Boolean) {
-    SpectraPill(AppLocalization.string(if (isBuiltIn) "Built-In" else "Custom"))
 }
 
 /** One network a token lives on: chain and standard, then precision and identifier. */
@@ -118,14 +113,16 @@ internal fun TokenRegistryNetworkRow(entry: TokenDeploymentEntry) {
         }
         if (entry.contract.isNotEmpty()) {
             val label = AppLocalization.string("Token Identifier")
-            Text(
-                breakableAnywhere(entry.contract),
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                color = secondaryText,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { contentDescription = label },
-            )
+            SelectionContainer {
+                Text(
+                    breakableAnywhere(entry.contract),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    color = secondaryText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { contentDescription = label },
+                )
+            }
         }
     }
 }

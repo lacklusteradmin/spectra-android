@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import dev.spectra.app.LocalAppState
 import dev.spectra.app.LocalNavigator
 import dev.spectra.app.Routes
+import dev.spectra.components.SourceFilter
 import dev.spectra.components.SpectraEmptyStateCard
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.SpectraLazyPage
@@ -46,16 +47,6 @@ import uniffi.spectra_core.Chain
 import uniffi.spectra_core.KnownToken
 import uniffi.spectra_core.TokenTag
 
-/** Which tokens the list shows by where they came from. */
-private enum class TokenSourceFilter(val key: String) {
-    ALL("All"),
-    BUILT_IN("Built-In"),
-    CUSTOM("Custom"),
-    ;
-
-    val title: String get() = AppLocalization.string(key)
-}
-
 /** Every token the wallet knows — the catalog's and the user's — searchable and filtered. */
 @Composable
 internal fun TokenRegistrySettingsPage() {
@@ -64,7 +55,7 @@ internal fun TokenRegistrySettingsPage() {
     var searchText by rememberSaveable { mutableStateOf("") }
     // `null` includes every chain.
     var chainFilter by rememberSaveable { mutableStateOf<Chain?>(null) }
-    var sourceFilter by rememberSaveable { mutableStateOf(TokenSourceFilter.ALL) }
+    var sourceFilter by rememberSaveable { mutableStateOf(SourceFilter.ALL) }
     var tagFilter by rememberSaveable { mutableStateOf<TokenTag?>(null) }
     val known = tokens.tokens
     val shown = remember(known, chainFilter, sourceFilter, tagFilter, searchText) {
@@ -125,14 +116,14 @@ internal fun TokenRegistrySettingsPage() {
 @Composable
 private fun FilterMenu(
     chainFilter: Chain?,
-    sourceFilter: TokenSourceFilter,
+    sourceFilter: SourceFilter,
     tagFilter: TokenTag?,
     onChainFilter: (Chain?) -> Unit,
-    onSourceFilter: (TokenSourceFilter) -> Unit,
+    onSourceFilter: (SourceFilter) -> Unit,
     onTagFilter: (TokenTag?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val isFiltered = chainFilter != null || sourceFilter != TokenSourceFilter.ALL || tagFilter != null
+    val isFiltered = chainFilter != null || sourceFilter != SourceFilter.ALL || tagFilter != null
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(
@@ -152,7 +143,7 @@ private fun FilterMenu(
             }
             HorizontalDivider()
             MenuHeader(AppLocalization.string("Source"))
-            TokenSourceFilter.entries.forEach { filter ->
+            SourceFilter.entries.forEach { filter ->
                 CheckedMenuItem(filter.title, sourceFilter == filter) {
                     onSourceFilter(filter)
                     expanded = false
@@ -172,7 +163,7 @@ private fun FilterMenu(
                     text = { Text(AppLocalization.string("Clear Filters")) },
                     onClick = {
                         onChainFilter(null)
-                        onSourceFilter(TokenSourceFilter.ALL)
+                        onSourceFilter(SourceFilter.ALL)
                         onTagFilter(null)
                         expanded = false
                     },
@@ -209,18 +200,14 @@ internal fun CheckedMenuItem(title: String, isChecked: Boolean, onClick: () -> U
 private fun filteredTokens(
     known: List<KnownToken>,
     chainFilter: Chain?,
-    sourceFilter: TokenSourceFilter,
+    sourceFilter: SourceFilter,
     tagFilter: TokenTag?,
     searchText: String,
 ): List<KnownToken> {
     val query = searchText.trim().lowercase()
     return known.filter { token ->
         if (chainFilter != null && token.deployments.none { it.chainId == chainFilter }) return@filter false
-        when (sourceFilter) {
-            TokenSourceFilter.ALL -> Unit
-            TokenSourceFilter.BUILT_IN -> if (!token.isBuiltIn) return@filter false
-            TokenSourceFilter.CUSTOM -> if (token.isBuiltIn) return@filter false
-        }
+        if (!sourceFilter.admits(token.isBuiltIn)) return@filter false
         if (tagFilter != null && tagFilter !in token.tags) return@filter false
         if (query.isEmpty()) return@filter true
         val haystack = (

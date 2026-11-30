@@ -68,6 +68,7 @@ import dev.spectra.components.SpectraGap
 import dev.spectra.components.SpectraLabel
 import dev.spectra.components.SpectraLayout
 import dev.spectra.components.secondaryText
+import dev.spectra.components.sensitiveData
 import dev.spectra.components.spectraInsetFill
 import dev.spectra.models.AppLocalization
 import kotlinx.coroutines.android.awaitFrame
@@ -190,9 +191,11 @@ internal fun SeedPhraseEntryGrid(entry: SeedPhraseEntry) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 shown.forEach { word ->
+                    // A suggestion names the word being typed.
                     Text(
                         word,
                         modifier = Modifier
+                            .sensitiveData()
                             .spectraInsetFill()
                             .clickable(onClickLabel = AppLocalization.format("Word %lld", (slot + 1).toLong())) {
                                 entry.update(slot, word)
@@ -387,7 +390,7 @@ internal fun SeedPhraseWordGrid(words: List<String>) {
                     SeedPhraseWordCell(index = index, modifier = Modifier.weight(1f)) {
                         BasicText(
                             word,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).sensitiveData(),
                             style = TextStyle(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Medium,

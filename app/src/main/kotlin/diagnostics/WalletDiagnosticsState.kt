@@ -24,7 +24,7 @@ import java.time.Instant
 import kotlin.reflect.KMutableProperty1
 
 /** Why a chain's data is stale, worded for the dashboard notice. */
-data class ChainDegradedBanner(val chain: Chain, val message: String, val lastGoodSyncAtUnix: Double?) {
+data class ChainDegradedBanner(val chain: Chain, val message: String) {
     val chainName: String get() = chain.displayName
 }
 
@@ -72,7 +72,7 @@ class WalletDiagnosticsState(private val bridge: WalletServiceBridge, private va
     /** One banner per degraded chain, ordered by name. Core keys both maps by chain. */
     val chainDegradedBanners: List<ChainDegradedBanner>
         get() = snapshot.degraded.map { (chain, reason) ->
-            ChainDegradedBanner(chain, localizedDegradedMessage(reason, chain), snapshot.lastGoodUnix[chain])
+            ChainDegradedBanner(chain, localizedDegradedMessage(reason, chain))
         }.sortedBy { it.chainName.lowercase(AppLocalization.locale) }
 
     fun clearOperationalLogs() = enqueue(DiagnosticCommand.ClearLogs(null))
