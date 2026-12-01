@@ -1,5 +1,23 @@
 # Changelog
 
+## Beta Commit 283
+
+- **Icons synced from spectra** (`app/src/main/assets/`: `chain/` 54 and
+  `crypto/` 55 icons): each follows its issuer's own artwork, as spectra's
+  CHANGELOG lists.
+- **Every badge draws a hairline inside its disc or tile** (`CoinBadge`,
+  `SpectraLayout.BADGE_EDGE_ALPHA` and `badgeEdgeWidth`): 0.5 dp of
+  `onSurface` at 0.08, along the chain icons' own continuous tile path
+  (before: a white or near-black disc or tile had no visible edge on a page
+  of the same tone).
+- Measured: 2026-12-01, Spectra_Pixel_9 emulator, Add Wallet's chain list in
+  light and dark: the white and near-black tiles show their edge along the
+  continuous corner.
+- Docs: `AGENTS.md` ("Icons": the hairline).
+- Total: 2 .kt files changed (0 new), +49 −1 lines; asset files:
+  `assets/chain/` (54 changed) and `assets/crypto/` (55 changed); dependencies
+  unchanged; `make lint` and `make test` passing; `make test-device` not run.
+
 ## Beta Commit 282
 
 - **Icons synced from spectra** (`app/src/main/assets/`)

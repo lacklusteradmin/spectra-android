@@ -70,6 +70,14 @@ object SpectraLayout {
 
     /** Every divider's alpha, so a line weighs the same on every page. */
     const val DIVIDER_ALPHA: Float = 0.4f
+
+    /**
+     * The hairline drawn inside every coin and chain badge, along its disc or
+     * tile: `onSurface` at this alpha, black on a light page and white on a
+     * dark one, so a white or near-black badge keeps its edge on either.
+     */
+    const val BADGE_EDGE_ALPHA: Float = 0.08f
+    val badgeEdgeWidth: Dp = 0.5.dp
 }
 
 /** Where a scrolling page's content sits: the screen inset every page uses. */

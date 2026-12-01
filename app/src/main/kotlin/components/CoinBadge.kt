@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,8 +22,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -94,6 +100,7 @@ fun CoinBadge(
     val shadowed = modifier
         .size(size)
         .shadow(elevation = 3.dp, shape = shape, ambientColor = color.copy(alpha = 0.18f), spotColor = color.copy(alpha = 0.18f))
+    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = SpectraLayout.BADGE_EDGE_ALPHA)
     if (picture != null) {
         Canvas(modifier = shadowed) {
             drawIntoCanvas { canvas ->
@@ -103,13 +110,15 @@ fun CoinBadge(
                 canvas.nativeCanvas.drawPicture(picture)
                 canvas.nativeCanvas.restore()
             }
+            drawBadgeEdge(kind, edge, SpectraLayout.badgeEdgeWidth.toPx())
         }
     } else {
         val letter = fallbackText.firstOrNull()?.uppercase() ?: "?"
         Box(
             modifier = shadowed
                 .clip(shape)
-                .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.75f)))),
+                .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.75f))))
+                .border(SpectraLayout.badgeEdgeWidth, edge, shape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -117,6 +126,37 @@ fun CoinBadge(
                 color = Color.White,
                 style = TextStyle(fontSize = (size.value * 0.5f).sp, fontWeight = FontWeight.SemiBold),
             )
+        }
+    }
+}
+
+/**
+ * The chain icons' tile in their 64-unit space: the first path of every icon
+ * in spectra's `icons/chain/`, SwiftUI's continuous rounded square with a
+ * corner of 0.225 of the side. It changes with that tile.
+ */
+private const val CHAIN_TILE =
+    "M64 32v9.987c0 6.339 0 9.508-1.079 12.919-1.355 3.725-4.29 6.66-8.015 8.015C51.495 64 48.326 64 41.987 64H22.013" +
+        "c-6.339 0-9.508 0-12.919-1.079-3.725-1.355-6.66-4.29-8.015-8.015C0 51.495 0 48.326 0 41.987V22.013" +
+        "c0-6.339 0-9.508 1.079-12.919 1.355-3.725 4.29-6.66 8.015-8.015C12.505 0 15.674 0 22.013 0h19.974" +
+        "c6.339 0 9.508 0 12.919 1.079 3.725 1.355 6.66 4.29 8.015 8.015C64 12.505 64 15.674 64 22.013Z"
+private val chainTile: Path = PathParser().parsePathString(CHAIN_TILE).toPath()
+
+/**
+ * A hairline of [width] px inside the badge's own disc or tile, so a white or
+ * near-black badge keeps its edge on a light or a dark page.
+ */
+private fun DrawScope.drawBadgeEdge(kind: BadgeKind, color: Color, width: Float) {
+    val half = size.minDimension / 2
+    when (kind) {
+        BadgeKind.COIN -> drawCircle(color, radius = half - width / 2, style = Stroke(width))
+        BadgeKind.CHAIN -> {
+            val unit = size.minDimension / 64f * ((half - width / 2) / half)
+            withTransform({
+                translate(left = center.x, top = center.y)
+                scale(unit, unit, pivot = Offset.Zero)
+                translate(left = -32f, top = -32f)
+            }) { drawPath(chainTile, color, style = Stroke(width / unit)) }
         }
     }
 }

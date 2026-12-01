@@ -195,7 +195,12 @@ icon libraries, synced by `scripts/export-android-icons.sh` from spectra's
 a coin or token on a disc from `crypto/`, and a chain, or a wallet by its
 chain, on a rounded square from `chain/` (`kind = BadgeKind.CHAIN`): a badge
 whose mark comes from a chain (`nativeChainBadge`, a `ChainEntry`) is a chain
-badge. The same script writes the launcher icon's layers,
+badge. Every badge draws a 0.5dp hairline of `onSurface` at
+`SpectraLayout.BADGE_EDGE_ALPHA` (0.08) inside its disc or tile, so a white or
+near-black badge keeps its edge on a light or a dark page; a chain badge's
+hairline follows the icons' own tile path (`CHAIN_TILE`, the first path of every
+icon in spectra's `icons/chain/`), whose continuous corner `RoundedCornerShape`
+does not draw. The same script writes the launcher icon's layers,
 `res/drawable/ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` and
 `res/values/ic_launcher_background.xml`, from spectra's `icons/appicon/`
 (with `scripts/launcher-icon.py`): never edit them by hand either.
