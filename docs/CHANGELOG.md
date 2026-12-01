@@ -1,5 +1,22 @@
 # Changelog
 
+## Beta Commit 282
+
+- **Icons synced from spectra** (`app/src/main/assets/`)
+  - `crypto/`: `bat`, `just`, `usat`, `vechain`, `leo` and `sui` are
+    re-placed on their disc, and `chain/vechain` and `chain/sui` on their
+    tile.
+  - `chain/ecash` draws eCash's mark without the coin's disc over it.
+  - `crypto/` has 49 new icons, the marks of 49 of the 64 tokens spectra's
+    catalog adds.
+- **SHIB, SNEK, PEPE and FLOKI draw the letter mark** (`assets/crypto/`:
+  `shibainu.svg`, `snek.svg`, `pepe.svg` and `floki.svg` removed; spectra's
+  catalog names no artwork for them)
+- Total: 0 .kt files changed; asset files: `assets/crypto/` (49 icons new,
+  6 changed, 4 removed) and `assets/chain/` (3 changed); dependencies
+  unchanged; `make lint` passing; `make test` and `make test-device` not
+  run.
+
 ## Beta Commit 280
 
 - **A progress read that lands after a signature or a broadcast is dropped**
