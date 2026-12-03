@@ -3,7 +3,9 @@
 Spectra for Android is the iOS app's screens, flows and words in Material 3,
 built with Jetpack Compose. The two apps show the same pages in the same
 order with the same copy; each draws them in its platform's own style.
-spectra-apple's `docs/IOS-UI.md` is the authority for what a page holds; this
+spectra-apple's
+[`docs/IOS-UI.md`](https://github.com/lacklusteradmin/spectra-apple/blob/main/docs/IOS-UI.md)
+is the authority for what a page holds; this
 document is the authority for how Android draws it.
 
 ## Mapping from iOS

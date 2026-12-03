@@ -1,5 +1,27 @@
 # Changelog
 
+## Beta Commit 286
+
+- **The docs link spectra and spectra-apple and read like theirs**
+  (`README.md`, `docs/ARCHITECTURE.md`, `docs/OPEN-ITEMS.md`,
+  `docs/KOTLIN-BINDINGS.md`, `docs/ANDROID-UI.md`, `scripts/README.md`)
+  - `README.md` links spectra's product direction, spectra's `AGENTS.md` and
+    `docs/OPEN-ITEMS.md` and this repository's CHANGELOG, and its License
+    gives the reason spectra's and spectra-apple's give.
+  - spectra's and spectra-apple's `docs/ARCHITECTURE.md`, spectra's
+    `docs/FFI-BOUNDARY.md` and spectra-apple's `docs/IOS-UI.md` are links to
+    them on GitHub (before: names without links).
+  - `OPEN-ITEMS.md` has spectra-apple's form: the same introduction, and each
+    item a task with a checkbox (before: topics without checkboxes).
+  - `scripts/README.md` links spectra's `scripts/` and no longer says its
+    scans are run by hand (`make lint` runs `missing-strings.py`).
+  - `ARCHITECTURE.md` spells dApp as spectra's docs do.
+- Docs: `README.md` (intro, Development, License); `docs/ARCHITECTURE.md`
+  (intro, Navigation, Keeping the shell thin); `docs/OPEN-ITEMS.md` (whole);
+  `docs/KOTLIN-BINDINGS.md` (intro); `docs/ANDROID-UI.md` (intro);
+  `scripts/README.md` (intro).
+- Total: No code changed.
+
 ## Beta Commit 285
 
 - **A Cardano wallet's setup summary no longer says that ADA beside native
