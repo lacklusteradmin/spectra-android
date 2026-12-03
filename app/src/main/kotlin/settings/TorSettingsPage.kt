@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -34,15 +34,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraSwitchRow
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.formatPercent
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraSwitchRow
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.formatPercent
 import uniffi.spectra_core.AppSettingUpdate
 import uniffi.spectra_core.TorStatus
 

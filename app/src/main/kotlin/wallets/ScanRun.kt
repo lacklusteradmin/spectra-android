@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -17,7 +17,7 @@ import java.util.UUID
 class ScanRun {
     /**
      * The password the first batch derives the scanning keys with, typed in a
-     * [dev.spectra.components.WalletPasswordField]. Never saved with the
+     * [com.precipite.spectra.components.WalletPasswordField]. Never saved with the
      * page, and cleared when the run ends.
      */
     val password = TextFieldState()

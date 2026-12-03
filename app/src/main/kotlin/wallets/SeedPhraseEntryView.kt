@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import android.content.ClipboardManager
 import androidx.compose.foundation.background
@@ -62,15 +62,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.spectra.components.SecretWordField
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.secondaryText
-import dev.spectra.components.sensitiveData
-import dev.spectra.components.spectraInsetFill
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.components.SecretWordField
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.sensitiveData
+import com.precipite.spectra.components.spectraInsetFill
+import com.precipite.spectra.models.AppLocalization
 import kotlinx.coroutines.android.awaitFrame
 import uniffi.spectra_core.SeedPhraseVerdict
 

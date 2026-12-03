@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing

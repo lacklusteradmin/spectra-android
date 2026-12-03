@@ -1,4 +1,4 @@
-package dev.spectra.dashboard
+package com.precipite.spectra.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -46,17 +46,17 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.SpectraEmptyStateCard
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.SpectraSearchField
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.AssetPresentationCatalog
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.SpectraEmptyStateCard
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.SpectraSearchField
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.AssetPresentationCatalog
 import uniffi.spectra_core.DashboardPinOption
 
 /**

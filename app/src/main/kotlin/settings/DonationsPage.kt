@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,20 +16,20 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.BadgeKind
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.CopyRow
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainBadge
-import dev.spectra.models.CoreReferenceTables
-import dev.spectra.models.nativeChainBadge
-import dev.spectra.models.title
+import com.precipite.spectra.components.BadgeKind
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.CopyRow
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainBadge
+import com.precipite.spectra.models.CoreReferenceTables
+import com.precipite.spectra.models.nativeChainBadge
+import com.precipite.spectra.models.title
 
 /** The project's donation addresses. A tap on a row copies its address. */
 @Composable

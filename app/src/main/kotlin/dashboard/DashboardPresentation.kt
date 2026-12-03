@@ -1,7 +1,7 @@
-package dev.spectra.dashboard
+package com.precipite.spectra.dashboard
 
-import dev.spectra.app.Navigator
-import dev.spectra.app.Routes
+import com.precipite.spectra.app.Navigator
+import com.precipite.spectra.app.Routes
 import uniffi.spectra_core.Chain
 
 /** Settings' pages the dashboard opens: Tor's, from its indicator, and the endpoint catalog at a network, from its notice. */

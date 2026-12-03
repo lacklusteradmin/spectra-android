@@ -1,4 +1,4 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import android.Manifest
 import android.app.Notification
@@ -12,16 +12,16 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import dev.spectra.R
-import dev.spectra.components.HIDDEN_BALANCE_MASK
-import dev.spectra.components.shortAddress
-import dev.spectra.diagnostics.WalletDiagnosticsState
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.chainName
-import dev.spectra.models.displayName
-import dev.spectra.models.formatPercent
-import dev.spectra.models.sendOutcomeDetail
+import com.precipite.spectra.R
+import com.precipite.spectra.components.HIDDEN_BALANCE_MASK
+import com.precipite.spectra.components.shortAddress
+import com.precipite.spectra.diagnostics.WalletDiagnosticsState
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.chainName
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.formatPercent
+import com.precipite.spectra.models.sendOutcomeDetail
 import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.AppSettings
 import uniffi.spectra_core.LargeMovementEvaluation

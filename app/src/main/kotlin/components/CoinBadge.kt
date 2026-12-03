@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import android.content.Context
 import android.graphics.Picture

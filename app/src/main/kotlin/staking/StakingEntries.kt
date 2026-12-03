@@ -1,10 +1,10 @@
-package dev.spectra.staking
+package com.precipite.spectra.staking
 
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.spectra.app.Route
-import dev.spectra.app.Routes
-import dev.spectra.models.AppLocalization
-import dev.spectra.wallets.tools.WithWallet
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.wallets.tools.WithWallet
 
 /**
  * A wallet's staking page. Its validator list is drawn in its place and its

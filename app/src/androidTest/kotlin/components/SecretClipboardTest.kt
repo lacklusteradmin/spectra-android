@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import android.content.ClipDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4

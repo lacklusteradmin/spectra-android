@@ -1,4 +1,4 @@
-package dev.spectra.wallets.tools
+package com.precipite.spectra.wallets.tools
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,18 +12,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.app.Route
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.isWatchOnly
-import dev.spectra.wallets.title
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.isWatchOnly
+import com.precipite.spectra.wallets.title
 import uniffi.spectra_core.TokenApproval
 import uniffi.spectra_core.TokenApprovals
 import uniffi.spectra_core.WalletAction

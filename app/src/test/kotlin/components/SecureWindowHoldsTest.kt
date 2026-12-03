@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

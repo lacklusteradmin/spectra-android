@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,10 +20,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import dev.spectra.components.SpectraHintText
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.PaymentMemo
 import uniffi.spectra_core.PaymentMemoKind
 

@@ -1,12 +1,12 @@
-package dev.spectra.history
+package com.precipite.spectra.history
 
-import dev.spectra.app.AppState
-import dev.spectra.app.DeviceAuthenticationAction
-import dev.spectra.app.authenticate
-import dev.spectra.app.refreshTransactionProjection
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.localizedTitle
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.DeviceAuthenticationAction
+import com.precipite.spectra.app.authenticate
+import com.precipite.spectra.app.refreshTransactionProjection
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.localizedTitle
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.TransactionStatus
 

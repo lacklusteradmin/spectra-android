@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.OutlinedSecureTextField
@@ -13,8 +13,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import dev.spectra.wallets.MaskedTextField
-import dev.spectra.wallets.SeedPhraseWordGrid
+import com.precipite.spectra.wallets.MaskedTextField
+import com.precipite.spectra.wallets.SeedPhraseWordGrid
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

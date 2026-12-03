@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -45,22 +45,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.spectra.app.AppState
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.BalanceText
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.FlowPageHeading
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.artworkName
-import dev.spectra.models.color
-import dev.spectra.models.formatPercent
-import dev.spectra.models.hasBalance
-import dev.spectra.models.isNativeCoin
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.BalanceText
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.FlowPageHeading
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.artworkName
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.formatPercent
+import com.precipite.spectra.models.hasBalance
+import com.precipite.spectra.models.isNativeCoin
 import uniffi.spectra_core.sendAmountShortcutPercentages
 
 /**

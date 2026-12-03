@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,19 +16,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import dev.spectra.app.AppState
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraDisclosure
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLoadingRow
-import dev.spectra.components.SpectraNoticeCard
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.isNativeCoin
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDisclosure
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLoadingRow
+import com.precipite.spectra.components.SpectraNoticeCard
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.isNativeCoin
 import uniffi.spectra_core.OwnedSendPreview
 
 /** The pre-build review form. */

@@ -1,4 +1,4 @@
-package dev.spectra.dashboard
+package com.precipite.spectra.dashboard
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -7,10 +7,10 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material.icons.outlined.MonetizationOn
-import dev.spectra.app.AppState
-import dev.spectra.app.performUserInitiatedRefresh
-import dev.spectra.app.sendStateCommand
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.performUserInitiatedRefresh
+import com.precipite.spectra.app.sendStateCommand
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.QuotedTotal
 import uniffi.spectra_core.StateCommand
 

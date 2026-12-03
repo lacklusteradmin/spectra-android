@@ -1,4 +1,4 @@
-package dev.spectra.wallets.tools
+package com.precipite.spectra.wallets.tools
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,17 +15,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.components.ReviewWarnings
-import dev.spectra.components.SpectraBottomActionBar
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.reviewWarningMessages
-import dev.spectra.send.SendArtifactStageActionBar
-import dev.spectra.send.SendArtifactStageSections
-import dev.spectra.send.SendSession
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.components.ReviewWarnings
+import com.precipite.spectra.components.SpectraBottomActionBar
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.reviewWarningMessages
+import com.precipite.spectra.send.SendArtifactStageActionBar
+import com.precipite.spectra.send.SendArtifactStageSections
+import com.precipite.spectra.send.SendSession
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.SendArtifact

@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
@@ -25,17 +25,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.app.resetSelectedData
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraSwitchRow
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.detail
-import dev.spectra.models.resetScopesInOrder
-import dev.spectra.models.title
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.app.resetSelectedData
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraSwitchRow
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.detail
+import com.precipite.spectra.models.resetScopesInOrder
+import com.precipite.spectra.models.title
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.ResetScope
 

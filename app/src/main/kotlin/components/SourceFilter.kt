@@ -1,7 +1,7 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import androidx.compose.runtime.Composable
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 
 /**
  * Which entries a catalog list shows by where they came from: the ones that

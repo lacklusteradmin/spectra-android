@@ -1,4 +1,4 @@
-package dev.spectra.receive
+package com.precipite.spectra.receive
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

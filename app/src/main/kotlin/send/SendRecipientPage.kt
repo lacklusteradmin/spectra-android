@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
@@ -22,17 +22,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.readOrNull
-import dev.spectra.components.AddressEntryRow
-import dev.spectra.components.FlowPageHeading
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLoadingRow
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.readOrNull
+import com.precipite.spectra.components.AddressEntryRow
+import com.precipite.spectra.components.FlowPageHeading
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLoadingRow
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.OwnWalletRecipient
 import uniffi.spectra_core.paymentMemoKinds
 

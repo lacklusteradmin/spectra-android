@@ -1,10 +1,10 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import android.icu.text.ListFormatter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.SeedPhraseCheck
 import uniffi.spectra_core.SeedPhraseLength

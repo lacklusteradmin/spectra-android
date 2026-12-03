@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,17 +24,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.SourceLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.breakableAnywhere
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.color
-import dev.spectra.models.displayName
-import dev.spectra.models.entry
-import dev.spectra.models.hostsTokens
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.SourceLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.breakableAnywhere
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.entry
+import com.precipite.spectra.models.hostsTokens
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.KnownToken
 import uniffi.spectra_core.TokenDeploymentEntry

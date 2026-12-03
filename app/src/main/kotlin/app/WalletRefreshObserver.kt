@@ -1,4 +1,4 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

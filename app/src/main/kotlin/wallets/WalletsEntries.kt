@@ -1,8 +1,8 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.spectra.app.Route
-import dev.spectra.app.Routes
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.app.Routes
 import uniffi.spectra_core.Chain
 import java.util.UUID
 

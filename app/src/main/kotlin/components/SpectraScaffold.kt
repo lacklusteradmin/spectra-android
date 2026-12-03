@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Arrangement
@@ -40,8 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
-import dev.spectra.app.LocalNavigator
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.models.AppLocalization
 import kotlinx.coroutines.launch
 import androidx.activity.compose.LocalActivity
 

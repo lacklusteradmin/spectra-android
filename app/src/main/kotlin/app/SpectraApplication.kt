@@ -1,10 +1,10 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import android.app.Application
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 import kotlinx.coroutines.launch
 
 /**

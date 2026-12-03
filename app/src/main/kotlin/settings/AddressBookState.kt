@@ -1,13 +1,13 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.StateCommandQueue
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.addressPrefixHint
-import dev.spectra.models.displayName
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.StateCommandQueue
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.addressPrefixHint
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.Deferred
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.AddressBookRejection

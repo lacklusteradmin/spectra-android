@@ -1,4 +1,4 @@
-package dev.spectra.history
+package com.precipite.spectra.history
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,18 +10,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import dev.spectra.components.CopyRow
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowSection
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.breakableAnywhere
-import dev.spectra.components.readableAddress
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.coinSymbol
+import com.precipite.spectra.components.CopyRow
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowSection
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.breakableAnywhere
+import com.precipite.spectra.components.readableAddress
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.coinSymbol
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.MoneroPaymentProof
 

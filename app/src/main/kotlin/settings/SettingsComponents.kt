@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,14 +41,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraNoticeCard
-import dev.spectra.components.SpectraRowSection
-import dev.spectra.components.SpectraRowSectionScope
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.color
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraNoticeCard
+import com.precipite.spectra.components.SpectraRowSection
+import com.precipite.spectra.components.SpectraRowSectionScope
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.color
 
 // The parts the settings and diagnostics pages share: the rows of a system
 // form as Material draws them, and the notices and headers around them.
@@ -188,7 +188,7 @@ internal fun <T> FormPickerRow(
 }
 
 /**
- * A [dev.spectra.components.SpectraStepper]'s inset as a form row: its
+ * A [com.precipite.spectra.components.SpectraStepper]'s inset as a form row: its
  * buttons' own touch padding stands in for most of the end inset.
  */
 internal fun Modifier.formStepperPadding(): Modifier = padding(

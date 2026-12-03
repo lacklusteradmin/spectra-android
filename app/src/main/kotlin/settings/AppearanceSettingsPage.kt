@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -20,13 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.AppearanceMode
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowSection
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.AppearanceMode
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowSection
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
 
 /** The colour scheme: the system's, or always light or dark. The choice carries a check. */
 @Composable

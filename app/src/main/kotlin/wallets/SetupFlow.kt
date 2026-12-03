@@ -1,6 +1,6 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.WalletSetupMethod
 
 /**

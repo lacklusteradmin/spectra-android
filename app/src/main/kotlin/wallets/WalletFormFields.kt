@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,10 +49,10 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraScreenPadding
-import dev.spectra.components.sensitiveData
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraScreenPadding
+import com.precipite.spectra.components.sensitiveData
+import com.precipite.spectra.models.AppLocalization
 import androidx.lifecycle.compose.currentStateAsState
 
 /**
@@ -103,7 +103,7 @@ internal fun PlainEntryField(
  * A BIP-39 passphrase: masked, typed on a keyboard that learns nothing from
  * it. [revealable] adds the eye that shows it, as a passphrase's spaces count
  * and a masked field hides them. A wallet's password is a
- * [dev.spectra.components.WalletPasswordField] instead, which has no eye.
+ * [com.precipite.spectra.components.WalletPasswordField] instead, which has no eye.
  * The field is [sensitiveData].
  */
 @Composable

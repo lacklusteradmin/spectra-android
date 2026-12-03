@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,17 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.readOrNull
-import dev.spectra.components.EndpointHolderLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.groupedAddress
-import dev.spectra.components.icon
-import dev.spectra.components.name
-import dev.spectra.components.readableAddress
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraInsetFill
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.readOrNull
+import com.precipite.spectra.components.EndpointHolderLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.groupedAddress
+import com.precipite.spectra.components.icon
+import com.precipite.spectra.components.name
+import com.precipite.spectra.components.readableAddress
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraInsetFill
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.EndpointHolder
 

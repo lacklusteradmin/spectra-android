@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -6,7 +6,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.DerivationProfile
 import uniffi.spectra_core.FundsFinderCandidate
@@ -77,7 +77,7 @@ class WalletImportDraft {
     /** The phrase as core reads it. */
     val seedPhrase: String get() = seedEntry.phrase
 
-    /** Typed in [dev.spectra.components.WalletPasswordField]s; never saved with a page. */
+    /** Typed in [com.precipite.spectra.components.WalletPasswordField]s; never saved with a page. */
     val walletPassword = TextFieldState()
     val walletPasswordConfirmation = TextFieldState()
     var privateKeyInput by mutableStateOf("")

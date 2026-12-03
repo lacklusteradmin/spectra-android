@@ -1,4 +1,4 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import android.os.Bundle
 import androidx.activity.compose.setContent

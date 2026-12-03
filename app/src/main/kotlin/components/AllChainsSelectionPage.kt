@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,8 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.chainTagPickerOrder
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.chainTagPickerOrder
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.ChainTag
 

@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,17 +36,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.rethrowIfCancellation
-import dev.spectra.components.CopyButton
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.readableAddress
-import dev.spectra.components.name
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraInsetFill
-import dev.spectra.models.AppLocalization
-import dev.spectra.settings.AddressBookState
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.rethrowIfCancellation
+import com.precipite.spectra.components.CopyButton
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.readableAddress
+import com.precipite.spectra.components.name
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraInsetFill
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.settings.AddressBookState
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.EndpointHolder

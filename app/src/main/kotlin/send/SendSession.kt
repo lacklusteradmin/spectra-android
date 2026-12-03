@@ -1,12 +1,12 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.WalletServiceBridge
-import dev.spectra.app.rethrowIfCancellation
-import dev.spectra.app.runToCompletion
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.WalletServiceBridge
+import com.precipite.spectra.app.rethrowIfCancellation
+import com.precipite.spectra.app.runToCompletion
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import uniffi.spectra_core.Chain

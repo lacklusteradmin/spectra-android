@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
