@@ -1,10 +1,13 @@
 # Architecture
 
 How the app's Kotlin is put together. What core owns and decides, and the
-boundary every front end keeps to, is spectra's `docs/ARCHITECTURE.md`; how
-the app links core is [KOTLIN-BINDINGS.md](KOTLIN-BINDINGS.md), and how a page
-looks is [ANDROID-UI.md](ANDROID-UI.md). The app is spectra-apple's, page for
-page: its `docs/ARCHITECTURE.md` describes the same design in Swift.
+boundary every front end keeps to, is spectra's
+[`docs/ARCHITECTURE.md`](https://github.com/lacklusteradmin/spectra/blob/main/docs/ARCHITECTURE.md);
+how the app links core is [KOTLIN-BINDINGS.md](KOTLIN-BINDINGS.md), and how a
+page looks is [ANDROID-UI.md](ANDROID-UI.md). The app is spectra-apple's, page
+for page: its
+[`docs/ARCHITECTURE.md`](https://github.com/lacklusteradmin/spectra-apple/blob/main/docs/ARCHITECTURE.md)
+describes the same design in Swift.
 
 ## Layout
 
@@ -61,7 +64,7 @@ from; the navigation bar shows only at a tab's root. One left open on another
 tab is closed there first (`Navigator.close(tab, route)`), and work a page
 started closes it only while it is still on top (`Navigator.dismiss`).
 
-The dapp browser is a route of its own over a wallet's Dapps page
+The dApp browser is a route of its own over a wallet's Dapps page
 (`DappBrowserRoute`). Its `WebView`, held in an `AndroidView`, lives in the
 browser's composition, so what core asks the user to approve is drawn over
 the browser rather than pushed: a connection in a bottom sheet, a signature
@@ -112,7 +115,9 @@ seal.
 
 ## Keeping the shell thin
 
-The rules are spectra-apple's: Kotlin that reads core-owned data only to send
+The rules are
+[spectra-apple's](https://github.com/lacklusteradmin/spectra-apple/blob/main/docs/ARCHITECTURE.md#keeping-the-shell-thin):
+Kotlin that reads core-owned data only to send
 it back for a decision is a misplaced rule; keep one writer per projection;
 never infer identity from a ticker or a price provider's id; delete a cache
 field when its last reader goes.

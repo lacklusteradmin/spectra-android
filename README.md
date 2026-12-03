@@ -3,7 +3,8 @@
 Spectra is a prelaunch, multi-chain self-custodial crypto wallet focused on
 custody, payments, recovery and staking. This repository is its Android app:
 the iOS app's pages, flows and words, drawn with Jetpack Compose and
-Material 3.
+Material 3. What the wallet is for, and what it deliberately is not, is in
+[spectra's README](https://github.com/lacklusteradmin/spectra#product-direction).
 
 ## Development
 
@@ -14,14 +15,16 @@ its results and forwards user intent. The iOS and macOS app is
 [spectra-apple](https://github.com/lacklusteradmin/spectra-apple).
 
 - [AGENTS.md](AGENTS.md): the rules for working in this repository, with
-  spectra's `AGENTS.md`, Rule 0 first. Read first.
+  [spectra's](https://github.com/lacklusteradmin/spectra/blob/main/AGENTS.md),
+  Rule 0 first. Read first.
 - [Architecture](docs/ARCHITECTURE.md): how the app's Kotlin is put together.
 - [Android UI](docs/ANDROID-UI.md): how the iOS design maps to Material 3.
 - [Kotlin bindings](docs/KOTLIN-BINDINGS.md): the core package the app links,
   and how to build it.
 - [Open items](docs/OPEN-ITEMS.md): remaining app work. Core's are in
-  spectra's `docs/OPEN-ITEMS.md`.
+  [spectra's](https://github.com/lacklusteradmin/spectra/blob/main/docs/OPEN-ITEMS.md).
 - [Scripts](scripts/README.md): the tools behind the Makefile.
+- [Changelog](docs/CHANGELOG.md): what each commit changed, and why.
 
 ### Building
 
@@ -74,4 +77,6 @@ says which a change needs:
 ## License
 
 Spectra is free software under the [GNU General Public License v3.0](LICENSE).
-It comes with no warranty.
+It comes with no warranty. A wallet you cannot inspect is a wallet you are
+trusting on someone else's word, so the terms that keep modified versions open
+are part of the point rather than an afterthought.
