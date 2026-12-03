@@ -1,5 +1,18 @@
 # Changelog
 
+## Beta Commit 285
+
+- **A Cardano wallet's setup summary no longer says that ADA beside native
+  tokens cannot pay** (`WalletSetupSummaryCard.kt`, `assets/strings/`)
+  - The card has no explanation for that limit, which core no longer reports
+    (a Cardano send spends outputs holding native assets, so it was false).
+  - The string tables are synced from spectra, without that sentence and the
+    refusal of a Zcash shielded send from a wallet with a custom HMAC key.
+- Total: 1 .kt file changed (0 new), +0 −2 lines; asset files:
+  `assets/strings/` (`RuntimeStrings`, 3 tables); dependencies unchanged;
+  `make lint` passing; tests passing in `make test` 8 → 8 and
+  `make test-device` 16 → 16.
+
 ## Beta Commit 284
 
 - **The app is `com.precipite.spectra`, Precipite's** (`app/build.gradle.kts`,

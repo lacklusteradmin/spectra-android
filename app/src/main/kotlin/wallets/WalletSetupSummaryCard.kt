@@ -176,8 +176,6 @@ val WalletSetupLimit.explanation: String
         when (this) {
             WalletSetupLimit.ACCOUNT_RESERVE ->
                 "The account exists only once it holds the network's reserve; a smaller first payment fails."
-            WalletSetupLimit.TOKEN_BEARING_INPUTS_UNTOUCHED ->
-                "ADA held beside native tokens cannot pay; only pure-ADA inputs are spent."
             WalletSetupLimit.SHIELDED_SCAN ->
                 "Shielded funds are found by scanning blocks on this device from the restore height on; only a wallet restored from its seed phrase holds them."
             WalletSetupLimit.SCANS_ON_DEVICE ->
