@@ -1,12 +1,12 @@
-package dev.spectra.receive
+package com.precipite.spectra.receive
 
-import dev.spectra.app.AppState
-import dev.spectra.app.MainAppTab
-import dev.spectra.app.Routes
-import dev.spectra.app.rethrowIfCancellation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.isNativeCoin
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.MainAppTab
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.app.rethrowIfCancellation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.isNativeCoin
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import uniffi.spectra_core.AssetHolding

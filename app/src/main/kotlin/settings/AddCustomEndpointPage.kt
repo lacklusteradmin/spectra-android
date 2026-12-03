@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -10,15 +10,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.app.Route
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraSwitchRow
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainCatalog
-import dev.spectra.models.displayName
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraSwitchRow
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainCatalog
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.AppSettingUpdate

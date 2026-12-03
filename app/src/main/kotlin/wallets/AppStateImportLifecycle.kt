@@ -1,15 +1,15 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.runtime.snapshotFlow
-import dev.spectra.app.AppState
-import dev.spectra.app.DeviceAuthenticationAction
-import dev.spectra.app.MainAppTab
-import dev.spectra.app.Routes
-import dev.spectra.app.authenticate
-import dev.spectra.app.rebuildWalletDerivedStateFromCore
-import dev.spectra.app.removeWallet
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.DeviceAuthenticationAction
+import com.precipite.spectra.app.MainAppTab
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.app.authenticate
+import com.precipite.spectra.app.rebuildWalletDerivedStateFromCore
+import com.precipite.spectra.app.removeWallet
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -21,7 +21,7 @@ import uniffi.spectra_core.WalletImportCommit
 import uniffi.spectra_core.WalletImportOutcome
 import uniffi.spectra_core.WalletSetupMethod
 import uniffi.spectra_core.WalletState
-import dev.spectra.send.cancelSend
+import com.precipite.spectra.send.cancelSend
 
 /**
  * Open the form for adding a wallet on [chain] by [method], one the network's

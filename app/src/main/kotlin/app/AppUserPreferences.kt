@@ -1,11 +1,11 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 
 enum class AppearanceMode(val key: String) {
     SYSTEM("System"),

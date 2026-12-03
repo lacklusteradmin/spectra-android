@@ -1,4 +1,4 @@
-package dev.spectra.history
+package com.precipite.spectra.history
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,11 +23,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.secondaryText
-import dev.spectra.models.color
-import dev.spectra.models.localizedTitle
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.localizedTitle
 import uniffi.spectra_core.TransactionDirection
 import uniffi.spectra_core.TransactionRecord
 import uniffi.spectra_core.TransactionStatus

@@ -1,8 +1,8 @@
-package dev.spectra.diagnostics
+package com.precipite.spectra.diagnostics
 
 import android.content.pm.PackageManager
 import android.os.Build
-import dev.spectra.app.AppState
+import com.precipite.spectra.app.AppState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.spectra_core.DiagnosticsPlatformInfo

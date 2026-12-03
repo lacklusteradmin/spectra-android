@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -9,10 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraErrorText
-import dev.spectra.components.SpectraHintText
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraErrorText
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.models.AppLocalization
 
 /**
  * Where a restored or watched wallet's scan starts: a Monero wallet's, or a

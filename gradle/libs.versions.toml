@@ -9,6 +9,7 @@ navigation3 = "1.2.2"
 biometric = "1.1.0"
 fragment = "1.9.1"
 camerax = "1.7.0"
+webkit = "1.18.0"
 material-icons = "1.7.8"
 coroutines = "1.11.0"
 jna = "5.19.1"
@@ -30,6 +31,7 @@ androidx-fragment = { module = "androidx.fragment:fragment-ktx", version.ref = "
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }

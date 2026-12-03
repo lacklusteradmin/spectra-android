@@ -1,4 +1,4 @@
-package dev.spectra.wallets.tools
+package com.precipite.spectra.wallets.tools
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,18 +28,18 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraEmptyStateCard
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraNoticeCard
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraEmptyStateCard
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraNoticeCard
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.WalletState
 

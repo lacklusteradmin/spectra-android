@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -39,30 +39,30 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.components.CopyButton
-import dev.spectra.components.SecureWindow
-import dev.spectra.components.SpectraBottomActionBar
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraEmptyStateCard
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraHintText
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.SpectraRowSection
-import dev.spectra.components.WalletPasswordField
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.chainName
-import dev.spectra.models.displayName
-import dev.spectra.models.profileTitle
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.components.CopyButton
+import com.precipite.spectra.components.SecureWindow
+import com.precipite.spectra.components.SpectraBottomActionBar
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraEmptyStateCard
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.SpectraRowSection
+import com.precipite.spectra.components.WalletPasswordField
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.chainName
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.profileTitle
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.FundsFinderCandidate
 import uniffi.spectra_core.FundsFinderRequest
@@ -371,7 +371,7 @@ private fun ErrorBanner(message: String) {
 
 /** Import All's form and answers, held by its route so a run under way finishes. */
 internal class ImportAllFoundState {
-    /** One password for every import, typed in [dev.spectra.components.WalletPasswordField]s; never saved with the page. */
+    /** One password for every import, typed in [com.precipite.spectra.components.WalletPasswordField]s; never saved with the page. */
     val password = TextFieldState()
     val confirmation = TextFieldState()
     var importingIndex by mutableStateOf<Int?>(null)

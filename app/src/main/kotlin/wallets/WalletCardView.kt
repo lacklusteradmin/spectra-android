@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,21 +19,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.AppState
-import dev.spectra.components.BalanceText
-import dev.spectra.components.BadgeKind
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraShimmer
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainBadge
-import dev.spectra.models.chainName
-import dev.spectra.models.family
-import dev.spectra.models.familyName
-import dev.spectra.models.isWatchOnly
-import dev.spectra.models.nativeChainBadge
-import dev.spectra.models.shownHoldings
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.components.BalanceText
+import com.precipite.spectra.components.BadgeKind
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraShimmer
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainBadge
+import com.precipite.spectra.models.chainName
+import com.precipite.spectra.models.family
+import com.precipite.spectra.models.familyName
+import com.precipite.spectra.models.isWatchOnly
+import com.precipite.spectra.models.nativeChainBadge
+import com.precipite.spectra.models.shownHoldings
 import uniffi.spectra_core.WalletState
 
 /** A wallet as every list of wallets shows it: Home's and Receive's. */

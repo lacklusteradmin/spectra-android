@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -55,18 +55,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.AppState
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraBottomActionBar
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDisclosure
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLoadingRow
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.WalletPasswordField
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraBottomActionBar
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDisclosure
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLoadingRow
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.WalletPasswordField
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.SendNextStep

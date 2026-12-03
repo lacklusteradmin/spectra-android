@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,22 +30,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.app.Routes
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.SourceLabel
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraTagRow
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.title
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.SourceLabel
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraTagRow
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.title
 import uniffi.spectra_core.KnownToken
 
 /**

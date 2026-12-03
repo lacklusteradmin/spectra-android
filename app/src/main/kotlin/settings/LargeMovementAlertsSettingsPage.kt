@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import android.icu.text.NumberFormat
 import androidx.compose.foundation.layout.Arrangement
@@ -28,15 +28,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraStepper
-import dev.spectra.components.SpectraSwitchRow
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.CoreReferenceTables
-import dev.spectra.models.formatPercent
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraStepper
+import com.precipite.spectra.components.SpectraSwitchRow
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.CoreReferenceTables
+import com.precipite.spectra.models.formatPercent
 import uniffi.spectra_core.AppSettingUpdate
 import java.text.ParsePosition
 

@@ -1,8 +1,8 @@
-package dev.spectra.dashboard
+package com.precipite.spectra.dashboard
 
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.spectra.app.Route
-import dev.spectra.app.Routes
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.app.Routes
 
 /** The dashboard's own pages, which no other feature opens. */
 object DashboardRoutes {

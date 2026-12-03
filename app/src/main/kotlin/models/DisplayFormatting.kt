@@ -1,4 +1,4 @@
-package dev.spectra.models
+package com.precipite.spectra.models
 
 import android.icu.text.DateFormat
 import android.icu.text.NumberFormat

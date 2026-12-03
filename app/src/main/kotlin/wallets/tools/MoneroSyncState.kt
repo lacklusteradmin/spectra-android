@@ -1,4 +1,4 @@
-package dev.spectra.wallets.tools
+package com.precipite.spectra.wallets.tools
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText

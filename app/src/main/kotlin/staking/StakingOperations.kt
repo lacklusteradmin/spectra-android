@@ -1,9 +1,10 @@
-package dev.spectra.staking
+package com.precipite.spectra.staking
 
-import dev.spectra.app.WalletServiceBridge
+import com.precipite.spectra.app.WalletServiceBridge
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.SendArtifact
 import uniffi.spectra_core.SendProgress
+import uniffi.spectra_core.StakingAction
 import uniffi.spectra_core.StakingPosition
 import uniffi.spectra_core.StakingRequest
 import uniffi.spectra_core.StakingValidator
@@ -13,7 +14,8 @@ import uniffi.spectra_core.StakingValidator
  * them to exercise cancellation without opening a network connection.
  */
 internal class StakingOperations(
-    val validators: suspend (Chain) -> List<StakingValidator>,
+    /** What an action delegates to: validators or pools, or for a vote, DReps. */
+    val validators: suspend (Chain, StakingAction) -> List<StakingValidator>,
     val positions: suspend (walletId: String, chain: Chain, targets: List<String>, password: String?) -> List<StakingPosition>,
     val saved: suspend () -> List<SendArtifact>,
     val build: suspend (StakingRequest, password: String?) -> SendArtifact,
@@ -28,7 +30,7 @@ internal class StakingOperations(
 ) {
     companion object {
         fun live(bridge: WalletServiceBridge): StakingOperations = StakingOperations(
-            validators = { bridge.ready().fetchStakingValidators(it) },
+            validators = { chain, action -> bridge.ready().fetchStakingValidators(chain, action) },
             positions = { walletId, chain, targets, password ->
                 bridge.ready().fetchStakingPositions(walletId, chain, targets, password)
             },

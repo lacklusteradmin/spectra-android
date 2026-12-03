@@ -1,8 +1,8 @@
-package dev.spectra.models
+package com.precipite.spectra.models
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import dev.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraColors
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.Chain
@@ -181,6 +181,7 @@ val TransactionRecord.titleText: String
         TransactionKind.UNSTAKE -> AppLocalization.format("Unstake %@", symbol)
         TransactionKind.WITHDRAW -> AppLocalization.format("Withdraw %@", symbol)
         TransactionKind.CLAIM_REWARDS -> AppLocalization.format("Claim %@ Rewards", symbol)
+        TransactionKind.DELEGATE_VOTE -> AppLocalization.string("staking.delegate_vote")
         TransactionKind.REVOKE_APPROVAL -> AppLocalization.format("Revoke %@ Approval", symbol)
         TransactionKind.DELETE_ACCESS_KEY -> AppLocalization.string("Delete Access Key")
         TransactionKind.MERGE_COINS -> AppLocalization.format("Merge %@ Coins", symbol)

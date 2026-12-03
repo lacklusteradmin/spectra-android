@@ -1,4 +1,4 @@
-package dev.spectra.history
+package com.precipite.spectra.history
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -6,12 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
-import dev.spectra.app.AppState
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.HistorySortOrder
-import dev.spectra.models.TimeStyle
-import dev.spectra.models.formatUnixDate
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.HistorySortOrder
+import com.precipite.spectra.models.TimeStyle
+import com.precipite.spectra.models.formatUnixDate
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

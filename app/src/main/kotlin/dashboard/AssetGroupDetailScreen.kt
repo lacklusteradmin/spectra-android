@@ -1,49 +1,59 @@
-package dev.spectra.dashboard
+package com.precipite.spectra.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.AppState
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.app.Routes
-import dev.spectra.app.performUserInitiatedRefresh
-import dev.spectra.components.BalanceText
-import dev.spectra.components.BadgeKind
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraEmptyStateCard
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainBadge
-import dev.spectra.models.chainName
-import dev.spectra.models.color
-import dev.spectra.models.family
-import dev.spectra.models.familyName
-import dev.spectra.models.nativeChainBadge
-import dev.spectra.models.standardLabel
-import dev.spectra.receive.beginReceive
-import dev.spectra.send.beginSend
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.app.performUserInitiatedRefresh
+import com.precipite.spectra.components.BalanceText
+import com.precipite.spectra.components.BadgeKind
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraEmptyStateCard
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainBadge
+import com.precipite.spectra.models.chainName
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.family
+import com.precipite.spectra.models.familyName
+import com.precipite.spectra.models.nativeChainBadge
+import com.precipite.spectra.models.standardLabel
+import com.precipite.spectra.receive.beginReceive
+import com.precipite.spectra.send.beginSend
+import com.precipite.spectra.wallets.tools.ToolRead
+import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.DashboardAssetGroup
+import uniffi.spectra_core.TokenStandard
 
 /**
  * One asset across every wallet: what it is worth, where and by whom it is
@@ -71,6 +81,9 @@ internal fun AssetGroupDetailScreen(assetGroupId: String) {
         if (assetGroup != null) {
             AssetDetailHeroCard(app, assetGroup)
             AssetMoveButtons(app, assetGroup)
+            assetGroup.holdings.filter { it.coin.tokenStandard == TokenStandard.CIP113 }.forEach {
+                AssetIssuerControlsCard(app, it.coin)
+            }
             AssetChainBreakdownCard(app, assetGroup)
             AssetWalletBreakdownCard(app, assetGroup)
         } else {
@@ -143,6 +156,40 @@ private fun AssetDetailHeroCard(app: AppState, assetGroup: DashboardAssetGroup) 
                     style = MaterialTheme.typography.bodySmall,
                     color = secondaryText,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * What a CIP-113 token's issuer can do with it on one network, read from
+ * that network's registry when the page opens.
+ */
+@Composable
+private fun AssetIssuerControlsCard(app: AppState, holding: AssetHolding) {
+    val terms = remember(holding.id) { ToolRead<List<String>>() }
+    LaunchedEffect(holding.id) {
+        val contract = holding.contractAddress ?: return@LaunchedEffect
+        terms.load { app.bridge.ready().cip113TokenTerms(holding.chainId, contract) }
+    }
+    SpectraDetailCard {
+        Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xxs)) {
+            Text(AppLocalization.string("Issuer Controls"), style = MaterialTheme.typography.titleMedium)
+            Text(holding.chainName, style = MaterialTheme.typography.labelSmall, color = secondaryText)
+        }
+        val value = terms.value
+        val error = terms.error
+        when {
+            value != null -> value.forEach { Text(AppLocalization.string(it), style = MaterialTheme.typography.bodyMedium) }
+            error != null -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s),
+            ) {
+                Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = SpectraColors.semantic.failure, modifier = Modifier.size(20.dp))
+                Text(error, style = MaterialTheme.typography.bodyMedium, color = SpectraColors.semantic.failure)
+            }
+            else -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
             }
         }
     }

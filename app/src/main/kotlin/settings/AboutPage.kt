@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -30,12 +30,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLogo
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLogo
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
 
 /** What Spectra is and why: the hero, the ethos and the story. */
 @Composable

@@ -1,4 +1,4 @@
-package dev.spectra.staking
+package com.precipite.spectra.staking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,35 +21,36 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.CopyButton
-import dev.spectra.components.ReviewWarnings
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraHintText
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.groupedAddress
-import dev.spectra.components.openExternalUrl
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.CoreReferenceTables
-import dev.spectra.models.explorerLink
-import dev.spectra.models.coinSymbol
-import dev.spectra.models.localizedFailureReason
-import dev.spectra.models.requiresPassword
-import dev.spectra.send.BroadcastNodePicker
-import dev.spectra.send.SendStatusLabel
-import dev.spectra.send.SubmissionResults
-import dev.spectra.send.TransactionHashRow
-import dev.spectra.send.isSettled
-import dev.spectra.send.titleKey
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.CopyButton
+import com.precipite.spectra.components.ReviewWarnings
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.groupedAddress
+import com.precipite.spectra.components.openExternalUrl
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.CoreReferenceTables
+import com.precipite.spectra.models.explorerLink
+import com.precipite.spectra.models.coinSymbol
+import com.precipite.spectra.models.localizedFailureReason
+import com.precipite.spectra.models.requiresPassword
+import com.precipite.spectra.send.BroadcastNodePicker
+import com.precipite.spectra.send.SendStatusLabel
+import com.precipite.spectra.send.SubmissionResults
+import com.precipite.spectra.send.TransactionHashRow
+import com.precipite.spectra.send.isSettled
+import com.precipite.spectra.send.titleKey
 import uniffi.spectra_core.SendArtifact
 import uniffi.spectra_core.SendNextStep
 import uniffi.spectra_core.SendProgress
 import uniffi.spectra_core.SendStatus
+import uniffi.spectra_core.StakingAction
 import uniffi.spectra_core.displayAddress
 
 /**
@@ -142,15 +143,24 @@ private fun ReviewCard(staking: StakingState, artifact: SendArtifact) {
                     if (intent.amount == null) SpectraHintText(AppLocalization.string("staking.full_position_action"))
                     intent.validatorId?.let { validator ->
                         val name = staking.validatorName(validator)
+                        val vote = intent.action == StakingAction.DELEGATE_VOTE
                         if (name != null) {
-                            SpectraValueRow(label = AppLocalization.string("staking.validator"), value = name)
+                            SpectraValueRow(
+                                label = AppLocalization.string(if (vote) "staking.vote_delegate" else "staking.validator"),
+                                value = name,
+                            )
                             Text(
                                 validator,
                                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                 color = secondaryText,
                             )
                         } else {
-                            SpectraValueRow(label = AppLocalization.string("staking.validator_identifier"), value = validator)
+                            SpectraValueRow(
+                                label = AppLocalization.string(
+                                    if (vote) "staking.vote_delegate_identifier" else "staking.validator_identifier",
+                                ),
+                                value = validator,
+                            )
                         }
                     }
                     intent.positionId?.let { SpectraValueRow(label = AppLocalization.string("staking.position"), value = it) }

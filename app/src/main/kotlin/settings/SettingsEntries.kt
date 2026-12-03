@@ -1,8 +1,8 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.spectra.app.Route
-import dev.spectra.app.Routes
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.app.Routes
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.EndpointDirectoryEntry
 import uniffi.spectra_core.TokenDeploymentEntry

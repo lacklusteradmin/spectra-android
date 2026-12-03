@@ -1,8 +1,8 @@
-package dev.spectra.history
+package com.precipite.spectra.history
 
-import dev.spectra.app.AppState
-import dev.spectra.app.performCoreRefresh
-import dev.spectra.app.refreshTransactionProjection
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.performCoreRefresh
+import com.precipite.spectra.app.refreshTransactionProjection
 import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.AppRefreshIntent
 import uniffi.spectra_core.Chain

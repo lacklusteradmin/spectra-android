@@ -1,10 +1,10 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.WalletServiceBridge
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.WalletServiceBridge
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.TorStatus

@@ -1,4 +1,4 @@
-package dev.spectra.staking
+package com.precipite.spectra.staking
 
 import android.icu.text.NumberFormat
 import androidx.compose.foundation.clickable
@@ -33,24 +33,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLazyPage
-import dev.spectra.components.SpectraSearchField
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.lazyRowGroup
-import dev.spectra.components.pageItem
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.DateStyle
-import dev.spectra.models.TimeStyle
-import dev.spectra.models.formatUnixDate
-import dev.spectra.models.coinSymbol
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLazyPage
+import com.precipite.spectra.components.SpectraSearchField
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.lazyRowGroup
+import com.precipite.spectra.components.pageItem
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.DateStyle
+import com.precipite.spectra.models.TimeStyle
+import com.precipite.spectra.models.formatUnixDate
+import com.precipite.spectra.models.coinSymbol
 import uniffi.spectra_core.StakingPosition
 import uniffi.spectra_core.StakingValidator
 import uniffi.spectra_core.formatNativeAmount
@@ -134,6 +134,9 @@ private fun PositionRow(staking: StakingState, position: StakingPosition, canSig
         )
         position.claimableRewardsSmallestUnit?.let {
             SpectraValueRow(label = AppLocalization.string("staking.rewards"), value = amount(it), isHidden = hidesBalances)
+        }
+        position.voteDelegateIdentifier?.let {
+            SpectraValueRow(label = AppLocalization.string("staking.vote_delegate"), value = staking.validatorName(it) ?: it)
         }
         position.pendingRewardsSmallestUnit?.let {
             SpectraValueRow(label = AppLocalization.string("staking.pending_rewards"), value = amount(it), isHidden = hidesBalances)

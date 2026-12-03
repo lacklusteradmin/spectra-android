@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,20 +16,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.spectra.components.BadgeKind
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraTagRow
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.color
-import dev.spectra.models.displayName
-import dev.spectra.models.entry
-import dev.spectra.models.title
+import com.precipite.spectra.components.BadgeKind
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraTagRow
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.entry
+import com.precipite.spectra.models.title
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.ChainEntry
 

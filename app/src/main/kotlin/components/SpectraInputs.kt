@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -83,13 +83,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainCatalog
-import dev.spectra.models.color
-import dev.spectra.models.entry
-import dev.spectra.models.reviewWarningMessages
-import dev.spectra.models.title
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainCatalog
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.entry
+import com.precipite.spectra.models.reviewWarningMessages
+import com.precipite.spectra.models.title
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.delay
 import uniffi.spectra_core.AddressBookEntry
 import uniffi.spectra_core.Chain

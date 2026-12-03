@@ -1,13 +1,13 @@
-package dev.spectra.dashboard
+package com.precipite.spectra.dashboard
 
 import androidx.compose.runtime.Composable
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowSection
-import dev.spectra.components.SpectraSwitchRow
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.chainName
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowSection
+import com.precipite.spectra.components.SpectraSwitchRow
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.chainName
 
 /** Which wallets count in Home's total and its asset list. */
 @Composable

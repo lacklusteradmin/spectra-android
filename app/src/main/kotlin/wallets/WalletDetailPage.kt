@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -48,48 +48,48 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.AppState
-import dev.spectra.app.LocalAppState
-import dev.spectra.app.LocalNavigator
-import dev.spectra.app.Routes
-import dev.spectra.app.performCoreRefresh
-import dev.spectra.app.readOrNull
-import dev.spectra.app.reportCommandError
-import dev.spectra.components.BalanceText
-import dev.spectra.components.BadgeKind
-import dev.spectra.components.CoinBadge
-import dev.spectra.components.CopyButton
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDivider
-import dev.spectra.components.SpectraEmptyStateContent
-import dev.spectra.components.SpectraErrorText
-import dev.spectra.components.SpectraHintText
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.SpectraShimmer
-import dev.spectra.components.groupedAddress
-import dev.spectra.components.openExternalUrl
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraInsetFill
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainBadge
-import dev.spectra.models.artworkName
-import dev.spectra.models.chainName
-import dev.spectra.models.color
-import dev.spectra.models.family
-import dev.spectra.models.familyName
-import dev.spectra.models.faucetUrl
-import dev.spectra.models.hides
-import dev.spectra.models.isWatchOnly
-import dev.spectra.models.nativeChainBadge
-import dev.spectra.models.shownHoldings
-import dev.spectra.models.standardLabel
-import dev.spectra.models.userErrorMessage
-import dev.spectra.receive.beginReceive
-import dev.spectra.send.beginSend
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.app.LocalNavigator
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.app.performCoreRefresh
+import com.precipite.spectra.app.readOrNull
+import com.precipite.spectra.app.reportCommandError
+import com.precipite.spectra.components.BalanceText
+import com.precipite.spectra.components.BadgeKind
+import com.precipite.spectra.components.CoinBadge
+import com.precipite.spectra.components.CopyButton
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDivider
+import com.precipite.spectra.components.SpectraEmptyStateContent
+import com.precipite.spectra.components.SpectraErrorText
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.SpectraShimmer
+import com.precipite.spectra.components.groupedAddress
+import com.precipite.spectra.components.openExternalUrl
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraInsetFill
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainBadge
+import com.precipite.spectra.models.artworkName
+import com.precipite.spectra.models.chainName
+import com.precipite.spectra.models.color
+import com.precipite.spectra.models.family
+import com.precipite.spectra.models.familyName
+import com.precipite.spectra.models.faucetUrl
+import com.precipite.spectra.models.hides
+import com.precipite.spectra.models.isWatchOnly
+import com.precipite.spectra.models.nativeChainBadge
+import com.precipite.spectra.models.shownHoldings
+import com.precipite.spectra.models.standardLabel
+import com.precipite.spectra.models.userErrorMessage
+import com.precipite.spectra.receive.beginReceive
+import com.precipite.spectra.send.beginSend
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.AppRefreshIntent
@@ -165,7 +165,8 @@ internal fun WalletDetailPage(walletId: String) {
             )
             WalletAction.MULTISIG, WalletAction.SCAN_BLOCKS, WalletAction.COINS, WalletAction.HELD_TOKENS,
             WalletAction.TOKEN_APPROVALS,
-            WalletAction.NFTS, WalletAction.SHIELDED_FUNDS, WalletAction.MWEB_FUNDS, WalletAction.NETWORK_ACCOUNT,
+            WalletAction.NFTS, WalletAction.DAPPS, WalletAction.SHIELDED_FUNDS, WalletAction.MWEB_FUNDS,
+            WalletAction.NETWORK_ACCOUNT,
             WalletAction.ACCESS_KEYS, WalletAction.TOKEN_STORAGE, WalletAction.COIN_OBJECTS, WalletAction.TOKEN_ACCOUNTS,
             WalletAction.TRUST_LINES, WalletAction.SIGN_MESSAGE, WalletAction.VERIFY_MESSAGE,
             -> navigator.push(Routes.WalletTool(walletId, action))

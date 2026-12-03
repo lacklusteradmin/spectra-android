@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Toll
@@ -45,16 +46,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.DeviceBiometry
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraNavigationRow
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.app.DeviceBiometry
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraNavigationRow
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
 import uniffi.spectra_core.CapabilityCoverage
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletActionOffer
@@ -81,6 +82,7 @@ val WalletAction.title: String
             WalletAction.HELD_TOKENS -> "Tokens Held"
             WalletAction.TOKEN_APPROVALS -> "Token Approvals"
             WalletAction.NFTS -> "NFTs"
+            WalletAction.DAPPS -> "Dapps"
             WalletAction.SHIELDED_FUNDS -> "Shielded Funds"
             WalletAction.MWEB_FUNDS -> "MWEB Funds"
             WalletAction.NETWORK_ACCOUNT -> "Network Account"
@@ -115,6 +117,7 @@ val WalletAction.icon: ImageVector
         WalletAction.HELD_TOKENS -> Icons.Outlined.Toll
         WalletAction.TOKEN_APPROVALS -> Icons.Outlined.VerifiedUser
         WalletAction.NFTS -> Icons.Outlined.Collections
+        WalletAction.DAPPS -> Icons.Outlined.Public
         WalletAction.SHIELDED_FUNDS -> Icons.Outlined.VisibilityOff
         WalletAction.MWEB_FUNDS -> Icons.Outlined.PrivacyTip
         WalletAction.NETWORK_ACCOUNT -> Icons.Outlined.Speed

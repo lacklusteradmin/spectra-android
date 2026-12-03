@@ -1,4 +1,4 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -16,7 +16,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import dev.spectra.models.AppLocalization
+import com.precipite.spectra.models.AppLocalization
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.lang.ref.WeakReference
 import kotlin.coroutines.resume

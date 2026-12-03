@@ -1,4 +1,4 @@
-package dev.spectra.history
+package com.precipite.spectra.history
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

@@ -1,5 +1,98 @@
 # Changelog
 
+## Beta Commit 284
+
+- **The app is `com.precipite.spectra`, Precipite's** (`app/build.gradle.kts`,
+  every Kotlin source)
+  - The `applicationId` is `com.precipite.spectra` (before: `dev.spectra`),
+    and the FileProvider authority follows it.
+  - The `namespace` and every Kotlin package are under
+    `com.precipite.spectra` (before: `dev.spectra`).
+  - A build installed under the old ID is another app: its data and Keystore
+    keys stay with it, and the renamed app starts with none.
+- **Avalanche's, Kaspa's and Babylon's chain icons and cbBTC's coin icon
+  synced from spectra** (`app/src/main/assets/`: `chain/` 3 and `crypto/` 1
+  icons): Avalanche's and Babylon's marks resized, Kaspa's K drawn by itself
+  on the tile, and cbBTC's ring made cbETH's, as spectra's CHANGELOG records.
+- **A CIP-113 token's page lists what its issuer can do**
+  (`AssetGroupDetailScreen.kt`, `assets/strings/`)
+  - An Issuer Controls card for each network the token is held on, with the
+    terms core reads from that network's CIP-113 registry when the page
+    opens (`cip113TokenTerms`), or why they could not be read.
+  - The string tables are synced from spectra, with the card's title, the
+    terms and the refusal of a token the registry does not list.
+- **A Cardano stake key delegates its vote to a DRep** (`staking/`,
+  `models/CoreModels.kt`, `assets/strings/`)
+  - Delegate Vote is a staking action: its picker lists DReps
+    (`fetchStakingValidators(chain, action)`, which now takes the action)
+    and its field, review and history row name a DRep.
+  - The picker's list is read again when the action changes between a stake
+    and a vote delegation (before: read once per page).
+  - A position shows the DRep its key delegates its vote to.
+  - A vote delegation started from a position leaves the DRep field empty
+    rather than filled with the position's pool.
+  - The string tables are synced from spectra, with the vote delegation
+    labels and core's Cardano staking and signing refusals.
+- **A Cardano wallet's NFTs list and send** (`WalletNftsView.kt`,
+  `assets/strings/`)
+  - CIP-25 and CIP-68 are labelled as standards.
+  - A Cardano NFT shows its asset name and policy id, labelled so on the
+    send page, without the `#` of an EVM token id.
+  - The send review shows the ADA sent with the NFT, and the note that a
+    contract recipient must accept the token shows for an EVM NFT only.
+  - The string tables are synced from spectra, with "Asset Name", "Policy
+    ID" and the NFT refusals ("Only an EVM or Cardano wallet holds NFTs.";
+    before: "Only an EVM wallet holds ERC-721 and ERC-1155 tokens.").
+- **A Cardano wallet connects to dapps in Spectra's browser**
+  (`WalletDappsView.kt`, `DappBrowserView.kt`, `DappBrowserState.kt`,
+  `DappApprovalViews.kt`, `WalletActionsViews.kt`, `WalletDetailPage.kt`,
+  `WalletToolsEntries.kt`)
+  - Dapps is a wallet action where core offers it: an address to open (a bare
+    host takes `https://`; any other scheme, or an address without a host,
+    is refused) and the sites core holds as connected, each opened again or
+    disconnected.
+  - The browser is a `WebView` with JavaScript and DOM storage on, no file or
+    content access, no mixed content and no JavaScript interface.
+  - Core's provider is injected at document start, and only the main frame's
+    calls reach core, with the origin the WebView reports (core refuses a
+    call from a page that is not https).
+  - Core's answer goes back to the page unread, a refusal included; a call
+    that cannot reach core, as when the wallet store does not open, is said
+    in a snackbar and left unanswered.
+  - A connection is approved in a bottom sheet, a transaction or data to sign
+    on a page over the browser, after the device check and with the wallet's
+    password where its signing takes one; one at a time, in the order core
+    asked.
+  - Decline, Back, dismissing the sheet or closing the browser answers with
+    core's refusal; an approval core refuses can only be declined.
+  - A WebView without the document-start script or the web message listener
+    refuses to open the browser, in a sentence of the app's own
+    (`AndroidStrings`).
+  - While Tor is on, the Dapps page opens no site and says why under the
+    address (`dappBrowserOpens`).
+  - Turning Tor on closes the browser, declining what waits.
+  - A renderer that crashes or is reclaimed closes the browser.
+  - The string tables are synced from spectra, with the Dapps page's, the
+    browser's and the approvals' sentences.
+- Tests: 6 new
+  - dapp address 4: the browser opened on a scheme other than https, or on
+    an address without a host.
+  - dapp WebView 2: a page without core's provider, a main frame's call or
+    its answer lost, and a frame inside the page given a provider or its
+    call forwarded to core.
+- Docs: `ARCHITECTURE.md` ("Layout"), `AGENTS.md` ("Kotlin conventions"):
+  the package root; `AGENTS.md` ("Verification"): the emulator's first
+  unlock dismisses the keyguard before the PIN and is checked, and the
+  screen stays on while `make test-device` runs; `ARCHITECTURE.md`
+  ("Navigation") and `ANDROID-UI.md` (mapping: `.pageSheet`, `WKWebView`):
+  the dapp browser, and its refusal while Tor is on.
+- Total: 169 .kt files changed (6 new), +2921 −1723 lines; config files:
+  `app/build.gradle.kts` and `gradle/libs.versions.toml`; asset files:
+  `assets/chain/` (3 changed), `assets/crypto/` (1 changed) and
+  `assets/strings/` (`RuntimeStrings` and `AndroidStrings`, 3 tables each);
+  dependencies: `androidx.webkit` 1.18.0 added; `make lint` passing; tests
+  passing in `make test` 4 → 8 and `make test-device` 14 → 16.
+
 ## Beta Commit 283
 
 - **Icons synced from spectra** (`app/src/main/assets/`: `chain/` 54 and

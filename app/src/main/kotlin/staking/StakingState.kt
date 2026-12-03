@@ -1,23 +1,23 @@
-package dev.spectra.staking
+package com.precipite.spectra.staking
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.AppState
-import dev.spectra.app.DeviceAuthenticationAction
-import dev.spectra.app.WalletServiceBridge
-import dev.spectra.app.authenticate
-import dev.spectra.app.refreshTransactionProjection
-import dev.spectra.app.runToCompletion
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.DisplayedError
-import dev.spectra.models.requiresPassword
-import dev.spectra.models.userErrorMessage
-import dev.spectra.send.SendSession
-import dev.spectra.send.handleBroadcastCompletion
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.DeviceAuthenticationAction
+import com.precipite.spectra.app.WalletServiceBridge
+import com.precipite.spectra.app.authenticate
+import com.precipite.spectra.app.refreshTransactionProjection
+import com.precipite.spectra.app.runToCompletion
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.DisplayedError
+import com.precipite.spectra.models.requiresPassword
+import com.precipite.spectra.models.userErrorMessage
+import com.precipite.spectra.send.SendSession
+import com.precipite.spectra.send.handleBroadcastCompletion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
@@ -90,6 +90,10 @@ internal class StakingState(
     var errorPlace by mutableStateOf(ErrorPlace.STEP)
     private var generation = UUID.randomUUID()
     private var positionsRead = UUID.randomUUID()
+    private var validatorsRead = UUID.randomUUID()
+
+    /** The action whose targets [validators] holds. */
+    private var listedAction: StakingAction? = null
     private var savedRead = UUID.randomUUID()
 
     private suspend fun authorize(reason: String, app: AppState): String? {
@@ -123,7 +127,9 @@ internal class StakingState(
     fun selectPosition(position: StakingPosition, action: StakingAction) {
         session.reset()
         this.action = action
-        validatorId = position.validatorIdentifier
+        // A position names its pool: what more stake goes to, never where
+        // its vote goes.
+        validatorId = if (action == StakingAction.DELEGATE_VOTE) "" else position.validatorIdentifier
         positionId = position.id
         val units = if (action == StakingAction.WITHDRAW) {
             position.withdrawableAmountSmallestUnit
@@ -171,17 +177,29 @@ internal class StakingState(
     /** The validator [identifier] names, by its name, once the list has it. */
     fun validatorName(identifier: String): String? = validators.firstOrNull { it.identifier == identifier }?.displayName
 
+    /** The action whose targets the picker lists: a vote's DReps, or the validators a stake names. */
+    val listAction: StakingAction
+        get() = if (action == StakingAction.DELEGATE_VOTE) StakingAction.DELEGATE_VOTE else StakingAction.STAKE
+
+    /** Read the targets of [listAction], unless they are read already. */
     suspend fun loadValidators() {
-        if (isLoading) return
+        val listed = listAction
+        if (listedAction == listed) return
+        validators = emptyList()
+        val query = UUID.randomUUID()
+        validatorsRead = query
         isLoading = true
         try {
-            validators = operations.validators(chain)
+            val result = operations.validators(chain, listed)
+            if (validatorsRead != query) return
+            validators = result
+            listedAction = listed
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            fail(failure, ErrorPlace.STEP)
+            if (validatorsRead == query) fail(failure, ErrorPlace.STEP)
         } finally {
-            isLoading = false
+            if (validatorsRead == query) isLoading = false
         }
     }
 
@@ -354,6 +372,7 @@ internal val StakingAction.localizedTitle: String
             StakingAction.UNSTAKE -> "staking.unstake"
             StakingAction.WITHDRAW -> "staking.withdraw"
             StakingAction.CLAIM_REWARDS -> "staking.claim_rewards"
+            StakingAction.DELEGATE_VOTE -> "staking.delegate_vote"
         },
     )
 

@@ -1,4 +1,4 @@
-package dev.spectra.wallets
+package com.precipite.spectra.wallets
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
@@ -13,14 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import dev.spectra.app.AppState
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraHintText
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.groupedAddress
-import dev.spectra.components.readableAddress
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.groupedAddress
+import com.precipite.spectra.components.readableAddress
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import uniffi.spectra_core.WalletSetupMethod

@@ -1,12 +1,12 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.StateCommandQueue
-import dev.spectra.diagnostics.WalletDiagnosticsState
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.StateCommandQueue
+import com.precipite.spectra.diagnostics.WalletDiagnosticsState
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.userErrorMessage
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.StateCommand
 import uniffi.spectra_core.StateEvent

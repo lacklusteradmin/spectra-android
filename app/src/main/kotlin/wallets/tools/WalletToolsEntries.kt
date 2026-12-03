@@ -1,18 +1,18 @@
-package dev.spectra.wallets.tools
+package com.precipite.spectra.wallets.tools
 
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.spectra.app.Route
-import dev.spectra.app.Routes
-import dev.spectra.components.SpectraPage
-import dev.spectra.models.AppLocalization
-import dev.spectra.wallets.title
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.app.Routes
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.wallets.title
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletState
 
 /**
  * A wallet's tool pages, one per tool action, and the pages they open: each
- * transaction a tool builds, and a multisig session.
+ * transaction a tool builds, a multisig session, and the dapp browser.
  */
 fun EntryProviderScope<Route>.walletToolsEntries() {
     entry<Routes.WalletTool> { route ->
@@ -44,6 +44,9 @@ fun EntryProviderScope<Route>.walletToolsEntries() {
     entry<SendNftRoute> { route ->
         WithWallet(route.walletId, AppLocalization.string("Send NFT")) { SendNftView(it, route.nft) }
     }
+    entry<DappBrowserRoute> { route ->
+        WithWallet(route.walletId, WalletAction.DAPPS.title) { DappBrowserView(it, route.url) }
+    }
     entry<CloseTokenAccountsRoute> { route ->
         WithWallet(route.walletId, AppLocalization.string("Close Token Accounts")) { CloseTokenAccountsView(it) }
     }
@@ -66,6 +69,7 @@ private fun WalletToolPage(wallet: WalletState, action: WalletAction) {
         WalletAction.HELD_TOKENS -> WalletHeldTokensView(wallet)
         WalletAction.TOKEN_APPROVALS -> WalletApprovalsView(wallet)
         WalletAction.NFTS -> WalletNftsView(wallet)
+        WalletAction.DAPPS -> WalletDappsView(wallet)
         WalletAction.SHIELDED_FUNDS -> WalletShieldedFundsView(wallet)
         WalletAction.MWEB_FUNDS -> WalletMwebFundsView(wallet)
         WalletAction.NETWORK_ACCOUNT -> WalletNetworkAccountView(wallet)

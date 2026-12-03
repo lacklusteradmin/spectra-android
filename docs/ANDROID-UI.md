@@ -21,7 +21,7 @@ document is the authority for how Android draws it.
 | `.buttonStyle(.glass)` | `FilledTonalButton`, or `OutlinedButton` beside a filled one |
 | Toolbar button | `IconButton` in the top app bar's `actions` |
 | `safeAreaBar(edge: .bottom)` with `SpectraBottomActionBar` | `SpectraPage(bottomBar = { SpectraBottomActionBar { … } })` |
-| `.pageSheet` | A pushed route for a flow or a form; `ModalBottomSheet` for a short choice. A page over one whose form lives in its composition (the validators over staking) is drawn in its place, with its own Back |
+| `.pageSheet` | A pushed route for a flow or a form; `ModalBottomSheet` for a short choice. A page over one whose form lives in its composition (the validators over staking) is drawn in its place, with its own Back; over one that holds a `WebView` (a dapp's signature over the browser), it is drawn over it, so the `WebView` stays composed |
 | `confirmationDialog`, `alert` | `AlertDialog` |
 | `Menu` | `DropdownMenu` from an `IconButton` |
 | `Picker(.segmented)` | `SingleChoiceSegmentedButtonRow`, the picker's title as the row's content description when no label shows |
@@ -36,6 +36,7 @@ document is the authority for how Android draws it.
 | `AllChainsSelectionView` | `AllChainsSelectionPage`: pushed, or drawn in place of a form that keeps what was typed |
 | `SecureField` for a wallet password | `WalletPasswordField` |
 | `Link`, `openURL` | `openExternalUrl` |
+| `WKWebView` | `WebView` in an `AndroidView`, with `androidx.webkit`'s document-start script and web message listener in place of a user script and a script message handler |
 | `ShareLink`, the share sheet | `shareText`; `shareFile` for a file in `res/xml/shared_files.xml`'s paths, `shareQRCode` for a code's image with its text |
 | `SpectraTransientNotice` | `rememberNotice()`: a snackbar |
 | `ContentUnavailableView` | `SpectraEmptyStateCard` |

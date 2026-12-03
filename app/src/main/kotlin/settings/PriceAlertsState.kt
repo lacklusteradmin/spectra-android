@@ -1,11 +1,11 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.StateCommandQueue
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.DisplayedError
+import com.precipite.spectra.app.StateCommandQueue
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.DisplayedError
 import uniffi.spectra_core.PriceAlertRejection
 import uniffi.spectra_core.PriceAlertRule
 import uniffi.spectra_core.StateCommand

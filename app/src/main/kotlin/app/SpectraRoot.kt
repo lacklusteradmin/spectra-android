@@ -1,4 +1,4 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -55,22 +55,22 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import dev.spectra.components.SpectraCard
-import dev.spectra.components.SpectraColors
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLogo
-import dev.spectra.components.SpectraTheme
-import dev.spectra.components.secondaryText
-import dev.spectra.dashboard.dashboardEntries
-import dev.spectra.diagnostics.diagnosticsEntries
-import dev.spectra.history.historyEntries
-import dev.spectra.models.AppLocalization
-import dev.spectra.receive.receiveEntries
-import dev.spectra.send.sendEntries
-import dev.spectra.settings.settingsEntries
-import dev.spectra.staking.stakingEntries
-import dev.spectra.wallets.tools.walletToolsEntries
-import dev.spectra.wallets.walletsEntries
+import com.precipite.spectra.components.SpectraCard
+import com.precipite.spectra.components.SpectraColors
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLogo
+import com.precipite.spectra.components.SpectraTheme
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.dashboard.dashboardEntries
+import com.precipite.spectra.diagnostics.diagnosticsEntries
+import com.precipite.spectra.history.historyEntries
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.receive.receiveEntries
+import com.precipite.spectra.send.sendEntries
+import com.precipite.spectra.settings.settingsEntries
+import com.precipite.spectra.staking.stakingEntries
+import com.precipite.spectra.wallets.tools.walletToolsEntries
+import com.precipite.spectra.wallets.walletsEntries
 import kotlinx.coroutines.launch
 
 /**

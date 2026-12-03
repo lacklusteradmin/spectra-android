@@ -1,15 +1,15 @@
-package dev.spectra.diagnostics
+package com.precipite.spectra.diagnostics
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.spectra.app.WalletServiceBridge
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.displayName
-import dev.spectra.models.exportTag
-import dev.spectra.models.formatUnixDate
-import dev.spectra.models.id
+import com.precipite.spectra.app.WalletServiceBridge
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.displayName
+import com.precipite.spectra.models.exportTag
+import com.precipite.spectra.models.formatUnixDate
+import com.precipite.spectra.models.id
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

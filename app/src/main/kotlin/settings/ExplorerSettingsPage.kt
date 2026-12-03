@@ -1,4 +1,4 @@
-package dev.spectra.settings
+package com.precipite.spectra.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,13 +12,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraLazyPage
-import dev.spectra.components.lazyRowGroup
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.displayName
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraLazyPage
+import com.precipite.spectra.components.lazyRowGroup
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.displayName
 import uniffi.spectra_core.explorers
 
 /**

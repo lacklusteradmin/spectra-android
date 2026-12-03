@@ -1,4 +1,4 @@
-package dev.spectra.send
+package com.precipite.spectra.send
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,16 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import dev.spectra.app.AppState
-import dev.spectra.app.DeviceAuthenticationAction
-import dev.spectra.app.authenticate
-import dev.spectra.components.SpectraBottomActionBar
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraErrorText
-import dev.spectra.components.WalletPasswordField
-import dev.spectra.components.secondaryText
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.requiresPassword
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.DeviceAuthenticationAction
+import com.precipite.spectra.app.authenticate
+import com.precipite.spectra.components.SpectraBottomActionBar
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraErrorText
+import com.precipite.spectra.components.WalletPasswordField
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.requiresPassword
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.SendNextStep
 import uniffi.spectra_core.WalletState

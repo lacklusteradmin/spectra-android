@@ -1,4 +1,4 @@
-package dev.spectra.components
+package com.precipite.spectra.components
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -31,7 +31,7 @@ class SecretClipboardExpiry : BroadcastReceiver() {
     }
 
     companion object {
-        private const val EXTRA_STAMP = "dev.spectra.secretClipboardStamp"
+        private const val EXTRA_STAMP = "com.precipite.spectra.secretClipboardStamp"
         private val TOKEN = Any()
         private val handler = Handler(Looper.getMainLooper())
 

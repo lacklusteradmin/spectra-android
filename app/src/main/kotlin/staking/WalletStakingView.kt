@@ -1,4 +1,4 @@
-package dev.spectra.staking
+package com.precipite.spectra.staking
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -37,28 +37,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import dev.spectra.app.LocalAppState
-import dev.spectra.components.BalanceText
-import dev.spectra.components.SpectraDetailCard
-import dev.spectra.components.SpectraDisclosure
-import dev.spectra.components.SpectraGap
-import dev.spectra.components.SpectraHintText
-import dev.spectra.components.SpectraLabel
-import dev.spectra.components.SpectraLayout
-import dev.spectra.components.SpectraPage
-import dev.spectra.components.SpectraRowGroup
-import dev.spectra.components.SpectraValueRow
-import dev.spectra.components.WalletPasswordField
-import dev.spectra.components.secondaryText
-import dev.spectra.components.spectraRowPadding
-import dev.spectra.models.AmountPresentation
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.CoreReferenceTables
-import dev.spectra.models.coinSymbol
-import dev.spectra.models.isNativeCoin
-import dev.spectra.models.isWatchOnly
-import dev.spectra.models.requiresPassword
-import dev.spectra.send.sendSigningConfirmationMessage
+import com.precipite.spectra.app.LocalAppState
+import com.precipite.spectra.components.BalanceText
+import com.precipite.spectra.components.SpectraDetailCard
+import com.precipite.spectra.components.SpectraDisclosure
+import com.precipite.spectra.components.SpectraGap
+import com.precipite.spectra.components.SpectraHintText
+import com.precipite.spectra.components.SpectraLabel
+import com.precipite.spectra.components.SpectraLayout
+import com.precipite.spectra.components.SpectraPage
+import com.precipite.spectra.components.SpectraRowGroup
+import com.precipite.spectra.components.SpectraValueRow
+import com.precipite.spectra.components.WalletPasswordField
+import com.precipite.spectra.components.secondaryText
+import com.precipite.spectra.components.spectraRowPadding
+import com.precipite.spectra.models.AmountPresentation
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.CoreReferenceTables
+import com.precipite.spectra.models.coinSymbol
+import com.precipite.spectra.models.isNativeCoin
+import com.precipite.spectra.models.isWatchOnly
+import com.precipite.spectra.models.requiresPassword
+import com.precipite.spectra.send.sendSigningConfirmationMessage
 import uniffi.spectra_core.SendStage
 import uniffi.spectra_core.StakingAction
 import uniffi.spectra_core.StakingChainEntry
@@ -85,7 +85,7 @@ internal fun WalletStakingView(wallet: WalletState) {
     val availableToStake = app.availableSendCoins(staking.walletId).firstOrNull { it.isNativeCoin }
         ?.let { app.amounts.formattedAssetAmount(it.amount, it.symbol, it.id) }
 
-    LaunchedEffect(staking) { staking.loadValidators() }
+    LaunchedEffect(staking, staking.listAction) { staking.loadValidators() }
     LaunchedEffect(staking.walletId) { staking.loadWalletData() }
     LaunchedEffect(staking.session.id, staking.session.artifact?.revision) { staking.loadSavedArtifacts() }
     LaunchedEffect(staking.request?.id) { staking.request?.id?.let { staking.perform(it, app) } }
@@ -238,7 +238,17 @@ private fun Preparation(
                 onValueChange = { staking.validatorId = it },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = enabled,
-                label = { Text(AppLocalization.string("staking.validator_identifier")) },
+                label = {
+                    Text(
+                        AppLocalization.string(
+                            if (staking.action == StakingAction.DELEGATE_VOTE) {
+                                "staking.vote_delegate_identifier"
+                            } else {
+                                "staking.validator_identifier"
+                            },
+                        ),
+                    )
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
             )
@@ -252,7 +262,11 @@ private fun Preparation(
                 )
             }
             FilledTonalButton(onClick = chooseValidator, enabled = enabled) {
-                Text(AppLocalization.string("staking.choose_validator"))
+                Text(
+                    AppLocalization.string(
+                        if (staking.action == StakingAction.DELEGATE_VOTE) "staking.choose_vote_delegate" else "staking.choose_validator",
+                    ),
+                )
             }
         }
         if (rules.amountAllowed) {

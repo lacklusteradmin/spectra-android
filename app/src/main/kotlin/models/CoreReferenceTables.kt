@@ -1,4 +1,4 @@
-package dev.spectra.models
+package com.precipite.spectra.models
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color

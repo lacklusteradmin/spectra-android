@@ -1,8 +1,8 @@
-package dev.spectra.receive
+package com.precipite.spectra.receive
 
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.spectra.app.Route
-import dev.spectra.app.Routes
+import com.precipite.spectra.app.Route
+import com.precipite.spectra.app.Routes
 
 /** A chosen wallet's address, pushed over the receive flow's wallet list. */
 internal data object ReceiveAddressRoute : Route

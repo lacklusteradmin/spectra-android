@@ -1,12 +1,12 @@
-package dev.spectra.wallets.tools
+package com.precipite.spectra.wallets.tools
 
-import dev.spectra.app.AppState
-import dev.spectra.app.DeviceAuthenticationAction
-import dev.spectra.app.authenticate
-import dev.spectra.app.refreshBalances
-import dev.spectra.app.runToCompletion
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.DeviceAuthenticationAction
+import com.precipite.spectra.app.authenticate
+import com.precipite.spectra.app.refreshBalances
+import com.precipite.spectra.app.runToCompletion
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

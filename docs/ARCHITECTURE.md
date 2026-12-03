@@ -9,10 +9,10 @@ page: its `docs/ARCHITECTURE.md` describes the same design in Swift.
 ## Layout
 
 `app/src/main/kotlin/` holds every source, by feature, as spectra-apple's
-`app/` does. Every package is under `dev.spectra`, and the directories leave
-that common root out, as Kotlin's coding conventions recommend:
-`dev.spectra.send` is `send/`, and the unit and instrumented tests' source sets
-do the same.
+`app/` does. Every package is under `com.precipite.spectra`, and the
+directories leave that common root out, as Kotlin's coding conventions
+recommend: `com.precipite.spectra.send` is `send/`, and the unit and
+instrumented tests' source sets do the same.
 
 | Package | Holds |
 | --- | --- |
@@ -60,6 +60,18 @@ A flow — sending, receiving, adding a wallet — is pushed on the tab it start
 from; the navigation bar shows only at a tab's root. One left open on another
 tab is closed there first (`Navigator.close(tab, route)`), and work a page
 started closes it only while it is still on top (`Navigator.dismiss`).
+
+The dapp browser is a route of its own over a wallet's Dapps page
+(`DappBrowserRoute`). Its `WebView`, held in an `AndroidView`, lives in the
+browser's composition, so what core asks the user to approve is drawn over
+the browser rather than pushed: a connection in a bottom sheet, a signature
+as a page with its own Back. Leaving the browser declines every request still
+waiting, and the page it showed is loaded again when it is composed again.
+
+A `WebView` makes its own connections, outside Tor, so the browser opens
+only while core says it may (`dappBrowserOpens()`, false while Tor is on):
+the Dapps page asks before opening a site, and the browser asks again each
+time Tor's status changes, closing when the answer is no.
 
 The back stacks outlive the activity; a page's composition does not. A
 rotation, a theme or language change, or another tab disposes it, so a page

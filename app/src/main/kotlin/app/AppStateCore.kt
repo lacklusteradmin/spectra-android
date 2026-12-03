@@ -1,8 +1,8 @@
-package dev.spectra.app
+package com.precipite.spectra.app
 
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.formatRelativeTime
-import dev.spectra.models.userErrorMessage
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.formatRelativeTime
+import com.precipite.spectra.models.userErrorMessage
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

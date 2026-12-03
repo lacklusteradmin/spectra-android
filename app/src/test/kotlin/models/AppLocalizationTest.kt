@@ -1,4 +1,4 @@
-package dev.spectra.models
+package com.precipite.spectra.models
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

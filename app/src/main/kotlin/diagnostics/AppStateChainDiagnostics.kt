@@ -1,10 +1,10 @@
-package dev.spectra.diagnostics
+package com.precipite.spectra.diagnostics
 
-import dev.spectra.app.AppState
-import dev.spectra.app.performCoreRefresh
-import dev.spectra.history.refreshHistory
-import dev.spectra.models.AppLocalization
-import dev.spectra.models.ChainCatalog
+import com.precipite.spectra.app.AppState
+import com.precipite.spectra.app.performCoreRefresh
+import com.precipite.spectra.history.refreshHistory
+import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.ChainCatalog
 import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.AppRefreshIntent
 import uniffi.spectra_core.Chain

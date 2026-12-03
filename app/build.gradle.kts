@@ -10,13 +10,13 @@ plugins {
 val spectraCore: Directory = rootProject.layout.projectDirectory.dir("core-android")
 
 android {
-    namespace = "dev.spectra"
+    namespace = "com.precipite.spectra"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "dev.spectra"
+        applicationId = "com.precipite.spectra"
         // The package's libraries are linked for this API level: spectra's
         // `make android` takes it as ANDROID_MIN_SDK.
         minSdk = 34
@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.webkit)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
