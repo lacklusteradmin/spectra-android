@@ -71,7 +71,7 @@ val SendArtifact.reviewWarningMessages: List<String>
                 AmountPresentation.localizedDecimal(warning.received), symbol,
             )
             is ReviewWarning.CarriesNative -> AppLocalization.format(
-                "The token goes with %@ %@, the least its output can hold; the recipient keeps it.",
+                "The token goes with %@ %@, which the recipient keeps.",
                 AmountPresentation.localizedDecimal(warning.amount), chainId.coinSymbol,
             )
             is ReviewWarning.RegistersRecipient -> AppLocalization.format(

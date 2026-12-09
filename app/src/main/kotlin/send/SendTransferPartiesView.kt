@@ -45,12 +45,14 @@ import com.precipite.spectra.components.readableAddress
 import com.precipite.spectra.components.name
 import com.precipite.spectra.components.secondaryText
 import com.precipite.spectra.components.spectraInsetFill
+import com.precipite.spectra.models.AmountPresentation
 import com.precipite.spectra.models.AppLocalization
 import com.precipite.spectra.settings.AddressBookState
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.EndpointHolder
 import uniffi.spectra_core.PaymentMemo
+import uniffi.spectra_core.SendPayment
 import uniffi.spectra_core.displayAddress
 
 /**
@@ -94,6 +96,34 @@ internal fun SendTransferPartiesView(
             suggestedContactName = suggestedContactName,
         )
         if (memo != null) PaymentMemoRow(memo)
+    }
+}
+
+/**
+ * The recipients a Bitcoin transaction pays after the first, in order, each
+ * its address and what it is paid. Nothing when there are none.
+ */
+@Composable
+internal fun FurtherRecipientRows(chain: Chain, symbol: String, payments: List<SendPayment>) {
+    if (payments.isEmpty()) return
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
+        SendComposerSectionLabel(AppLocalization.string("Further Recipients"))
+        payments.forEach { payment ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
+            ) {
+                Text(
+                    readableAddress(payment.address, chain),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                    modifier = Modifier.weight(1f).semantics { contentDescription = payment.address },
+                )
+                Text(
+                    AmountPresentation.exactAmount(payment.amount, symbol),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                )
+            }
+        }
     }
 }
 

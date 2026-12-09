@@ -12,14 +12,16 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import uniffi.spectra_core.Chain
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
- * The dapp WebView gives a page core's CIP-30 provider and forwards the main
- * frame's calls, with the origin the WebView reports; a frame inside the page
- * has no provider, and nothing it posts is forwarded.
+ * The dapp WebView gives a page core's provider for the wallet's network and
+ * forwards the main frame's calls, with the origin the WebView reports; a
+ * frame inside the page has no provider, and nothing it posts is forwarded.
+ * A network that connects to no dapps gives the page no provider.
  */
 @RunWith(AndroidJUnit4::class)
 class DappWebViewTest {
@@ -47,12 +49,23 @@ class DappWebViewTest {
     private lateinit var webView: WebView
 
     @Before
-    fun load() {
+    fun supported() {
         assumeTrue(dappBrowserIsSupported())
+    }
+
+    /** [page] at https://dapp.test/, in the WebView a wallet on [chain] opens. */
+    private fun load(chain: Chain, page: String) {
         instrumentation.runOnMainSync {
-            webView = dappWebView(instrumentation.targetContext, host)
-            webView.loadDataWithBaseURL("https://dapp.test/", PAGE, "text/html", "utf-8", null)
+            webView = dappWebView(instrumentation.targetContext, host, chain)
+            webView.loadDataWithBaseURL("https://dapp.test/", page, "text/html", "utf-8", null)
         }
+    }
+
+    /** Waits for the page's title to be [title], as JSON, and checks it is. */
+    private fun awaitTitle(title: String) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (evaluate("document.title") != title && System.nanoTime() < deadline) Thread.sleep(100)
+        assertEquals(title, evaluate("document.title"))
     }
 
     @After
@@ -76,17 +89,34 @@ class DappWebViewTest {
 
     @Test
     fun theMainFramesCallReachesTheBrowserAndItsAnswerThePage() {
+        load(Chain.CARDANO, CARDANO_PAGE)
         val call = host.calls.poll(20, TimeUnit.SECONDS)
         assertNotNull(call)
         assertEquals("https://dapp.test", call!!.origin)
         assertEquals("isEnabled", call.method)
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
-        while (evaluate("document.title") != "\"true\"" && System.nanoTime() < deadline) Thread.sleep(100)
-        assertEquals("\"true\"", evaluate("document.title"))
+        awaitTitle("\"true\"")
+    }
+
+    @Test
+    fun aBitcoinWalletsPageCallsThroughBitcoinsProvider() {
+        load(Chain.BITCOIN, BITCOIN_PAGE)
+        val call = host.calls.poll(20, TimeUnit.SECONDS)
+        assertNotNull(call)
+        assertEquals("https://dapp.test", call!!.origin)
+        assertEquals("getBalance", call.method)
+        awaitTitle("\"true without cardano\"")
+    }
+
+    @Test
+    fun aNetworkWithoutDappsGivesThePageNoProvider() {
+        load(Chain.ETHEREUM, BARE_PAGE)
+        awaitTitle("\"loaded\"")
+        assertEquals("\"none\"", evaluate("(window.cardano || window.BitcoinProvider) ? 'some' : 'none'"))
     }
 
     @Test
     fun aFramesCallIsNotForwarded() {
+        load(Chain.CARDANO, CARDANO_PAGE)
         // The frame has no provider, and posts to the listener itself as soon
         // as it loads.
         val frame = "document.querySelector('iframe').contentDocument.title"
@@ -98,17 +128,35 @@ class DappWebViewTest {
     }
 
     private companion object {
-        val PAGE = """
+        val CARDANO_PAGE = """
             <!doctype html>
             <html><head><title>waiting</title></head><body>
             <iframe srcdoc="<script>
               const wallet = window.cardano &amp;&amp; window.cardano.spectra;
-              window.spectraCardano.postMessage(JSON.stringify({ id: 1, method: 'enable', params: [] }));
+              window.spectraDapp.postMessage(JSON.stringify({ id: 1, method: 'enable', params: [] }));
               document.title = wallet ? 'posted with a provider' : 'posted without a provider';
             </script>"></iframe>
             <script>
               window.cardano.spectra.isEnabled().then((enabled) => { document.title = String(enabled); });
             </script>
+            </body></html>
+        """.trimIndent()
+
+        val BITCOIN_PAGE = """
+            <!doctype html>
+            <html><head><title>waiting</title></head><body>
+            <script>
+              window.BitcoinProvider.request('getBalance').then((answer) => {
+                document.title = String(answer.result) + (window.cardano ? ' with cardano' : ' without cardano');
+              });
+            </script>
+            </body></html>
+        """.trimIndent()
+
+        val BARE_PAGE = """
+            <!doctype html>
+            <html><head><title>waiting</title></head><body>
+            <script>document.title = 'loaded';</script>
             </body></html>
         """.trimIndent()
     }

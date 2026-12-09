@@ -46,6 +46,7 @@ import com.precipite.spectra.app.LocalNavigator
 import com.precipite.spectra.components.SpectraScaffold
 import com.precipite.spectra.components.rememberNotice
 import com.precipite.spectra.models.AppLocalization
+import uniffi.spectra_core.Chain
 import uniffi.spectra_core.WalletState
 import uniffi.spectra_core.dappBrowserOpens
 import uniffi.spectra_core.dappProviderScript
@@ -53,11 +54,12 @@ import uniffi.spectra_core.dappProviderScript
 /**
  * The dapp browser: a WebView over the whole page, titled with the host it
  * shows, with Back, Forward and Reload under it and Done to close it. The
- * page's CIP-30 calls go to core through [DappBrowserState]; an approval
- * core asks for shows over the browser. Closing it declines every request
- * still waiting. The system back gesture goes back a page while there is
- * one, and closes the browser after. A crashed or reclaimed renderer closes
- * it too, as a WebView cannot outlive its renderer.
+ * page's calls to the wallet's provider go to core through
+ * [DappBrowserState]; an approval core asks for shows over the browser.
+ * Closing it declines every request still waiting. The system back gesture
+ * goes back a page while there is one, and closes the browser after. A
+ * crashed or reclaimed renderer closes it too, as a WebView cannot outlive
+ * its renderer.
  *
  * Turning Tor on closes it as well: a WebView makes its own connections,
  * outside Tor, so core lets no dapp browser open while Tor is on.
@@ -116,7 +118,7 @@ internal fun DappBrowserView(wallet: WalletState, start: String) {
             Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
                 AndroidView(
                     factory = { context ->
-                        dappWebView(context, browser).also {
+                        dappWebView(context, browser, wallet.chainId).also {
                             webView = it
                             // Composed again with Tor turned on meanwhile, the browser
                             // loads nothing: it is closing.
@@ -162,18 +164,19 @@ internal interface DappWebViewHost {
 }
 
 /**
- * A WebView for dapps: JavaScript and DOM storage on, no file or content
- * access, no mixed content and no JavaScript interface. Core's provider is
- * injected at document start, and the page's calls reach [host] through the
- * `spectraCardano` web message listener, which takes the main frame's alone:
- * Android injects both into a page's frames too, with no main-frame-only
- * form, and the provider defines no wallet there. Both go to every origin,
- * as the origin rules have no form for every https host; core refuses a
- * page that is not https. The caller checks [dappBrowserIsSupported] first.
+ * A WebView for dapps on [chain]: JavaScript and DOM storage on, no file or
+ * content access, no mixed content and no JavaScript interface. Core's
+ * provider for the network is injected at document start, and the page's
+ * calls reach [host] through the `spectraDapp` web message listener, which
+ * takes the main frame's alone: Android injects both into a page's frames
+ * too, with no main-frame-only form, and the provider defines no wallet
+ * there. Both go to every origin, as the origin rules have no form for every
+ * https host; core refuses a page that is not https. The caller checks
+ * [dappBrowserIsSupported] first.
  */
-// CIP-30 is a JavaScript API; the page reaches the app only through the web message listener.
+// A dapp provider is a JavaScript API; the page reaches the app only through the web message listener.
 @SuppressLint("SetJavaScriptEnabled")
-internal fun dappWebView(context: Context, host: DappWebViewHost): WebView = WebView(context).apply {
+internal fun dappWebView(context: Context, host: DappWebViewHost, chain: Chain): WebView = WebView(context).apply {
     settings.javaScriptEnabled = true
     settings.domStorageEnabled = true
     settings.allowFileAccess = false
@@ -196,14 +199,15 @@ internal fun dappWebView(context: Context, host: DappWebViewHost): WebView = Web
     }
     val origins = setOf("*")
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-        WebViewCompat.addWebMessageListener(this, "spectraCardano", origins) { _, message, sourceOrigin, isMainFrame, replyProxy ->
+        WebViewCompat.addWebMessageListener(this, "spectraDapp", origins) { _, message, sourceOrigin, isMainFrame, replyProxy ->
             val request = if (message.type == WebMessageCompat.TYPE_STRING) message.data else null
             if (isMainFrame && request != null) {
                 host.receive(sourceOrigin.toString(), request) { answer -> replyProxy.postMessage(answer) }
             }
         }
     }
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-        WebViewCompat.addDocumentStartJavaScript(this, dappProviderScript(), origins)
+    val provider = dappProviderScript(chain)
+    if (provider != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        WebViewCompat.addDocumentStartJavaScript(this, provider, origins)
     }
 }

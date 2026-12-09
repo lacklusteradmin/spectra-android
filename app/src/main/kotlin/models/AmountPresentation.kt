@@ -117,6 +117,19 @@ class AmountPresentation(
         }
     }
 
+    /**
+     * What a review says leaves the wallet, the amount and the fee together:
+     * as sure as the fee in it is.
+     */
+    fun reviewedTotal(total: String, fee: NetworkFee?, symbol: String, deploymentId: String?): String {
+        val text = formattedAssetAmount(total, symbol, deploymentId)
+        return when (fee?.bound) {
+            FeeBound.EXACT -> text
+            FeeBound.AT_MOST -> "≤ $text"
+            FeeBound.ESTIMATE, null -> "≈ $text"
+        }
+    }
+
     /** A gas price as a fee row shows it: four significant digits. */
     fun compactGasPrice(gwei: String): String {
         val value = gwei.toDoubleOrNull() ?: return "${localizedDecimal(gwei)} gwei"

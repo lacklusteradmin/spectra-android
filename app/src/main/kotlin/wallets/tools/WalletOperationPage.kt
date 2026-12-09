@@ -22,6 +22,8 @@ import com.precipite.spectra.components.SpectraBottomActionBar
 import com.precipite.spectra.components.SpectraPage
 import com.precipite.spectra.components.SpectraValueRow
 import com.precipite.spectra.models.AppLocalization
+import com.precipite.spectra.models.coinSymbol
+import com.precipite.spectra.models.entry
 import com.precipite.spectra.models.reviewWarningMessages
 import com.precipite.spectra.send.SendArtifactStageActionBar
 import com.precipite.spectra.send.SendArtifactStageSections
@@ -35,9 +37,9 @@ import uniffi.spectra_core.WalletState
  * One transaction a wallet tool builds — a revocation, a closing, a merge,
  * an NFT sent, private funds moved — from what it asks for to its
  * broadcast: the form, when the operation needs input; core's build,
- * summarised as the tool describes it, with the fee and the warnings core's
- * review carries; then the stages every transaction goes through. Each tool
- * says only what is its own.
+ * summarised as the tool describes it, with the fee, what leaves the wallet
+ * and the warnings core's review carries; then the stages every transaction
+ * goes through. Each tool says only what is its own.
  *
  * Pushed on the wallet's tool page. Back is Cancel until the transaction is
  * out of the stages' hands; then the bottom bar's Done closes it.
@@ -141,6 +143,17 @@ internal fun WalletOperationPage(
                         label = AppLocalization.string("Network Fee"),
                         value = app.amounts.reviewedNetworkFee(fee, artifact.chainId),
                     )
+                    artifact.review.total?.let { total ->
+                        SpectraValueRow(
+                            label = AppLocalization.string("Total"),
+                            value = app.amounts.reviewedTotal(
+                                total,
+                                fee,
+                                artifact.chainId.coinSymbol,
+                                artifact.chainId.entry?.nativeDeploymentId,
+                            ),
+                        )
+                    }
                 }
             }
             if (artifact.reviewWarningMessages.isNotEmpty()) {

@@ -48,10 +48,10 @@ import java.net.URISyntaxException
 internal data class DappBrowserRoute(val walletId: String, val url: String) : Route
 
 /**
- * A Cardano wallet's dapps: an address to open in the dapp browser, and the
- * sites core holds as connected to the wallet, each opened again from its
- * row or disconnected. The page is composed again when the browser closes,
- * so the list is read again then. No site opens while Tor is on.
+ * A wallet's dapps: an address to open in the dapp browser, and the sites
+ * core holds as connected to the wallet, each opened again from its row or
+ * disconnected. The page is composed again when the browser closes, so the
+ * list is read again then. No site opens while Tor is on.
  */
 @Composable
 internal fun WalletDappsView(wallet: WalletState) {

@@ -58,7 +58,7 @@ def first_argument(text: str, start: int) -> str:
 
 
 def kotlin_literal(text: str) -> str:
-    return text.encode().decode("unicode_escape").encode("latin-1").decode("utf-8").replace("\\$", "$")
+    return text.replace("\\$", "$").encode().decode("unicode_escape").encode("latin-1").decode("utf-8")
 
 
 def main() -> int:
@@ -81,8 +81,9 @@ def main() -> int:
         for match in CALL.finditer(text):
             argument = first_argument(text, match.end() - 1)
             for literal in LITERAL.finditer(argument):
-                # An empty fallback and a template built at run time are not keys.
-                if not literal.group(1) or re.search(r"\$[{A-Za-z_]", literal.group(1)):
+                # An empty fallback and a template built at run time are not
+                # keys; an escaped `\$`, as in `%1\$lld`, is part of one.
+                if not literal.group(1) or re.search(r"(?<!\\)\$[{A-Za-z_]", literal.group(1)):
                     continue
                 used.setdefault(kotlin_literal(literal.group(1)), str(path.relative_to(ROOT)))
     missing = 0

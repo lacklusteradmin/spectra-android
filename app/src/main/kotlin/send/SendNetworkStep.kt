@@ -49,48 +49,52 @@ import uniffi.spectra_core.SendPreview
 
 /**
  * The send flow's network section: fee estimates and the per-chain options
- * that go with them. Shown inside the review's disclosure, which already
- * names it: no page header of its own.
+ * that go with them, and a Bitcoin send's fee rate, coins and further
+ * recipients. Shown inside the review's disclosure, which already names it:
+ * no page header of its own.
  */
 @Composable
 internal fun SendNetworkStep() {
     val app = LocalAppState.current
     val selectedCoin = app.selectedSendCoin
-    if (selectedCoin?.chainId?.hasSendPreview == true) {
-        SpectraCard(elevated = true) {
-            Column(modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l)) {
-                // One branch per preview shape. The chain decides which,
-                // through the registry; nothing here names one.
-                if (selectedCoin.chainId.isEvm) {
-                    EvmNetworkContent(app, selectedCoin)
-                } else {
-                    SimpleFeeContent(app, selectedCoin, selectedCoin.chainId)
-                }
-                SendPreviewDetails(app, selectedCoin)
-            }
-        }
-    } else {
-        SpectraCard {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l),
-                verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
-            ) {
-                NetworkSectionHeader(AppLocalization.string("Network"))
-                Text(
-                    if (selectedCoin != null) {
-                        AppLocalization.format(
-                            "Spectra will prepare the %@ transfer with the default %@ network policy.",
-                            selectedCoin.symbol,
-                            selectedCoin.chainName,
-                        )
+    Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m)) {
+        if (selectedCoin?.chainId?.hasSendPreview == true) {
+            SpectraCard(elevated = true) {
+                Column(modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l)) {
+                    // One branch per preview shape. The chain decides which,
+                    // through the registry; nothing here names one.
+                    if (selectedCoin.chainId.isEvm) {
+                        EvmNetworkContent(app, selectedCoin)
                     } else {
-                        AppLocalization.string("Select an asset to load network details.")
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = secondaryText,
-                )
+                        SimpleFeeContent(app, selectedCoin, selectedCoin.chainId)
+                    }
+                    SendPreviewDetails(app, selectedCoin)
+                }
+            }
+        } else {
+            SpectraCard {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l),
+                    verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
+                ) {
+                    NetworkSectionHeader(AppLocalization.string("Network"))
+                    Text(
+                        if (selectedCoin != null) {
+                            AppLocalization.format(
+                                "Spectra will prepare the %@ transfer with the default %@ network policy.",
+                                selectedCoin.symbol,
+                                selectedCoin.chainName,
+                            )
+                        } else {
+                            AppLocalization.string("Select an asset to load network details.")
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = secondaryText,
+                    )
+                }
             }
         }
+        if (selectedCoin != null && app.sendFlow.takesUtxoOptions) SendUtxoOptionsCard(app, selectedCoin)
     }
 }
 

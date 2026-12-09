@@ -98,6 +98,7 @@ import com.precipite.spectra.models.subtitleText
 import com.precipite.spectra.models.titleText
 import com.precipite.spectra.send.openReplacementComposer
 import com.precipite.spectra.send.replaceableSend
+import com.precipite.spectra.wallets.tools.BitcoinReplacementRoute
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -243,6 +244,7 @@ private fun PendingActionsCard(app: AppState, transaction: TransactionRecord) {
     val canRebroadcast = transaction.actions.rebroadcastUnavailableReason == null
     val replaceable = app.replaceableSend(transaction.id)
     if (!canRecheck && !canRebroadcast && replaceable == null) return
+    val navigator = LocalNavigator.current
     // A recheck or rebroadcast finishes even if the page is left.
     val scope = app.scope
     // What the last action on this page — a recheck, a rebroadcast — came to.
@@ -258,6 +260,17 @@ private fun PendingActionsCard(app: AppState, transaction: TransactionRecord) {
             }
         }
     }
+    // A Bitcoin send is replaced at a rate asked on a page of its own; an EVM
+    // one is rebuilt in the composer at its nonce.
+    fun replace(cancel: Boolean) {
+        val pending = replaceable ?: return
+        val rate = pending.feeRate
+        if (rate != null) {
+            navigator.push(BitcoinReplacementRoute(pending.walletId, pending.transactionId, rate, cancel))
+        } else {
+            run { app.openReplacementComposer(transaction.id, cancel) }
+        }
+    }
     SpectraDetailCard(title = AppLocalization.string("Pending Transaction")) {
         if (app.sendFlow.isPreparingReplacement || isRunningAction) {
             SpectraLoadingRow(title = AppLocalization.string("Working…"))
@@ -265,7 +278,7 @@ private fun PendingActionsCard(app: AppState, transaction: TransactionRecord) {
             Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
                 if (replaceable?.canSpeedUp == true) {
                     Button(
-                        onClick = { run { app.openReplacementComposer(transaction.id, cancel = false) } },
+                        onClick = { replace(cancel = false) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = SpectraLayout.rowMinHeight),
                     ) {
                         Icon(Icons.Outlined.Speed, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -285,7 +298,7 @@ private fun PendingActionsCard(app: AppState, transaction: TransactionRecord) {
                 }
                 if (replaceable != null) {
                     OutlinedButton(
-                        onClick = { run { app.openReplacementComposer(transaction.id, cancel = true) } },
+                        onClick = { replace(cancel = true) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = SpectraLayout.rowMinHeight),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
@@ -299,7 +312,9 @@ private fun PendingActionsCard(app: AppState, transaction: TransactionRecord) {
         replaceable?.let {
             Text(
                 AppLocalization.string(
-                    if (it.canSpeedUp) {
+                    if (it.feeRate != null) {
+                        "A speed-up pays the same recipients at a higher fee rate. A cancel pays everything this send spent back to this wallet."
+                    } else if (it.canSpeedUp) {
                         "This opens the Send composer with the same nonce and higher fee defaults so you can safely speed up or cancel the pending transaction."
                     } else {
                         "This opens the Send composer with the same nonce and higher fee defaults so you can cancel the pending transfer. A token transfer cannot be rebuilt from its record, so it cannot be sped up."

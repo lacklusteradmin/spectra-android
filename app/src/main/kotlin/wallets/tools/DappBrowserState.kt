@@ -47,11 +47,11 @@ internal class PendingDappRequest(
 }
 
 /**
- * The dapp browser's side of CIP-30, for one wallet. Each call the page's
- * main frame posts goes to core with the origin the WebView reports for that
- * frame, and core's answer goes back to the page unread. What core asks the
- * user to approve waits here, shown one at a time in the order core asked;
- * the rest wait behind it.
+ * The dapp browser's side of the provider core gives one wallet's pages.
+ * Each call the page's main frame posts goes to core with the origin the
+ * WebView reports for that frame, and core's answer goes back to the page
+ * unread. What core asks the user to approve waits here, shown one at a time
+ * in the order core asked; the rest wait behind it.
  */
 internal class DappBrowserState(
     private val app: AppState,

@@ -56,6 +56,7 @@ internal fun SendConfirmationStep() {
                     sender = app.selectedWalletForSend()?.address,
                     recipient = flow.currentRecipient?.address ?: flow.address,
                 )
+                flow.utxoOptions?.let { FurtherRecipientRows(selectedCoin.chainId, selectedCoin.symbol, it.additionalPayments) }
                 SpectraDivider()
                 val fee = networkFeeText(app, confirmedQuote)
                 SendCostRows(fee = fee, total = totalText(app, confirmedQuote, fee))
@@ -108,15 +109,18 @@ internal fun SendConfirmationStep() {
 
 /**
  * The fee as far as it is known: being quoted, quoted, unavailable, or — on
- * a network whose fee only the built transaction fixes — set at build. A
- * quote that is not yet asked for (typing pauses first) is on its way, not
- * absent; an override still being typed is answered beside its field.
+ * a network whose fee only the built transaction fixes, or a Bitcoin send
+ * whose rate, coins or further recipients the quote did not price — set at
+ * build. A quote that is not yet asked for (typing pauses first) is on its
+ * way, not absent; an override still being typed is answered beside its
+ * field.
  */
 private fun networkFeeText(app: AppState, confirmedQuote: OwnedSendPreview?): String {
     val flow = app.sendFlow
     if (flow.evmNonceValidationError != null || flow.customEvmFeeValidationError != null) {
         return AppLocalization.string("Unavailable")
     }
+    if (flow.utxoOptions != null) return AppLocalization.string("Set when the transaction is built")
     if (flow.previewError != null) return AppLocalization.string("Unavailable")
     if (flow.isPreparingPreview || !flow.quoteIsCurrent) return AppLocalization.string("Estimating…")
     val quote = confirmedQuote ?: return AppLocalization.string("Set when the transaction is built")
@@ -133,7 +137,9 @@ private fun totalText(app: AppState, confirmedQuote: OwnedSendPreview?, feeText:
     if (!coin.isNativeCoin) return null
     val flow = app.sendFlow
     val total = confirmedQuote?.total
-    if (total == null || flow.isPreparingPreview || flow.previewError != null || !flow.quoteIsCurrent) return feeText
+    if (total == null || flow.isPreparingPreview || flow.previewError != null || !flow.quoteIsCurrent || flow.utxoOptions != null) {
+        return feeText
+    }
     return "≈ " + app.amounts.formattedAssetAmount(total, coin.symbol, coin.id)
 }
 

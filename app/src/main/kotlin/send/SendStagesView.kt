@@ -106,15 +106,16 @@ internal fun SendStagesView(progress: SendProgress) {
             // dialog asks before anything is saved.
             suggestedContactName = progress.transaction?.let { AppLocalization.format("%@ Recipient", artifact.symbol) },
         )
-        // What the quote the send was built from estimated, as the review put
-        // it. A receipt states the fee paid instead.
+        FurtherRecipientRows(artifact.chainId, artifact.symbol, artifact.additionalPayments)
+        // The fee as the review put it: what the quote estimated, or what the
+        // built transaction pays. A receipt states the fee paid instead.
         val fee = artifact.review.networkFee
         if (!hasFinalHistoryStatus && fee != null) {
             SpectraDivider()
             SendCostRows(
                 fee = app.amounts.reviewedNetworkFee(fee, artifact.chainId),
                 total = artifact.review.total?.let {
-                    "≈ " + app.amounts.formattedAssetAmount(it, artifact.symbol, artifact.chainId.entry?.nativeDeploymentId)
+                    app.amounts.reviewedTotal(it, fee, artifact.symbol, artifact.chainId.entry?.nativeDeploymentId)
                 },
             )
         }

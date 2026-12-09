@@ -1,5 +1,100 @@
 # Changelog
 
+## Beta Commit 287
+
+- **A pending Bitcoin send is sped up or cancelled at a fee rate the user
+  gives** (`TransactionDetailScreen.kt`, `BitcoinFeeBumpView.kt`,
+  `WalletToolsEntries.kt`)
+  - Where core lists the send with the rate it pays (`ReplaceableSend.feeRate`),
+    Speed Up This Transaction and Cancel This Transaction open a page that
+    states that rate and asks a new one; core builds the replacement
+    (`buildBitcoinReplacement`), which the page signs and broadcasts through
+    the stages (before: both opened the composer at the send's nonce, which
+    only an EVM send has).
+  - The pending card explains a Bitcoin replacement in its own sentence
+    rather than the composer's.
+- **The coins page says what holds each coin back, freezes and thaws a coin,
+  and speeds up an unconfirmed one by a child** (`WalletCoinsView.kt`,
+  `BitcoinFeeBumpView.kt`)
+  - A coin shows core's hold, Maturing, Inscribed with its inscriptions' ids,
+    Carries Other Assets or Not Listed by the Ordinals Indexer, and Frozen
+    (before: Maturing for any coin a send could not spend).
+  - Freeze Coin and Thaw Coin on every coin (`setCoinFrozen`), the coins read
+    again after; a refusal shows above the list.
+  - On a network whose sends take coin options (`takesUtxoSendOptions`), a
+    signing wallet's coin with no confirmations offers Speed Up With a Child
+    Transaction: a page that asks the fee rate, and core's child
+    (`buildBitcoinChildPaysForParent`) signed and broadcast through the
+    stages.
+- **A Bitcoin send takes a fee rate, chosen coins and further recipients**
+  (`SendFlowState.kt`, `SendUtxoOptionsCard.kt`, `SendNetworkStep.kt`,
+  `SendConfirmationStep.kt`, `SendStagesView.kt`,
+  `SendTransferPartiesView.kt`)
+  - Under Fee and advanced settings, where `takesUtxoSendOptions` and the
+    asset is the network's own coin: Fee Rate (sat/vB), empty for the
+    network's rate; Choose Coins, a sheet of the wallet's coins with no hold
+    and not frozen, Wallet Chooses by default; and Further Recipients, each an
+    address and an amount. They reach core in `SendReviewInput.utxo`, none
+    when nothing is set.
+  - Another wallet clears the chosen coins, and another asset all three.
+  - With any of them set, the review before the build says the fee and total
+    are set when the transaction is built (before: the quote's estimate,
+    which prices none of them).
+  - The review lists the further recipients, before the build and after it.
+- **A built transaction's total is as sure as its fee**
+  (`AmountPresentation.kt`, `SendStagesView.kt`, `WalletOperationPage.kt`)
+  - A built send's total has no ≈ when the fee is exact, as a Bitcoin send's
+    now is, and ≤ when the fee is at most (before: always ≈).
+  - A wallet tool's transaction shows the review's total under its fee where
+    core states one.
+- **A Bitcoin wallet's inscriptions list and send as NFTs**
+  (`WalletNftsView.kt`): Ordinals is a standard, and an inscription shows
+  its number after `#` and its id under Inscription ID.
+- **A cancel's and a child's history rows and a replaced send's failure are
+  worded** (`CoreModels.kt`): Cancel %@ Send, Speed Up %@, and "Replaced
+  by transaction %@, which pays a higher fee."
+- **A Bitcoin wallet's dApp browser gives pages Bitcoin's provider and
+  signs their PSBTs and messages** (`DappBrowserView.kt`,
+  `DappApprovalViews.kt`)
+  - The browser injects core's provider for the wallet's network
+    (`dappProviderScript(chain)`), none on a network that connects to no
+    dApps (before: Cardano's on every page).
+  - The page posts to the `spectraDapp` web message listener (before:
+    `spectraCardano`).
+  - A PSBT to sign shows the site, what the wallet's coin changes by and the
+    fee, each output to another script by its address, Runestone, Data with
+    its hex or Script Without an Address, with its amount; then how many
+    inputs it signs, a warning where others may add inputs, whether it
+    broadcasts or finalizes, and its transaction id.
+  - A message to sign shows the site, the address and the message.
+  - Signing either takes the device owner and, where the wallet has one, its
+    password, as a transaction does.
+- **The string scan reads a positional key** (`scripts/missing-strings.py`):
+  a literal with an escaped `\$` before a letter, such as `"%1\$lld"`, is
+  checked as a key (before: skipped as a template built at run time).
+- **The string tables are synced from spectra** (`assets/strings/`)
+  - They add the sentences above, the Ordinals endpoint capability, the
+    account descriptor format, core's Bitcoin, inscription and PSBT
+    refusals, the rune prompt Rune ID (BLOCK:TX) and the fee description of
+    a rune's send.
+  - Core's refusals of an input another signed transaction holds and of NFTs
+    on another network are reworded, the second to name Bitcoin.
+  - The token's carried coin is "The token goes with %@ %@, which the
+    recipient keeps." (`DisplayFormatting.kt`).
+- Tests: 7 new
+  - UTXO send options 5: options sent when nothing is set, a blank fee rate
+    sent instead of the network's, a rate or an amount sent in the device's
+    decimal form, a blank recipient row sent or a half-typed one dropped, or
+    a held or frozen coin offered to choose.
+  - dApp WebView 2: a Bitcoin wallet's page without Bitcoin's provider or
+    with Cardano's, and a provider given to a page on a network that
+    connects to no dApps.
+- Total: 21 .kt files changed (3 new), +1023 −102 lines; scripts:
+  `scripts/missing-strings.py`; asset files: `assets/strings/`
+  (`RuntimeStrings`, 3 tables); dependencies unchanged; `make lint`
+  passing; tests passing in `make test` 8 → 13 and `make test-device`
+  16 → 18.
+
 ## Beta Commit 286
 
 - **The docs link spectra and spectra-apple and read like theirs**

@@ -49,13 +49,15 @@ import uniffi.spectra_core.Chain
 import uniffi.spectra_core.DappApprovalRequest
 import uniffi.spectra_core.DappAssetAmount
 import uniffi.spectra_core.DappDataReview
+import uniffi.spectra_core.DappMessageReview
+import uniffi.spectra_core.DappPsbtReview
 import uniffi.spectra_core.DappStakeAction
 import uniffi.spectra_core.DappTransactionReview
 import uniffi.spectra_core.WalletState
 
 // What the dapp browser asks the user before core answers the page: a
-// connection, a transaction to sign or data to sign, each from core's own
-// review. A connection is a short choice in a bottom sheet; a signature is a
+// connection, a transaction, a PSBT, data or a message to sign, each from
+// core's own review. A connection is a short choice in a bottom sheet; a signature is a
 // page over the browser, which takes the wallet's password on the page
 // rather than in a sheet. Declining, or leaving either, answers the page
 // with core's refusal.
@@ -72,6 +74,14 @@ internal fun DappApprovalView(wallet: WalletState, browser: DappBrowserState, re
         is DappApprovalRequest.SignData ->
             DappSignPage(AppLocalization.string("Sign Data"), browser, request) {
                 DappDataReviewSection(request.origin, asked.review, wallet.chainId)
+            }
+        is DappApprovalRequest.SignPsbt ->
+            DappSignPage(AppLocalization.string("Sign Transaction"), browser, request) {
+                DappPsbtReviewSections(request.origin, asked.review, wallet.chainId)
+            }
+        is DappApprovalRequest.SignMessage ->
+            DappSignPage(AppLocalization.string("Sign Message"), browser, request) {
+                DappMessageReviewSection(request.origin, asked.review, wallet.chainId)
             }
     }
 }
@@ -264,6 +274,91 @@ private fun DappDataReviewSection(origin: String, review: DappDataReview, chain:
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+    }
+}
+
+/**
+ * A dapp's PSBT as it touches the wallet, in core's words and order: what
+ * the wallet's coin changes by and the fee, each output paying another
+ * script, and how far the signature goes.
+ */
+@Composable
+private fun DappPsbtReviewSections(origin: String, review: DappPsbtReview, chain: Chain) {
+    val coin = { amount: String -> AppLocalization.format("%@ %@", amount, chain.coinSymbol) }
+    ToolSection {
+        SpectraValueRow(label = AppLocalization.string("Site"), value = origin)
+        SpectraValueRow(label = AppLocalization.string("Wallet Change"), value = coin(review.coinChange))
+        SpectraValueRow(label = AppLocalization.string("Network Fee"), value = coin(review.fee))
+    }
+    if (review.outputs.isNotEmpty()) {
+        ToolListSection(items = review.outputs, title = AppLocalization.string("Sent To")) { output ->
+            Column(modifier = Modifier.spectraRowPadding(), verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs)) {
+                val address = output.address
+                val data = output.data
+                when {
+                    address != null -> AddressText(address, chain)
+                    output.runestone -> Text(AppLocalization.string("Runestone"), style = MaterialTheme.typography.bodyMedium)
+                    data != null -> {
+                        Text(AppLocalization.string("Data"), style = MaterialTheme.typography.bodyMedium)
+                        SelectionContainer {
+                            Text(
+                                breakableAnywhere(data),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            )
+                        }
+                    }
+                    else -> Text(AppLocalization.string("Script Without an Address"), style = MaterialTheme.typography.bodyMedium)
+                }
+                AmountText(coin(output.amount))
+            }
+        }
+    }
+    ToolSection {
+        Text(
+            AppLocalization.format(
+                "Signs %1\$lld of %2\$lld inputs.",
+                review.signedInputs.toLong(),
+                review.signedInputs.toLong() + review.unsignedInputs.toLong(),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (review.anyoneCanPay) {
+            SpectraLabel(
+                text = AppLocalization.string("Others may add inputs to this transaction."),
+                icon = Icons.Outlined.Group,
+                color = SpectraColors.semantic.warning,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        when {
+            review.broadcasts -> Text(
+                AppLocalization.string("Broadcasts the transaction once signed."),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            review.finalizes -> Text(
+                AppLocalization.string("Finalizes the inputs it signs."),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+    ToolSection {
+        SpectraValueRow(
+            label = AppLocalization.string("Transaction ID"),
+            value = review.transactionId,
+            style = SpectraValueStyle.Identifier,
+        )
+    }
+}
+
+/** A message a page asks the wallet to sign, and the address that signs it. */
+@Composable
+private fun DappMessageReviewSection(origin: String, review: DappMessageReview, chain: Chain) {
+    ToolSection {
+        SpectraValueRow(label = AppLocalization.string("Site"), value = origin)
+        LabelledBlock(AppLocalization.string("Address")) { AddressText(review.address, chain) }
+    }
+    ToolSection(title = AppLocalization.string("Message")) {
+        SelectionContainer { Text(review.message, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

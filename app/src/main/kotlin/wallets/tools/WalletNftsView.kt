@@ -47,7 +47,8 @@ internal data class SendNftRoute(val walletId: String, val nft: WalletNft) : Rou
 /**
  * The NFTs a wallet holds, as core reads them: an EVM wallet's ERC-721 and
  * ERC-1155 tokens from its network's Blockscout inventory, a Cardano
- * wallet's CIP-25 and CIP-68 assets from their metadata. Sending one, core
+ * wallet's CIP-25 and CIP-68 assets from their metadata, a Bitcoin wallet's
+ * Ordinals inscriptions from the Ordinals indexer. Sending one, core
  * checks the standard and the wallet's holding and builds the transfer as a
  * send, which its page signs and broadcasts through the same stages. Token
  * images are not loaded: a token's metadata can point at any host, and
@@ -90,7 +91,9 @@ internal fun WalletNftsView(wallet: WalletState) {
                                 )
                             }
                         }
-                        IdentifierText(if (nft.standard.isEvm) "#${nft.tokenId}" else nft.tokenId)
+                        // An EVM token's id and an inscription's number read after `#`.
+                        val isNumbered = nft.standard.isEvm || nft.standard == NftStandard.ORDINALS
+                        IdentifierText(if (isNumbered) "#${nft.tokenId}" else nft.tokenId)
                         IdentifierText(nft.contract, style = MaterialTheme.typography.labelSmall)
                         if (!wallet.signing.isWatchOnly) {
                             ToolRowButton(
@@ -118,6 +121,7 @@ internal val NftStandard.label: String
         NftStandard.ERC1155 -> "ERC-1155"
         NftStandard.CIP25 -> "CIP-25"
         NftStandard.CIP68 -> "CIP-68"
+        NftStandard.ORDINALS -> "Ordinals"
     }
 
 /** An EVM collection's: a contract and a token id, rather than a Cardano policy and asset name. */
@@ -203,8 +207,19 @@ internal fun SendNftView(wallet: WalletState, nft: WalletNft) {
 private fun NftTokenSection(nft: WalletNft) {
     ToolSection {
         SpectraValueRow(label = AppLocalization.string("Token"), value = nft.title)
-        IdentifierValueRow(AppLocalization.string(if (nft.standard.isEvm) "Token ID" else "Asset Name"), nft.tokenId)
+        val isCardano = nft.standard == NftStandard.CIP25 || nft.standard == NftStandard.CIP68
+        IdentifierValueRow(AppLocalization.string(if (isCardano) "Asset Name" else "Token ID"), nft.tokenId)
         SpectraValueRow(label = AppLocalization.string("Standard"), value = nft.standard.label)
-        IdentifierValueRow(AppLocalization.string(if (nft.standard.isEvm) "Contract" else "Policy ID"), nft.contract)
+        // An inscription's id names it, as a contract or a policy names a collection.
+        IdentifierValueRow(
+            AppLocalization.string(
+                when (nft.standard) {
+                    NftStandard.ERC721, NftStandard.ERC1155 -> "Contract"
+                    NftStandard.CIP25, NftStandard.CIP68 -> "Policy ID"
+                    NftStandard.ORDINALS -> "Inscription ID"
+                },
+            ),
+            nft.contract,
+        )
     }
 }

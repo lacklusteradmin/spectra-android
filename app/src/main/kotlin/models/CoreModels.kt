@@ -190,6 +190,8 @@ val TransactionRecord.titleText: String
         TransactionKind.TRUST_ASSET -> AppLocalization.string("Trust Asset")
         TransactionKind.REMOVE_TRUST_LINE -> AppLocalization.string("Remove Trust Line")
         TransactionKind.SHIELD -> AppLocalization.format("Shield %@", symbol)
+        TransactionKind.CANCEL_SEND -> AppLocalization.format("Cancel %@ Send", symbol)
+        TransactionKind.SPEED_UP -> AppLocalization.format("Speed Up %@", symbol)
     }
 
 /** The network and wallet, prefixing the asset name for token transfers. */
@@ -272,6 +274,8 @@ val TransactionRecord.localizedFailureReason: String?
         TransactionFailure.RebroadcastOutcomeUnknown ->
             AppLocalization.string("Rebroadcast outcome unknown; check network status before retrying.")
         is TransactionFailure.Reported -> reason.message
+        is TransactionFailure.Replaced ->
+            AppLocalization.format("Replaced by transaction %@, which pays a higher fee.", reason.transactionHash)
     }
 
 /** An indexer's proper name, when one was the record's history source. */
