@@ -56,7 +56,7 @@ internal fun SendConfirmationStep() {
                     sender = app.selectedWalletForSend()?.address,
                     recipient = flow.currentRecipient?.address ?: flow.address,
                 )
-                flow.utxoOptions?.let { FurtherRecipientRows(selectedCoin.chainId, selectedCoin.symbol, it.additionalPayments) }
+                flow.sendOptions?.let { FurtherRecipientRows(selectedCoin.chainId, selectedCoin.symbol, it.additionalPayments) }
                 SpectraDivider()
                 val fee = networkFeeText(app, confirmedQuote)
                 SendCostRows(fee = fee, total = totalText(app, confirmedQuote, fee))
@@ -120,7 +120,7 @@ private fun networkFeeText(app: AppState, confirmedQuote: OwnedSendPreview?): St
     if (flow.evmNonceValidationError != null || flow.customEvmFeeValidationError != null) {
         return AppLocalization.string("Unavailable")
     }
-    if (flow.utxoOptions != null) return AppLocalization.string("Set when the transaction is built")
+    if (flow.sendOptions != null) return AppLocalization.string("Set when the transaction is built")
     if (flow.previewError != null) return AppLocalization.string("Unavailable")
     if (flow.isPreparingPreview || !flow.quoteIsCurrent) return AppLocalization.string("Estimating…")
     val quote = confirmedQuote ?: return AppLocalization.string("Set when the transaction is built")
@@ -137,7 +137,7 @@ private fun totalText(app: AppState, confirmedQuote: OwnedSendPreview?, feeText:
     if (!coin.isNativeCoin) return null
     val flow = app.sendFlow
     val total = confirmedQuote?.total
-    if (total == null || flow.isPreparingPreview || flow.previewError != null || !flow.quoteIsCurrent || flow.utxoOptions != null) {
+    if (total == null || flow.isPreparingPreview || flow.previewError != null || !flow.quoteIsCurrent || flow.sendOptions != null) {
         return feeText
     }
     return "≈ " + app.amounts.formattedAssetAmount(total, coin.symbol, coin.id)

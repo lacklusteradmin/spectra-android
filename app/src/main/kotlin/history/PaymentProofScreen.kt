@@ -27,36 +27,47 @@ import uniffi.spectra_core.MoneroPaymentProof
 
 /**
  * The proof of a Monero payment, as core derives and checks it: the
- * transaction, its key and the address it paid. The recipient, or anyone
- * they show it to, checks it with monero-wallet-cli's `check_tx_key`.
+ * transaction, its key and each address it paid. A recipient, or anyone
+ * they show it to, checks their own with monero-wallet-cli's `check_tx_key`.
  */
 @Composable
 internal fun PaymentProofScreen(proof: MoneroPaymentProof, chain: Chain) {
-    val command = "check_tx_key ${proof.txid} ${proof.txKey} ${proof.address}"
     SpectraPage(title = AppLocalization.string("Payment Proof")) {
         SpectraRowSection(
             footer = AppLocalization.string(
-                "Anyone with these three can see that this address received the amount, and nothing else about the wallet. Share them only with whoever needs to check the payment.",
+                "Anyone with the transaction, its key and an address can see what that address received, and nothing else about the wallet. Share them only with whoever needs to check the payment.",
             ),
             dividerInset = SpectraLayout.rowHorizontal,
         ) {
             row { ProofCopyRow(AppLocalization.string("Transaction ID"), proof.txid) }
             row { ProofCopyRow(AppLocalization.string("Transaction Key"), proof.txKey) }
-            row { ProofCopyRow(AppLocalization.string("Address"), proof.address, shown = readableAddress(proof.address, chain)) }
-            row {
-                SpectraValueRow(
-                    label = AppLocalization.string("Proves"),
-                    value = AmountPresentation.exactAmount(proof.amount, chain.coinSymbol),
-                    modifier = Modifier.spectraRowPadding(),
-                )
-            }
         }
-        SpectraRowSection(
-            footer = AppLocalization.string(
-                "Any Monero wallet checks the proof with its transaction-key check, such as this command in monero-wallet-cli.",
-            ),
-        ) {
-            row { ProofCopyRow(AppLocalization.string("Command"), command) }
+        proof.payments.forEachIndexed { index, payment ->
+            SpectraRowSection(
+                footer = if (index == proof.payments.lastIndex) {
+                    AppLocalization.string(
+                        "Any Monero wallet checks each payment with its transaction-key check, such as these commands in monero-wallet-cli.",
+                    )
+                } else {
+                    null
+                },
+                dividerInset = SpectraLayout.rowHorizontal,
+            ) {
+                row { ProofCopyRow(AppLocalization.string("Address"), payment.address, shown = readableAddress(payment.address, chain)) }
+                row {
+                    SpectraValueRow(
+                        label = AppLocalization.string("Proves"),
+                        value = AmountPresentation.exactAmount(payment.amount, chain.coinSymbol),
+                        modifier = Modifier.spectraRowPadding(),
+                    )
+                }
+                row {
+                    ProofCopyRow(
+                        AppLocalization.string("Command"),
+                        "check_tx_key ${proof.txid} ${proof.txKey} ${payment.address}",
+                    )
+                }
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.outlined.AddToPhotos
 import androidx.compose.material.icons.outlined.Apps
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
@@ -78,6 +80,8 @@ val WalletAction.title: String
             WalletAction.ADD_KEYS -> "Add Keys"
             WalletAction.STAKE -> "Staking"
             WalletAction.SCAN_BLOCKS -> "Sync Local Wallet"
+            WalletAction.IMPORT_KEY_IMAGES -> "Import Key Images"
+            WalletAction.PROOFS -> "Proofs"
             WalletAction.COINS -> "Addresses and Coins"
             WalletAction.HELD_TOKENS -> "Tokens Held"
             WalletAction.TOKEN_APPROVALS -> "Token Approvals"
@@ -113,6 +117,8 @@ val WalletAction.icon: ImageVector
         WalletAction.ADD_KEYS -> Icons.Outlined.Key
         WalletAction.STAKE -> Icons.Outlined.Savings
         WalletAction.SCAN_BLOCKS -> Icons.Outlined.Layers
+        WalletAction.IMPORT_KEY_IMAGES -> Icons.Outlined.FileOpen
+        WalletAction.PROOFS -> Icons.AutoMirrored.Outlined.FactCheck
         WalletAction.COINS -> Icons.AutoMirrored.Outlined.ListAlt
         WalletAction.HELD_TOKENS -> Icons.Outlined.Toll
         WalletAction.TOKEN_APPROVALS -> Icons.Outlined.VerifiedUser

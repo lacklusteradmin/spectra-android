@@ -57,7 +57,7 @@ import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletCoins
 import uniffi.spectra_core.WalletState
 import uniffi.spectra_core.displayAddress
-import uniffi.spectra_core.takesUtxoSendOptions
+import uniffi.spectra_core.offersChildPaysForParent
 
 /**
  * The addresses an account-discovery UTXO wallet has handed out and the
@@ -99,7 +99,7 @@ internal fun WalletCoinsView(wallet: WalletState) {
                 coins = read,
                 onFreeze = ::setFrozen,
                 // A child is signed by the wallet's own key; a watched wallet has none.
-                onSpeedUp = if (wallet.signing.isWatchOnly || !takesUtxoSendOptions(read.chain)) {
+                onSpeedUp = if (wallet.signing.isWatchOnly || !offersChildPaysForParent(read.chain)) {
                     null
                 } else {
                     { output -> navigator.push(ChildPaysForParentRoute(wallet.id, output)) }

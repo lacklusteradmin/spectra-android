@@ -95,7 +95,8 @@ internal fun SendNetworkStep() {
                 }
             }
         }
-        if (selectedCoin != null && app.sendFlow.takesUtxoOptions) SendUtxoOptionsCard(app, selectedCoin)
+        val offered = app.sendFlow.optionsOffered
+        if (selectedCoin != null && offered != NO_OPTIONS) SendOptionsCard(app, selectedCoin, offered)
     }
 }
 

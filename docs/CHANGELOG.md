@@ -1,5 +1,65 @@
 # Changelog
 
+## Beta Commit 289
+
+- **The send page offers each option core says the network's coin takes**
+  (`SendOptionsCard.kt`, `SendFlowState.optionsOffered`,
+  `sendOptionsOffered`)
+  - A Monero send offers a fee priority, Slow, Normal, Fast or Fastest, and
+    further recipients (before: no options on Monero).
+  - Each control shows, and each value goes to core, only where core offers
+    it (before: all three wherever `takesUtxoSendOptions` was true).
+  - A priority goes to core only when it is not Normal; another holding or
+    closing the composer resets it to Normal.
+  - A priority other than Normal, like a fee rate, leaves the fee and total
+    to the built transaction's review (`SendFlowState.sendOptions`).
+  - `SendUtxoOptionsCard.kt` is `SendOptionsCard.kt`, and
+    `UtxoSendOptionsTest.kt` is `SendOptionsTest.kt`.
+- **A Monero payment proof lists every address the transaction paid**
+  (`PaymentProofScreen.kt`, `MoneroPaymentProof.payments`): each with what it
+  received and its own `check_tx_key` command, under one transaction key
+  (before: one address and amount).
+- **The coins page asks core's `offersChildPaysForParent` whether to offer
+  Speed Up** (`WalletCoinsView.kt`; before: `takesUtxoSendOptions`, the same
+  networks).
+- **A Monero wallet's page opens Proofs** (`MoneroProofsView.kt`,
+  `WalletAction.PROOFS`)
+  - It makes and checks payment, spend and reserve proofs through core and
+    shows what a check found; a view-only wallet makes payment proofs and
+    checks the other two.
+  - Making a spend or reserve proof asks for device authentication, like a
+    send, and the wallet's password where it has one.
+- **A view-only Monero wallet's page opens Import Key Images**
+  (`MoneroKeyImagesView.kt`, `WalletAction.IMPORT_KEY_IMAGES`): it opens the
+  file `export_key_images` wrote with the system's document picker, shows how
+  many key images matched, and draws the wallet's sync under it, which starts
+  over.
+- **Creating a Monero wallet offers the 25-word seed or a 16-word Polyseed**
+  (`WalletDerivationOptionsPage.kt`, `WalletImportDraft.formatNote`)
+  - Lengths of different formats are named by their format (before: by word
+    count; Monero offered one length).
+  - The caption under the lengths is the chosen format's: the twelve-words
+    sentence for a BIP-39 phrase only (before: on every network, TON's,
+    Algorand's and Monero's included), and one each for the Monero seed and
+    Polyseed.
+- **Importing a Monero private spend key asks for a restore height**
+  (`WalletSecretStep.kt`), with the card a phrase import shows (core now
+  takes a Monero spend key; before: no private-key import on Monero).
+- **Advanced Options shows only the derivation overrides core offers**
+  (`WalletDerivationOptionsPage.kt`, `WalletImportDraft.asksPassphrase` and
+  `asksHmacKey`): each where the method's setup fields name it, and the path
+  card only when it holds a path or an override (before: both on every
+  network, Monero's included, where core refused them).
+- Tests: 1 new
+  - send options 1: an option sent where the network does not offer it (a
+    Monero send's fee rate or coins, a Bitcoin send's priority, any option
+    where none is offered).
+  - send options, updated: a Normal priority sent.
+- Total: 15 .kt files changed (2 new, 2 renamed), +734 −119 lines; asset files:
+  `assets/strings/` (`RuntimeStrings`, 3 tables); dependencies unchanged;
+  `make lint` passing; tests passing in `make test` 13 → 14 and
+  `make test-device` 18 → 18.
+
 ## Beta Commit 288
 
 - **The send page's fee note reads in the app's language, as Fee Basis**

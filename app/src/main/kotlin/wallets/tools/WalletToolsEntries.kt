@@ -75,6 +75,8 @@ private fun WalletToolPage(wallet: WalletState, action: WalletAction) {
     when (action) {
         WalletAction.MULTISIG -> WalletMultisigView(wallet)
         WalletAction.SCAN_BLOCKS -> WalletBlockScanView(wallet)
+        WalletAction.IMPORT_KEY_IMAGES -> MoneroKeyImagesView(wallet)
+        WalletAction.PROOFS -> MoneroProofsView(wallet)
         WalletAction.COINS -> WalletCoinsView(wallet)
         WalletAction.HELD_TOKENS -> WalletHeldTokensView(wallet)
         WalletAction.TOKEN_APPROVALS -> WalletApprovalsView(wallet)

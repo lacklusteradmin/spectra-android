@@ -24,6 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -58,18 +63,21 @@ import com.precipite.spectra.models.AppLocalization
 import com.precipite.spectra.models.userErrorMessage
 import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.CoinOutpoint
+import uniffi.spectra_core.FeePriority
+import uniffi.spectra_core.SendOptionsOffered
 import uniffi.spectra_core.SendPayment
 import uniffi.spectra_core.UnspentOutput
 
 /**
- * A Bitcoin send's options beside its first recipient and amount: the fee
- * rate, the coins it spends and the recipients it pays after the first.
- * Offered where the composer's [SendFlowState.takesUtxoOptions]. Core builds
- * the send from them and refuses a coin or a payment it cannot honour; the
- * built transaction's review states the exact fee and what leaves the wallet.
+ * A send's options beside its first recipient and amount: a Bitcoin
+ * network's fee rate and the coins it spends, Monero's fee priority, and the
+ * recipients either pays after the first. Each is offered where [offered],
+ * core's answer for the network, says so. Core builds the send from them and
+ * refuses a coin or a payment it cannot honour; the built transaction's
+ * review states the exact fee and what leaves the wallet.
  */
 @Composable
-internal fun SendUtxoOptionsCard(app: AppState, coin: AssetHolding) {
+internal fun SendOptionsCard(app: AppState, coin: AssetHolding, offered: SendOptionsOffered) {
     val flow = app.sendFlow
     var isChoosingCoins by rememberSaveable { mutableStateOf(false) }
     SpectraCard {
@@ -77,7 +85,7 @@ internal fun SendUtxoOptionsCard(app: AppState, coin: AssetHolding) {
             modifier = Modifier.fillMaxWidth().padding(SpectraLayout.Space.l),
             verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.m),
         ) {
-            OutlinedTextField(
+            if (offered.feeRate) OutlinedTextField(
                 value = flow.utxoFeeRate,
                 onValueChange = { flow.utxoFeeRate = it },
                 modifier = Modifier.fillMaxWidth(),
@@ -87,7 +95,8 @@ internal fun SendUtxoOptionsCard(app: AppState, coin: AssetHolding) {
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             )
-            Row(
+            if (offered.feePriority) FeePriorityChoice(flow.feePriority) { flow.feePriority = it }
+            if (offered.coins) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = SpectraLayout.rowMinHeight)
@@ -108,8 +117,10 @@ internal fun SendUtxoOptionsCard(app: AppState, coin: AssetHolding) {
                 )
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = secondaryText)
             }
-            SpectraDivider()
-            FurtherRecipientFields(app, coin)
+            if (offered.furtherRecipients) {
+                if (offered.feeRate || offered.feePriority || offered.coins) SpectraDivider()
+                FurtherRecipientFields(app, coin)
+            }
         }
     }
     if (isChoosingCoins) {
@@ -123,6 +134,34 @@ internal fun SendUtxoOptionsCard(app: AppState, coin: AssetHolding) {
         )
     }
 }
+
+/** The daemon's rate for each of wallet2's four priorities; the quote prices Normal. */
+@Composable
+private fun FeePriorityChoice(selected: FeePriority, onSelect: (FeePriority) -> Unit) {
+    val priorities = listOf(FeePriority.SLOW, FeePriority.NORMAL, FeePriority.FAST, FeePriority.FASTEST)
+    val label = AppLocalization.string("Fee Priority")
+    Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = secondaryText)
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().semantics { contentDescription = label }) {
+            priorities.forEachIndexed { index, priority ->
+                SegmentedButton(
+                    selected = selected == priority,
+                    onClick = { onSelect(priority) },
+                    shape = SegmentedButtonDefaults.itemShape(index, priorities.size),
+                ) { Text(priority.title, maxLines = 1) }
+            }
+        }
+    }
+}
+
+/** A fee priority as the composer names it. */
+internal val FeePriority.title: String
+    get() = when (this) {
+        FeePriority.SLOW -> AppLocalization.string("Slow")
+        FeePriority.NORMAL -> AppLocalization.string("Normal")
+        FeePriority.FAST -> AppLocalization.string("Fast")
+        FeePriority.FASTEST -> AppLocalization.string("Fastest")
+    }
 
 /** The recipients paid after the first: each an address and an amount, added and removed by row. */
 @Composable

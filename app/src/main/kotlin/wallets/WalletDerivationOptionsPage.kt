@@ -60,6 +60,7 @@ import com.precipite.spectra.components.SpectraPage
 import com.precipite.spectra.components.secondaryText
 import com.precipite.spectra.components.spectraSelectableFill
 import com.precipite.spectra.models.AppLocalization
+import uniffi.spectra_core.WalletSecretFormat
 import uniffi.spectra_core.formatDerivationPath
 import uniffi.spectra_core.parseDerivationPath
 import uniffi.spectra_core.seedPhraseLanguages
@@ -93,23 +94,29 @@ internal fun WalletDerivationOptionsPage(route: WalletDerivationOptionsRoute) {
             DerivationAccountCard(draft)
             JunctionPathCard(draft)
         }
-        SpectraDetailCard {
-            Text(
-                AppLocalization.string("Control the derivation path this wallet uses."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = secondaryText,
-            )
-            // Starts at the chosen profile's path; an edit makes it custom, and
-            // Reset returns to the profile.
-            draft.profileDerivationPath?.let { profilePath ->
-                SeedPathSlotEditor(
-                    title = AppLocalization.string("Custom Path"),
-                    path = draft.derivationPath ?: profilePath,
-                    onPathChange = { draft.customDerivationPath = if (it == profilePath) "" else it },
-                    defaultPath = profilePath,
-                )
+        // A Monero seed has no path and takes no override: the card has
+        // nothing to hold.
+        val profilePath = draft.profileDerivationPath
+        val asksOverride = draft.asksPassphrase || draft.asksHmacKey
+        if (profilePath != null || asksOverride) {
+            SpectraDetailCard {
+                // Starts at the chosen profile's path; an edit makes it custom,
+                // and Reset returns to the profile.
+                if (profilePath != null) {
+                    Text(
+                        AppLocalization.string("Control the derivation path this wallet uses."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = secondaryText,
+                    )
+                    SeedPathSlotEditor(
+                        title = AppLocalization.string("Custom Path"),
+                        path = draft.derivationPath ?: profilePath,
+                        onPathChange = { draft.customDerivationPath = if (it == profilePath) "" else it },
+                        defaultPath = profilePath,
+                    )
+                }
+                if (asksOverride) PowerUserOverridesSection(draft)
             }
-            PowerUserOverridesSection(draft)
         }
     }
 }
@@ -244,33 +251,39 @@ private fun PowerUserOverridesSection(draft: WalletImportDraft) {
                 color = warning.copy(alpha = 0.9f),
             )
         }
-        AdvancedOverrideTextField(
-            title = AppLocalization.string("Passphrase"),
-            detail = AppLocalization.string("BIP-39 passphrase (“25th word”). Blank = none."),
-            text = draft.overridePassphrase,
-            onTextChange = { draft.overridePassphrase = it },
-            isSecure = true,
-        )
-        // A new wallet's passphrase is typed twice: a typo in it makes a
-        // wallet no one can restore, and nothing else would catch it.
-        if (draft.isCreateMode && draft.overridePassphrase.isNotEmpty()) {
+        // Only the overrides this method takes on this network: core
+        // refuses any other.
+        if (draft.asksPassphrase) {
             AdvancedOverrideTextField(
-                title = AppLocalization.string("Confirm Passphrase"),
-                detail = AppLocalization.string("Type the passphrase again, exactly."),
-                text = draft.overridePassphraseConfirmation,
-                onTextChange = { draft.overridePassphraseConfirmation = it },
+                title = AppLocalization.string("Passphrase"),
+                detail = AppLocalization.string("BIP-39 passphrase (“25th word”). Blank = none."),
+                text = draft.overridePassphrase,
+                onTextChange = { draft.overridePassphrase = it },
                 isSecure = true,
             )
-            draft.passphraseConfirmationError?.let { error ->
-                SpectraLabel(text = error, icon = Icons.Outlined.WarningAmber, color = MaterialTheme.colorScheme.error)
+            // A new wallet's passphrase is typed twice: a typo in it makes a
+            // wallet no one can restore, and nothing else would catch it.
+            if (draft.isCreateMode && draft.overridePassphrase.isNotEmpty()) {
+                AdvancedOverrideTextField(
+                    title = AppLocalization.string("Confirm Passphrase"),
+                    detail = AppLocalization.string("Type the passphrase again, exactly."),
+                    text = draft.overridePassphraseConfirmation,
+                    onTextChange = { draft.overridePassphraseConfirmation = it },
+                    isSecure = true,
+                )
+                draft.passphraseConfirmationError?.let { error ->
+                    SpectraLabel(text = error, icon = Icons.Outlined.WarningAmber, color = MaterialTheme.colorScheme.error)
+                }
             }
         }
-        AdvancedOverrideTextField(
-            title = AppLocalization.string("HMAC Master Key"),
-            detail = AppLocalization.string("Custom master HMAC key for supported chains. Blank uses the chain default."),
-            text = draft.overrideHmacKey,
-            onTextChange = { draft.overrideHmacKey = it },
-        )
+        if (draft.asksHmacKey) {
+            AdvancedOverrideTextField(
+                title = AppLocalization.string("HMAC Master Key"),
+                detail = AppLocalization.string("Custom master HMAC key for supported chains. Blank uses the chain default."),
+                text = draft.overrideHmacKey,
+                onTextChange = { draft.overrideHmacKey = it },
+            )
+        }
     }
 }
 
@@ -319,15 +332,19 @@ private fun NewPhraseLengthSection(draft: WalletImportDraft) {
                 Text(AppLocalization.string("Regenerate"))
             }
         }
-        // A network whose created format has one length — Monero's 25, TON's
-        // 24 — has nothing to choose.
+        // A network that creates one length — TON's 24 — has nothing to
+        // choose. Lengths of different formats — Monero's seed and Polyseed —
+        // are named by their format.
         val lengths = draft.createdLengths
         if (lengths.size > 1) {
+            val formats = lengths.map { it.format }.toSet()
             Row(horizontalArrangement = Arrangement.spacedBy(SpectraLayout.Space.xs)) {
                 lengths.forEach { length ->
                     val count = length.wordCount.toInt()
+                    val note = if (formats.size > 1) draft.formatNote(length.format) else null
                     SelectableChip(
-                        title = AppLocalization.formatCount("%lld words", count.toLong(), count.toLong()),
+                        title = note?.let(AppLocalization::string)
+                            ?: AppLocalization.formatCount("%lld words", count.toLong(), count.toLong()),
                         isSelected = draft.selectedSeedPhraseWordCount == count,
                         modifier = Modifier.weight(1f),
                         minHeight = 44.dp,
@@ -336,11 +353,23 @@ private fun NewPhraseLengthSection(draft: WalletImportDraft) {
                 }
             }
         }
-        SpectraHintText(
-            AppLocalization.string("Twelve words are enough for most wallets; longer phrases are as safe and longer to write down."),
-        )
+        createdLengthNote(draft)?.let { SpectraHintText(it) }
     }
 }
+
+/** What the chosen format means for whoever restores it. */
+private fun createdLengthNote(draft: WalletImportDraft): String? =
+    when (draft.createdLengths.firstOrNull { it.wordCount.toInt() == draft.selectedSeedPhraseWordCount }?.format) {
+        WalletSecretFormat.BIP39_PHRASE ->
+            AppLocalization.string("Twelve words are enough for most wallets; longer phrases are as safe and longer to write down.")
+        WalletSecretFormat.MONERO_PHRASE -> AppLocalization.string(
+            "Every Monero wallet restores this seed. It records no date, so restoring it elsewhere needs a restore height, or scans from the start of the chain.",
+        )
+        WalletSecretFormat.POLYSEED -> AppLocalization.string(
+            "A Polyseed records when it was made, so restoring it scans from then. Monero's own CLI and GUI do not read it.",
+        )
+        else -> null
+    }
 
 /**
  * A derivation path as its segments, each number editable in place, the

@@ -28,6 +28,7 @@ import uniffi.spectra_core.EvmCustomFeeException
 import uniffi.spectra_core.EvmFeeTerms
 import uniffi.spectra_core.EvmNonceException
 import uniffi.spectra_core.EvmSendOverridesInput
+import uniffi.spectra_core.FeePriority
 import uniffi.spectra_core.HighRiskSendWarning
 import uniffi.spectra_core.OwnedSendPreview
 import uniffi.spectra_core.PaymentMemo
@@ -37,14 +38,15 @@ import uniffi.spectra_core.ScannedPayment
 import uniffi.spectra_core.SendArtifact
 import uniffi.spectra_core.SendDestinationResolution
 import uniffi.spectra_core.SendFeeTerms
+import uniffi.spectra_core.SendOptions
+import uniffi.spectra_core.SendOptionsOffered
 import uniffi.spectra_core.SendPayment
 import uniffi.spectra_core.SendReviewInput
 import uniffi.spectra_core.SpectraBridgeException
-import uniffi.spectra_core.UtxoSendOptions
 import uniffi.spectra_core.parseEvmCustomFees
 import uniffi.spectra_core.parseEvmNonce
 import uniffi.spectra_core.readScannedPayment
-import uniffi.spectra_core.takesUtxoSendOptions
+import uniffi.spectra_core.sendOptionsOffered
 import java.util.UUID
 
 /** Raw form identity, including invalid edits that may parse to the same `null` value. */
@@ -109,8 +111,8 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
     private var holdingKeyState by mutableStateOf("")
 
     /**
-     * A memo and a Bitcoin send's options belong to the network they were
-     * typed for, so another holding clears them.
+     * A memo and a send's options belong to the network they were typed
+     * for, so another holding clears them.
      */
     var holdingKey: String
         get() = holdingKeyState
@@ -118,7 +120,7 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             if (value == holdingKeyState) return
             holdingKeyState = value
             clearMemo()
-            clearUtxoOptions()
+            clearSendOptions()
             recipientChanged()
         }
 
@@ -145,14 +147,16 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
     var memoText by mutableStateOf("")
 
     /**
-     * A Bitcoin send's options, where [takesUtxoOptions]: the fee rate in
-     * sat/vB as typed, empty for the network's rate; the coins to spend,
-     * none to let the wallet choose; and the recipients paid after the
-     * first, as typed.
+     * A send's options, each where [optionsOffered] says so: a Bitcoin
+     * send's fee rate in sat/vB as typed, empty for the network's rate, and
+     * the coins to spend, none to let the wallet choose; a Monero send's fee
+     * priority, Normal being the one its quote prices; and the recipients
+     * either pays after the first, as typed.
      */
     var utxoFeeRate by mutableStateOf("")
     var chosenCoins by mutableStateOf<List<CoinOutpoint>>(emptyList())
     var furtherRecipients by mutableStateOf<List<SendPayment>>(emptyList())
+    var feePriority by mutableStateOf(FeePriority.NORMAL)
 
     /** What the last scanned code filled in, said for as long as the recipient is still the one it named. */
     var scannedPayment by mutableStateOf<ScannedPayment?>(null)
@@ -343,10 +347,11 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
         memoText = ""
     }
 
-    fun clearUtxoOptions() {
+    fun clearSendOptions() {
         utxoFeeRate = ""
         chosenCoins = emptyList()
         furtherRecipients = emptyList()
+        feePriority = FeePriority.NORMAL
     }
 
     fun resetComposer() {
@@ -357,7 +362,7 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
         amount = ""
         address = ""
         clearMemo()
-        clearUtxoOptions()
+        clearSendOptions()
         clearDestinationCheck()
         clearEvmOverrides()
         clearRecipientResolution()
@@ -365,16 +370,16 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
     }
 
     /**
-     * Whether the selected holding's send takes a fee rate, chosen coins and
-     * further recipients: core's answer for its network, and only for the
-     * network's own coin.
+     * What the selected holding's send may say beyond its recipient and
+     * amount: core's answer for its network, and only for the network's own
+     * coin.
      */
-    val takesUtxoOptions: Boolean
-        get() = selectedHolding()?.let { it.isNativeCoin && takesUtxoSendOptions(it.chainId) } == true
+    val optionsOffered: SendOptionsOffered
+        get() = selectedHolding()?.takeIf { it.isNativeCoin }?.let { sendOptionsOffered(it.chainId) } ?: NO_OPTIONS
 
-    /** A Bitcoin send's options as core reads them; `null` where none apply or none are set. */
-    val utxoOptions: UtxoSendOptions?
-        get() = if (takesUtxoOptions) utxoSendOptions(utxoFeeRate, chosenCoins, furtherRecipients) else null
+    /** The send's options as core reads them; `null` where none are offered or none are set. */
+    val sendOptions: SendOptions?
+        get() = sendOptions(optionsOffered, utxoFeeRate, chosenCoins, furtherRecipients, feePriority)
 
     /** The memo as core reads it: none until something is typed. */
     val paymentMemo: PaymentMemo?
@@ -640,7 +645,7 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             destination = address,
             overrides = overrides,
             memo = paymentMemo,
-            utxo = utxoOptions,
+            options = sendOptions,
         )
     }
 
@@ -785,22 +790,32 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
     }
 }
 
+/** What a send that may say nothing beyond its recipient and amount offers. */
+internal val NO_OPTIONS = SendOptionsOffered(feeRate = false, feePriority = false, coins = false, furtherRecipients = false)
+
 /**
- * A Bitcoin send's options as core reads them from the form: the fee rate
- * and each further recipient's amount as [readDecimal] reads a decimal
- * field, an address trimmed, and a row left blank dropped. `null` when
- * nothing is asked, so the send is built as one without options.
+ * A send's options as core reads them from the form, each only where
+ * [offered] says so: the fee rate and each further recipient's amount as
+ * [readDecimal] reads a decimal field, an address trimmed, a row left blank
+ * dropped, and a priority other than Normal. `null` when nothing is asked,
+ * so the send is built as one without options.
  */
-internal fun utxoSendOptions(
+internal fun sendOptions(
+    offered: SendOptionsOffered,
     feeRate: String,
     coins: List<CoinOutpoint>,
     payments: List<SendPayment>,
+    priority: FeePriority,
     readDecimal: (String) -> String = { AmountPresentation.canonicalDecimalInput(it) },
-): UtxoSendOptions? {
-    val rate = readDecimal(feeRate).ifEmpty { null }
+): SendOptions? {
+    val rate = readDecimal(feeRate).ifEmpty { null }.takeIf { offered.feeRate }
+    val chosen = coins.takeIf { offered.coins }.orEmpty()
     val paid = payments
         .map { SendPayment(address = it.address.trim(), amount = readDecimal(it.amount)) }
         .filter { it.address.isNotEmpty() || it.amount.isNotEmpty() }
-    if (rate == null && coins.isEmpty() && paid.isEmpty()) return null
-    return UtxoSendOptions(feeRate = rate, coins = coins, additionalPayments = paid)
+        .takeIf { offered.furtherRecipients }
+        .orEmpty()
+    val chosenPriority = priority.takeIf { offered.feePriority && it != FeePriority.NORMAL }
+    if (rate == null && chosenPriority == null && chosen.isEmpty() && paid.isEmpty()) return null
+    return SendOptions(feeRate = rate, feePriority = chosenPriority, coins = chosen, additionalPayments = paid)
 }

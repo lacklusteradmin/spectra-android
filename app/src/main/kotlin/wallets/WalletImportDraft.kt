@@ -17,6 +17,7 @@ import uniffi.spectra_core.WalletImportCommit
 import uniffi.spectra_core.WalletImportKind
 import uniffi.spectra_core.WalletImportRequest
 import uniffi.spectra_core.WalletPasswordRejection
+import uniffi.spectra_core.WalletSecretFormat
 import uniffi.spectra_core.WalletSetupDescriptor
 import uniffi.spectra_core.WalletSetupField
 import uniffi.spectra_core.WalletSetupMethod
@@ -152,6 +153,15 @@ class WalletImportDraft {
 
     /** Whether this method on this network asks for a restore height. */
     val asksRestoreHeight: Boolean get() = setupOption?.fields?.contains(WalletSetupField.RESTORE_HEIGHT) ?: false
+
+    /** Whether this method on this network reads its phrase with a passphrase. */
+    val asksPassphrase: Boolean get() = setupOption?.fields?.contains(WalletSetupField.PASSPHRASE) ?: false
+
+    /** Whether this method on this network takes a custom HMAC key. */
+    val asksHmacKey: Boolean get() = setupOption?.fields?.contains(WalletSetupField.HMAC_KEY) ?: false
+
+    /** The words that describe [format], as this method's entry names it. */
+    fun formatNote(format: WalletSecretFormat): String? = setupOption?.formats?.firstOrNull { it.format == format }?.note
 
     /** A named account the key controls, as typed; blank keeps the key's implicit account. */
     var namedAccountInput by mutableStateOf("")
@@ -435,8 +445,9 @@ class WalletImportDraft {
     }
 
     /**
-     * The lengths a phrase created on the network can have — BIP-39's five,
-     * Monero's 25, TON's 24 — shortest first.
+     * The lengths a phrase created on the network can have, the default
+     * first: BIP-39's five shortest first, Monero's 25-word seed then its
+     * 16-word Polyseed, TON's 24.
      */
     val createdLengths: List<SeedPhraseLength>
         get() = chain?.let { createdPhraseLengths(it) } ?: emptyList()

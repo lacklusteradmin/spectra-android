@@ -105,6 +105,7 @@ private fun WalletSecretStepSection(session: UUID, draft: WalletImportDraft) {
         }
         draft.isPrivateKeyImportMode -> {
             SpectraDetailCard { PrivateKeyImportFields(draft) }
+            if (draft.asksRestoreHeight) RestoreHeightCard(draft)
             NamedAccountCard(draft)
             TonWalletVersionCard(draft) { FindUsedAccountsButton(draft) { navigator.push(UsedAccountsRoute(session)) } }
             WalletAddressPreviewCard(app, draft)
@@ -388,8 +389,8 @@ private fun BackupVerificationSection(draft: WalletImportDraft) {
  */
 private fun customizedDerivationOptionNames(draft: WalletImportDraft): List<String> {
     val names = mutableListOf<String>()
-    val shortest = draft.createdLengths.firstOrNull()
-    if (draft.isCreateMode && shortest != null && draft.selectedSeedPhraseWordCount != shortest.wordCount.toInt()) {
+    val standard = draft.createdLengths.firstOrNull()
+    if (draft.isCreateMode && standard != null && draft.selectedSeedPhraseWordCount != standard.wordCount.toInt()) {
         names += AppLocalization.string("Phrase Length")
     }
     if (draft.derivationAccount != 0u || draft.derivationProfile != draft.derivationProfiles.firstOrNull()) {
