@@ -74,6 +74,13 @@ internal class StakingState(
     var positionId by mutableStateOf<String?>(null)
     var amount by mutableStateOf("")
     var lockupSeconds by mutableStateOf("")
+
+    /**
+     * The wallet on `rules.registrationWalletChain` that registers a stake:
+     * a Babylon Genesis wallet for a Bitcoin stake. Kept across stakes on
+     * the page.
+     */
+    var registrationWalletId by mutableStateOf("")
     var extraTarget by mutableStateOf("")
 
     /**
@@ -83,6 +90,9 @@ internal class StakingState(
      * another wallet is chosen.
      */
     val password = TextFieldState()
+
+    /** The registering wallet's password, asked for apart from the wallet's own and forgotten as it is. */
+    val registrationPassword = TextFieldState()
     var request by mutableStateOf<Request?>(null)
     var isLoading by mutableStateOf(false)
     var hasLoadedPositions by mutableStateOf(false)
@@ -158,6 +168,7 @@ internal class StakingState(
         // A fresh state is cancelled as it is made, inside composition: only
         // a typed password needs an edit.
         if (password.text.isNotEmpty()) password.clearText()
+        if (registrationPassword.text.isNotEmpty()) registrationPassword.clearText()
         session.reset()
     }
 
@@ -267,8 +278,20 @@ internal class StakingState(
             positionId = positionId,
             amount = if (rules.amountAllowed && amount.isNotEmpty()) AmountPresentation.canonicalDecimalInput(amount) else null,
             lockupSeconds = delay,
+            registrationWalletId = if (rules.registrationWalletChain != null && registrationWalletId.isNotEmpty()) {
+                registrationWalletId
+            } else {
+                null
+            },
         )
     }
+
+    /** The wallet that registers the stake under review, else the one chosen for the next. */
+    val registeringWalletId: String?
+        get() {
+            session.artifact?.let { return it.staking?.registrationWalletId }
+            return registrationWalletId.takeIf { rules.registrationWalletChain != null && it.isNotEmpty() }
+        }
 
     suspend fun perform(id: UUID, app: AppState) {
         val request = request ?: return
@@ -277,6 +300,9 @@ internal class StakingState(
         val wallet = walletId
         val requiresPassword = app.wallet(session.artifact?.walletId ?: wallet)?.signing?.requiresPassword ?: true
         val suppliedPassword = if (requiresPassword) password.text.toString() else null
+        val suppliedRegistrationPassword = registeringWalletId?.let {
+            if (app.wallet(it)?.signing?.requiresPassword ?: true) registrationPassword.text.toString() else null
+        }
         try {
             when (val operation = request.operation) {
                 Operation.Positions -> {
@@ -305,7 +331,9 @@ internal class StakingState(
                 Operation.Sign -> session.sign(
                     password = suppliedPassword,
                     authenticate = { authorize(AppLocalization.string("Authorize transaction signing"), app) },
-                    sign = { artifactId, digest, secret -> operations.sign(artifactId, digest, secret) },
+                    sign = { artifactId, digest, secret ->
+                        operations.sign(artifactId, digest, secret, suppliedRegistrationPassword)
+                    },
                 )
                 Operation.Broadcast -> {
                     // A committed broadcast belongs to the application even

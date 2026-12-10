@@ -41,6 +41,7 @@ import com.precipite.spectra.models.feeSymbol
 import com.precipite.spectra.models.hasSendPreview
 import com.precipite.spectra.models.isEvm
 import com.precipite.spectra.models.isNativeCoin
+import com.precipite.spectra.models.localizedText
 import uniffi.spectra_core.AssetHolding
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.OwnedSendPreview
@@ -263,30 +264,23 @@ private fun SimpleFeeContent(app: AppState, selectedCoin: AssetHolding, chain: C
 
 /**
  * Whether the preview says anything the fee rows and the amount page have
- * not: an EVM fee rate is already rows of its own, and the balance and
- * maximum are the amount page's.
+ * not: the balance and maximum are the amount page's.
  */
-private fun SendPreview.hasDetailRows(isEvm: Boolean): Boolean {
-    if (terms is SendFeeTerms.Utxo) return true
-    return (!isEvm && feeRateDescription != null) || estimatedTransactionBytes != null
-}
+private val SendPreview.hasDetailRows: Boolean
+    get() = terms is SendFeeTerms.Utxo || feeBasis != null || estimatedTransactionBytes != null
 
 /**
- * What the fee section above has not already said. The EVM rows state the fee
- * rate, and the amount page states the balance and the maximum, so those are
- * not repeated here — the repeat of the rate rounded the priority fee the rows
- * gave as 0.001 gwei to "0.00".
+ * What the fee section above has not already said. The amount page states the
+ * balance and the maximum, so those are not repeated here.
  */
 @Composable
 private fun SendPreviewDetails(app: AppState, selectedCoin: AssetHolding) {
-    val isEvm = selectedCoin.chainId.isEvm
     val preview = app.sendPreview(selectedCoin) ?: return
-    if (!preview.hasDetailRows(isEvm)) return
+    if (!preview.hasDetailRows) return
     Column(verticalArrangement = Arrangement.spacedBy(SpectraLayout.Space.s)) {
         SpectraDivider(modifier = Modifier.padding(vertical = SpectraLayout.Space.xs))
-        val feeRate = preview.feeRateDescription
-        if (feeRate != null && !isEvm) {
-            SpectraValueRow(label = AppLocalization.string("Fee Rate"), value = feeRate)
+        preview.feeBasis?.let { basis ->
+            SpectraValueRow(label = AppLocalization.string("Fee Basis"), value = basis.localizedText)
         }
         preview.estimatedTransactionBytes?.let { bytes ->
             SpectraValueRow(

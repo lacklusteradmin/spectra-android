@@ -427,7 +427,6 @@ private fun technicalRows(app: AppState, transaction: TransactionRecord, endpoin
     if (amounts.receiptNetworkFeeText(transaction) != null) {
         add(AppLocalization.string("Confirmed Fee"), amounts.confirmedNetworkFeeText(transaction))
     }
-    add(AppLocalization.string("Fee Rate"), amounts.storedFeeRateText(transaction))
     add(AppLocalization.string("Used Change Output"), transaction.storedUsedChangeOutputText)
     add(AppLocalization.string("Source Path"), transaction.sourceDerivationPath)
     add(AppLocalization.string("Change Path"), transaction.changeDerivationPath)

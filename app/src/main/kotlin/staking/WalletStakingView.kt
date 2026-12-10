@@ -55,10 +55,12 @@ import com.precipite.spectra.models.AmountPresentation
 import com.precipite.spectra.models.AppLocalization
 import com.precipite.spectra.models.CoreReferenceTables
 import com.precipite.spectra.models.coinSymbol
+import com.precipite.spectra.models.displayName
 import com.precipite.spectra.models.isNativeCoin
 import com.precipite.spectra.models.isWatchOnly
 import com.precipite.spectra.models.requiresPassword
 import com.precipite.spectra.send.sendSigningConfirmationMessage
+import com.precipite.spectra.settings.FormPickerRow
 import uniffi.spectra_core.SendStage
 import uniffi.spectra_core.StakingAction
 import uniffi.spectra_core.StakingChainEntry
@@ -84,6 +86,14 @@ internal fun WalletStakingView(wallet: WalletState) {
     // The wallet's balance of the network's coin, as its rows show it.
     val availableToStake = app.availableSendCoins(staking.walletId).firstOrNull { it.isNativeCoin }
         ?.let { app.amounts.formattedAssetAmount(it.amount, it.symbol, it.id) }
+    // The wallets that can register a stake of this network: the user's
+    // signing wallets on the network the rules name.
+    val registrationNetwork = staking.rules.registrationWalletChain
+    val registrationWallets = registrationNetwork?.let { network ->
+        app.wallets.filter { it.chainId == network && !it.signing.isWatchOnly }
+    }.orEmpty()
+    val registering = staking.registeringWalletId
+    val registrationRequiresPassword = registering != null && (app.wallet(registering)?.signing?.requiresPassword ?: true)
 
     LaunchedEffect(staking, staking.listAction) { staking.loadValidators() }
     LaunchedEffect(staking.walletId) { staking.loadWalletData() }
@@ -117,12 +127,27 @@ internal fun WalletStakingView(wallet: WalletState) {
                 SpectraHintText(AppLocalization.string("staking.password_once"))
             }
         }
+        if (registrationRequiresPassword && registering != null) {
+            // The registering wallet's password, typed apart from this
+            // wallet's: each wallet has its own.
+            SpectraDetailCard {
+                WalletPasswordField(
+                    staking.registrationPassword,
+                    label = AppLocalization.format(
+                        "staking.registration_password_format",
+                        app.wallet(registering)?.name ?: registering,
+                    ),
+                )
+                SpectraHintText(AppLocalization.string("staking.password_once"))
+            }
+        }
         if (staking.walletId.isNotEmpty()) {
             val progress = staking.session.progress
             if (progress != null) {
                 StakingTransactionView(
                     staking = staking,
                     progress = progress,
+                    registrationRequiresPassword = registrationRequiresPassword,
                     onSign = { confirmsSigning = true },
                     onBroadcast = { confirmsBroadcast = true },
                 )
@@ -135,8 +160,10 @@ internal fun WalletStakingView(wallet: WalletState) {
                 )
                 Preparation(
                     staking = staking,
-                    canBuild = current?.signing?.isWatchOnly == false && !(requiresPassword && staking.password.text.isEmpty()),
+                    canBuild = current?.signing?.isWatchOnly == false && !(requiresPassword && staking.password.text.isEmpty()) &&
+                        !(registrationNetwork != null && staking.registrationWalletId.isEmpty()),
                     availableToStake = availableToStake,
+                    registrationWallets = registrationWallets,
                     hidesBalances = app.preferences.hideBalances,
                     chooseValidator = { showsValidators = true },
                 )
@@ -213,6 +240,7 @@ private fun Preparation(
     staking: StakingState,
     canBuild: Boolean,
     availableToStake: String?,
+    registrationWallets: List<WalletState>,
     hidesBalances: Boolean,
     chooseValidator: () -> Unit,
 ) {
@@ -294,6 +322,26 @@ private fun Preparation(
                 )
             }
             if (!rules.amountRequired) SpectraHintText(AppLocalization.string("staking.full_withdrawal"))
+        }
+        rules.registrationWalletChain?.let { network ->
+            // The wallet that registers a stake on another network, chosen
+            // from the user's own.
+            if (registrationWallets.isEmpty()) {
+                Text(
+                    AppLocalization.format("staking.registration_wallet_missing_format", network.displayName),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                FormPickerRow(
+                    label = AppLocalization.string("staking.registration_wallet"),
+                    options = listOf<WalletState?>(null) + registrationWallets,
+                    selected = registrationWallets.firstOrNull { it.id == staking.registrationWalletId },
+                    optionTitle = { it?.name ?: AppLocalization.string("staking.choose_registration_wallet") },
+                    onSelect = { staking.registrationWalletId = it?.id ?: "" },
+                    enabled = enabled,
+                )
+            }
+            SpectraHintText(AppLocalization.format("staking.registration_wallet_help_format", network.displayName))
         }
         if (rules.lockupRequired) {
             OutlinedTextField(

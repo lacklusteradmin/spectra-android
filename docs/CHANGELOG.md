@@ -1,5 +1,37 @@
 # Changelog
 
+## Beta Commit 288
+
+- **The send page's fee note reads in the app's language, as Fee Basis**
+  (`SendNetworkStep.kt`, `SendPreview.hasDetailRows`)
+  - Core's fee note, `feeBasis`, is a `LocalizableMessage` shown through
+    `localizedText` (before: `feeRateDescription`, English on a Chinese
+    screen, as core sent it).
+  - The row's label is Fee Basis (before: Fee Rate, which most notes are
+    not).
+  - The row shows on every network that gives a note; an EVM preview gives
+    none, its Max Fee and Priority Fee rows being the rate (before: hidden
+    for EVM networks by the view).
+- **The transaction detail's Fee Rate row is removed**
+  (`TransactionDetailScreen.kt`, `AmountPresentation.storedFeeRateText`;
+  core never set the field it read, so the row never showed).
+- **A Bitcoin stake is registered by a Babylon Genesis wallet the user
+  picks** (`WalletStakingView.kt`, `StakingState.registrationWalletId`,
+  `StakingRequest.registrationWalletId`)
+  - The stake form lists the user's signing Babylon Genesis wallets in a
+    menu (`FormPickerRow`), says what the chosen one does, and builds only
+    once one is chosen; with none, it says to add one.
+  - A registering wallet with a password has its own password field, and
+    signing passes it to core as `registrationPassword`; it is forgotten with
+    the page, as the wallet's own is.
+- **A Bitcoin stake's review shows its terms** (`StakingTransactionView.kt`,
+  `BitcoinStakeTerms`): the staking and unbonding times in blocks, the
+  unbonding fee, the slashing rate, the registering wallet and address, the
+  registration's BABY fee, and that the first broadcast registers the stake.
+- Total: 7 .kt files changed, +146 −24 lines; asset files: `assets/strings/`
+  (`RuntimeStrings`, 3 tables); dependencies unchanged; `make lint` passing;
+  tests passing in `make test` 13 → 13 and `make test-device` 18 → 18.
+
 ## Beta Commit 287
 
 - **A pending Bitcoin send is sped up or cancelled at a fee rate the user

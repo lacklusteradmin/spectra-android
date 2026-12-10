@@ -20,7 +20,8 @@ internal class StakingOperations(
     val saved: suspend () -> List<SendArtifact>,
     val build: suspend (StakingRequest, password: String?) -> SendArtifact,
     val endpoints: suspend (Chain) -> List<String>,
-    val sign: suspend (id: String, reviewDigest: String, password: String?) -> SendArtifact,
+    /** For a stake another network registers, the registering wallet's password too. */
+    val sign: suspend (id: String, reviewDigest: String, password: String?, registrationPassword: String?) -> SendArtifact,
     val broadcast: suspend (id: String, endpoints: List<String>) -> SendArtifact,
     val inspect: suspend (id: String) -> SendArtifact,
     /** Core's answer for a staged artifact, read by its id. */
@@ -37,7 +38,9 @@ internal class StakingOperations(
             saved = { bridge.ready().listSends() },
             build = { request, password -> bridge.ready().buildStaking(request, password) },
             endpoints = { bridge.ready().stakingBroadcastEndpoints(it) },
-            sign = { id, digest, password -> bridge.ready().signSend(id, digest, password) },
+            sign = { id, digest, password, registrationPassword ->
+                bridge.ready().signSend(id, digest, password, registrationPassword)
+            },
             broadcast = { id, endpoints -> bridge.ready().broadcastSend(id, endpoints) },
             inspect = { bridge.ready().inspectSend(it) },
             progress = { bridge.ready().sendProgress(it.id) },

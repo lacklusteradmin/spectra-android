@@ -150,9 +150,6 @@ class AmountPresentation(
     fun confirmedNetworkFeeText(transaction: TransactionRecord): String? =
         transaction.confirmedNetworkFee?.let { formattedNetworkFee(it, transaction.chainId) }
 
-    fun storedFeeRateText(transaction: TransactionRecord): String? =
-        transaction.feeRateDescription?.trim()?.takeIf { it.isNotEmpty() }
-
     private fun supportedDecimalPlaces(deploymentId: String?): UInt? {
         val precision = assetPrecision ?: return null
         return deploymentId?.let { precision.byDeploymentId[it] } ?: precision.unknownDecimals
