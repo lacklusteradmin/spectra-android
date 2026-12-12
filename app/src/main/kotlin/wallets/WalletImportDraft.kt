@@ -18,6 +18,7 @@ import uniffi.spectra_core.WalletImportKind
 import uniffi.spectra_core.WalletImportRequest
 import uniffi.spectra_core.WalletPasswordRejection
 import uniffi.spectra_core.WalletSecretFormat
+import uniffi.spectra_core.WalletSecretFormatNote
 import uniffi.spectra_core.WalletSetupDescriptor
 import uniffi.spectra_core.WalletSetupField
 import uniffi.spectra_core.WalletSetupMethod
@@ -151,6 +152,17 @@ class WalletImportDraft {
             return descriptor.options.firstOrNull { it.method == method }
         }
 
+    /**
+     * The formats a view-key watch on this network reads, as core describes
+     * them: Monero's address and private view key, or a Zcash unified full
+     * viewing key alone.
+     */
+    val viewKeyFormats: List<WalletSecretFormatNote>
+        get() = if (method == WalletSetupMethod.WATCH_VIEW_KEY) setupOption?.formats.orEmpty() else emptyList()
+
+    /** Whether the key is given with the wallet's address: Monero's is; a Zcash viewing key names its own. */
+    val viewKeyTakesAddress: Boolean get() = viewKeyFormats.any { it.format == WalletSecretFormat.ADDRESS }
+
     /** Whether this method on this network asks for a restore height. */
     val asksRestoreHeight: Boolean get() = setupOption?.fields?.contains(WalletSetupField.RESTORE_HEIGHT) ?: false
 
@@ -277,7 +289,10 @@ class WalletImportDraft {
             WalletSetupMethod.IMPORT_PRIVATE_KEY -> WalletImportKind.PrivateKey
             WalletSetupMethod.WATCH_ADDRESSES -> WalletImportKind.WatchAddresses(watchOnlyEntries)
             WalletSetupMethod.WATCH_ACCOUNT_XPUB -> WalletImportKind.WatchAccountXpub(accountXpubInput.trim())
-            WalletSetupMethod.WATCH_VIEW_KEY -> WalletImportKind.WatchViewKey(watchOnlyInput.trim(), viewKeyInput.trim())
+            WalletSetupMethod.WATCH_VIEW_KEY -> WalletImportKind.WatchViewKey(
+                if (viewKeyTakesAddress) watchOnlyInput.trim() else null,
+                viewKeyInput.trim(),
+            )
             WalletSetupMethod.WATCH_MULTISIG -> WalletImportKind.WatchMultisig(descriptorInput.trim())
             WalletSetupMethod.CREATE_PHRASE, WalletSetupMethod.IMPORT_PHRASE, null -> WalletImportKind.Phrase
         }
@@ -319,7 +334,7 @@ class WalletImportDraft {
                 is WalletImportKind.WatchAddresses -> kind.addresses.isNotEmpty()
                 is WalletImportKind.WatchAccountXpub -> kind.xpub.isNotEmpty()
                 is WalletImportKind.WatchViewKey ->
-                    kind.address.isNotEmpty() && kind.viewKey.isNotEmpty() && isRestoreHeightValid
+                    kind.address?.isEmpty() != true && kind.viewKey.isNotEmpty() && isRestoreHeightValid
                 is WalletImportKind.WatchMultisig -> kind.policy.isNotEmpty()
                 WalletImportKind.Phrase, WalletImportKind.PrivateKey -> isSecretComplete
             }
@@ -339,7 +354,7 @@ class WalletImportDraft {
                 is WalletImportKind.WatchAddresses -> return kind.addresses.isNotEmpty()
                 is WalletImportKind.WatchAccountXpub -> return kind.xpub.isNotEmpty()
                 is WalletImportKind.WatchViewKey ->
-                    return kind.address.isNotEmpty() && kind.viewKey.isNotEmpty() && isRestoreHeightValid
+                    return kind.address?.isEmpty() != true && kind.viewKey.isNotEmpty() && isRestoreHeightValid
                 is WalletImportKind.WatchMultisig -> return kind.policy.isNotEmpty()
                 WalletImportKind.Phrase, WalletImportKind.PrivateKey -> Unit
             }

@@ -213,7 +213,7 @@ val WalletSetupMethod.subtitle: String
             WalletSetupMethod.IMPORT_PRIVATE_KEY -> "Add one account from its private key."
             WalletSetupMethod.WATCH_ADDRESSES -> "Track public addresses without adding private keys."
             WalletSetupMethod.WATCH_ACCOUNT_XPUB -> "Track a whole account from its extended public key."
-            WalletSetupMethod.WATCH_VIEW_KEY -> "Scan what a wallet receives from its address and private view key."
+            WalletSetupMethod.WATCH_VIEW_KEY -> "Scan a wallet's funds from its viewing key, without its spending key."
             WalletSetupMethod.WATCH_MULTISIG -> "Watch a multisig account from the policy its address derives from."
         },
     )

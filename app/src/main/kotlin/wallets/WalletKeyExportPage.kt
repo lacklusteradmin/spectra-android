@@ -65,6 +65,7 @@ val WalletKeyKind.title: String
             WalletKeyKind.MONERO_SPEND_KEY -> "Spend Key"
             WalletKeyKind.MONERO_VIEW_KEY -> "View Key"
             WalletKeyKind.ACCOUNT_PUBLIC_KEY -> "Account Public Key"
+            WalletKeyKind.ZCASH_VIEWING_KEY -> "Viewing Key"
         },
     )
 
@@ -75,6 +76,8 @@ val WalletKeyKind.subtitle: String
             WalletKeyKind.MONERO_SPEND_KEY -> "With the view key and the address, restores this wallet."
             WalletKeyKind.MONERO_VIEW_KEY -> "With the address, shows this wallet's funds without spending them."
             WalletKeyKind.ACCOUNT_PUBLIC_KEY -> "Watches every address of this account without spending."
+            WalletKeyKind.ZCASH_VIEWING_KEY ->
+                "Shows this account's shielded and transparent funds, received and sent, without spending them."
         },
     )
 

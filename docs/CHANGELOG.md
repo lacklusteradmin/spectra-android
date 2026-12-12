@@ -1,5 +1,39 @@
 # Changelog
 
+## Beta Commit 290
+
+- **A transaction's detail shows the text memo core read for it**
+  (`TransactionDetailScreen.kt`, `TransactionRecord.memo`).
+- **A shielded Zcash payment pays several recipients, each with its memo**
+  (`WalletShieldedFundsView.kt`, `buildZcashShieldedSend`)
+  - The form takes further recipients, added and removed by row, and a row
+    left blank after the first is dropped (before: one recipient).
+  - A scanned ZIP-321 code fills its row's amount and memo and replaces the
+    rows after it with the payments it asks for.
+  - The summary lists the further recipients after the first.
+- **A scanned ZIP-321 code fills the send page's further recipients**
+  (`SendFlowState.applyScannedPayment`, `ScannedPayment.furtherPayments`).
+- **A further recipient's row shows the memo it carries**
+  (`FurtherRecipientRows`).
+- **A Zcash wallet is watched by its viewing key, and exports one**
+  (`SetupPage.kt`, `WalletImportDraft.viewKeyFormats`,
+  `WalletKeyExportPage.kt`, `WalletKeyKind.ZCASH_VIEWING_KEY`)
+  - Watch with View Key asks for the address only where core's formats name
+    one, so a Zcash watch takes the key alone; the key's placeholder is
+    core's format note (before: always an address, and "64 hex digits").
+  - Add Wallet describes the method as scanning a wallet's funds from its
+    viewing key, and a Zcash key's footnote says it shows what the account
+    receives and spends (before: Monero's wording for both).
+  - Export Keys offers the viewing key where core lists it.
+  - A watched wallet's shielded funds page shows no Shield or Send button.
+- **A TEX payment's review says it goes in two transactions**
+  (`reviewWarningMessages`, `ReviewWarning.TexHop`), with what waits at the
+  one-time address if the second is never mined.
+- Total: 9 .kt files changed (0 new), +197 −63 lines; asset files:
+  `assets/strings/` (`RuntimeStrings`, 3 tables); dependencies unchanged;
+  `make lint` passing; tests passing in `make test` 14 → 14 and
+  `make test-device` 18 → 18.
+
 ## Beta Commit 289
 
 - **The send page offers each option core says the network's coin takes**

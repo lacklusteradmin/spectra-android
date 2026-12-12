@@ -100,8 +100,9 @@ internal fun SendTransferPartiesView(
 }
 
 /**
- * The recipients a Bitcoin transaction pays after the first, in order, each
- * its address and what it is paid. Nothing when there are none.
+ * The recipients a transaction pays after the first, in order, each its
+ * address, what it is paid and the memo it carries. Nothing when there are
+ * none.
  */
 @Composable
 internal fun FurtherRecipientRows(chain: Chain, symbol: String, payments: List<SendPayment>) {
@@ -122,6 +123,9 @@ internal fun FurtherRecipientRows(chain: Chain, symbol: String, payments: List<S
                     AmountPresentation.exactAmount(payment.amount, symbol),
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 )
+            }
+            payment.memo?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -4,17 +4,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,20 +42,24 @@ import com.precipite.spectra.components.readableAddress
 import com.precipite.spectra.models.AmountPresentation
 import com.precipite.spectra.models.AppLocalization
 import com.precipite.spectra.models.coinSymbol
+import com.precipite.spectra.models.isWatchOnly
 import com.precipite.spectra.models.requiresPassword
 import com.precipite.spectra.models.userErrorMessage
+import com.precipite.spectra.send.FurtherRecipientRows
 import com.precipite.spectra.wallets.PrivateFundsFlow
 import com.precipite.spectra.wallets.ScanRun
 import com.precipite.spectra.wallets.title
 import kotlinx.coroutines.CancellationException
 import uniffi.spectra_core.Chain
 import uniffi.spectra_core.SendArtifact
+import uniffi.spectra_core.SendPayment
 import uniffi.spectra_core.WalletAction
 import uniffi.spectra_core.WalletOperation
 import uniffi.spectra_core.WalletState
 import uniffi.spectra_core.ZcashShieldedStatus
 import java.util.UUID
 import uniffi.spectra_core.displayAddress
+import uniffi.spectra_core.readScannedPayment
 
 /** Shielding transparent funds, or paying from the shielded pool. */
 internal data class ShieldedTransactionRoute(val walletId: String, val flow: PrivateFundsFlow) : Route
@@ -61,7 +68,8 @@ internal data class ShieldedTransactionRoute(val walletId: String, val flow: Pri
  * A Zcash wallet's shielded funds, as core keeps them: the scan from the
  * wallet's restore height through a lightwalletd server, the unified address
  * it receives at, moving its transparent funds into the shielded pool, and
- * paying from it. Core builds each transaction; its page signs and
+ * paying from it, which a wallet watched by its viewing key cannot. Core
+ * builds each transaction; its page signs and
  * broadcasts it through the same stages as any send.
  */
 @Composable
@@ -71,6 +79,9 @@ internal fun WalletShieldedFundsView(wallet: WalletState) {
     var status by remember { mutableStateOf<ZcashShieldedStatus?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val scan = remember(wallet.id) { ScanRun() }
+    // A wallet watched by its viewing key scans and shows its funds and
+    // spends none of them.
+    val canSpend = !wallet.signing.isWatchOnly
 
     suspend fun load() {
         try {
@@ -143,17 +154,21 @@ internal fun WalletShieldedFundsView(wallet: WalletState) {
                                 value = AmountPresentation.exactAmount(current.shieldable, wallet.chainId.coinSymbol),
                                 isHidden = app.preferences.hideBalances,
                             )
-                            FilledTonalButton(
-                                onClick = { navigator.push(ShieldedTransactionRoute(wallet.id, PrivateFundsFlow.MOVE_IN)) },
-                                enabled = !scan.isRunning,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { Text(AppLocalization.string("Shield Transparent Funds")) }
+                            if (canSpend) {
+                                FilledTonalButton(
+                                    onClick = { navigator.push(ShieldedTransactionRoute(wallet.id, PrivateFundsFlow.MOVE_IN)) },
+                                    enabled = !scan.isRunning,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text(AppLocalization.string("Shield Transparent Funds")) }
+                            }
                         }
-                        FilledTonalButton(
-                            onClick = { navigator.push(ShieldedTransactionRoute(wallet.id, PrivateFundsFlow.SEND)) },
-                            enabled = !scan.isRunning && current.spendable != "0",
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text(AppLocalization.string("Send Shielded Funds")) }
+                        if (canSpend) {
+                            FilledTonalButton(
+                                onClick = { navigator.push(ShieldedTransactionRoute(wallet.id, PrivateFundsFlow.SEND)) },
+                                enabled = !scan.isRunning && current.spendable != "0",
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(AppLocalization.string("Send Shielded Funds")) }
+                        }
                     }
                 }
                 current.address?.let { address ->
@@ -199,7 +214,8 @@ private fun ShieldedScanSection(wallet: WalletState, status: ZcashShieldedStatus
             }
             FilledTonalButton(onClick = { scan.cancel() }) { Text(AppLocalization.string("Cancel")) }
         } else {
-            // The first batch makes the shielded account from the seed.
+            // The first batch makes the shielded account from the seed, or a
+            // watched wallet's from its viewing key.
             val asksPassword = !status.ready && wallet.signing.requiresPassword
             if (asksPassword) WalletPasswordField(scan.password)
             Button(
@@ -226,28 +242,68 @@ internal fun PrivateAddressSection(chain: Chain, address: String, title: String,
     }
 }
 
+/** One recipient of a shielded payment, as typed or scanned. */
+private data class ShieldedPaymentDraft(val address: String = "", val amount: String = "", val memo: String = "") {
+    val isBlank: Boolean get() = address.isBlank() && amount.isBlank() && memo.isBlank()
+}
+
+private val ShieldedPaymentsSaver = listSaver<List<ShieldedPaymentDraft>, String>(
+    save = { drafts -> drafts.flatMap { listOf(it.address, it.amount, it.memo) } },
+    restore = { saved -> saved.chunked(3) { ShieldedPaymentDraft(it[0], it[1], it[2]) } },
+)
+
 /**
- * Shielding, or a payment's recipient, amount and memo; then the
- * transaction core builds, signed and broadcast through the stages to the
- * network's lightwalletd servers.
+ * Shielding, or a payment's recipients, each with its amount and memo; then
+ * the transaction core builds, signed and broadcast through the stages to
+ * the network's lightwalletd servers.
  */
 @Composable
 internal fun ShieldedTransactionView(wallet: WalletState, flow: PrivateFundsFlow) {
     val app = LocalAppState.current
-    var recipient by rememberSaveable { mutableStateOf("") }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var memo by rememberSaveable { mutableStateOf("") }
-    // Shielding asks for nothing and is built as the page opens.
-    val formIsComplete = if (flow == PrivateFundsFlow.SEND) recipient.isNotBlank() && amount.isNotBlank() else null
+    var payments by rememberSaveable(stateSaver = ShieldedPaymentsSaver) { mutableStateOf(listOf(ShieldedPaymentDraft())) }
+    // Shielding asks for nothing and is built as the page opens. A recipient
+    // row left blank is dropped; the first is required.
+    val formIsComplete = if (flow == PrivateFundsFlow.SEND) {
+        payments.first().address.isNotBlank() && payments.first().amount.isNotBlank()
+    } else {
+        null
+    }
 
-    suspend fun build(): SendArtifact {
-        val destination = recipient.trim()
-        val value = AmountPresentation.canonicalDecimalInput(amount)
-        val note = memo.trim()
-        return when (flow) {
-            PrivateFundsFlow.MOVE_IN -> app.bridge.ready().buildZcashShielding(wallet.id)
-            PrivateFundsFlow.SEND -> app.bridge.ready().buildZcashShieldedSend(wallet.id, destination, value, note.ifEmpty { null })
+    fun edit(index: Int, change: (ShieldedPaymentDraft) -> ShieldedPaymentDraft) {
+        payments = payments.mapIndexed { at, payment -> if (at == index) change(payment) else payment }
+    }
+
+    // A scanned ZIP-321 code fills its row and adds the payments it asks for
+    // after it, replacing the ones typed.
+    fun readScan(index: Int, payload: String): String {
+        val scanned = readScannedPayment(wallet.chainId, null, payload)
+        val head = payments.take(index + 1).toMutableList()
+        head[index] = head[index].copy(
+            amount = scanned.amount?.let { AmountPresentation.decimalFieldText(it) } ?: head[index].amount,
+            memo = scanned.memo?.value ?: head[index].memo,
+        )
+        payments = if (scanned.furtherPayments.isEmpty()) {
+            head + payments.drop(index + 1)
+        } else {
+            head + scanned.furtherPayments.map {
+                ShieldedPaymentDraft(it.address, AmountPresentation.decimalFieldText(it.amount), it.memo.orEmpty())
+            }
         }
+        return scanned.address
+    }
+
+    suspend fun build(): SendArtifact = when (flow) {
+        PrivateFundsFlow.MOVE_IN -> app.bridge.ready().buildZcashShielding(wallet.id)
+        PrivateFundsFlow.SEND -> app.bridge.ready().buildZcashShieldedSend(
+            wallet.id,
+            payments.filterIndexed { index, payment -> index == 0 || !payment.isBlank }.map {
+                SendPayment(
+                    address = it.address.trim(),
+                    amount = AmountPresentation.canonicalDecimalInput(it.amount),
+                    memo = it.memo.trim().ifEmpty { null },
+                )
+            },
+        )
     }
 
     WalletOperationPage(
@@ -259,27 +315,45 @@ internal fun ShieldedTransactionView(wallet: WalletState, flow: PrivateFundsFlow
         endpoints = { app.bridge.ready().zcashShieldedBroadcastEndpoints(it) },
         build = { build() },
         fields = {
-            ToolSection(
-                footer = AppLocalization.string(
-                    "A unified or Sapling address receives privately; a transparent one is public. A memo reaches only a shielded recipient, and only the recipient reads it.",
-                ),
-            ) {
-                AddressEntryRow(
-                    title = AppLocalization.string("Destination Address"),
-                    text = recipient,
-                    onTextChange = { recipient = it },
-                    chain = wallet.chainId,
-                    contacts = app.addressBook.entries.filter { it.chainId == wallet.chainId },
-                )
-                AmountField(value = amount, onValueChange = { amount = it })
-                OutlinedTextField(
-                    value = memo,
-                    onValueChange = { memo = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(AppLocalization.string("Memo (Optional)")) },
-                    maxLines = 4,
-                )
+            payments.forEachIndexed { index, payment ->
+                ToolSection(
+                    title = if (index == 0) null else AppLocalization.string("Further Recipients"),
+                    footer = if (index == payments.lastIndex) {
+                        AppLocalization.string(
+                            "A unified or Sapling address receives privately; a transparent one is public. A memo reaches only a shielded recipient, and only the recipient reads it. A TEX address is paid through a one-time transparent address of this wallet.",
+                        )
+                    } else {
+                        null
+                    },
+                ) {
+                    AddressEntryRow(
+                        title = AppLocalization.string("Destination Address"),
+                        text = payment.address,
+                        onTextChange = { address -> edit(index) { it.copy(address = address) } },
+                        chain = wallet.chainId,
+                        contacts = app.addressBook.entries.filter { it.chainId == wallet.chainId },
+                        readScan = { readScan(index, it) },
+                    )
+                    AmountField(value = payment.amount, onValueChange = { amount -> edit(index) { it.copy(amount = amount) } })
+                    OutlinedTextField(
+                        value = payment.memo,
+                        onValueChange = { memo -> edit(index) { it.copy(memo = memo) } },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(AppLocalization.string("Memo (Optional)")) },
+                        maxLines = 4,
+                    )
+                    if (index > 0) {
+                        TextButton(
+                            onClick = { payments = payments.filterIndexed { at, _ -> at != index } },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        ) { Text(AppLocalization.string("Remove Recipient")) }
+                    }
+                }
             }
+            FilledTonalButton(
+                onClick = { payments = payments + ShieldedPaymentDraft() },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(AppLocalization.string("Add Recipient")) }
         },
     ) { artifact ->
         when (val operation = artifact?.operation) {
@@ -313,5 +387,6 @@ internal fun PrivatePaymentSummary(wallet: WalletState, artifact: SendArtifact, 
             value = app.amounts.formattedNativeAmount(artifact.amount, wallet.chainId),
         )
         memo?.let { SpectraValueRow(label = AppLocalization.string("Memo"), value = it) }
+        FurtherRecipientRows(artifact.chainId, artifact.symbol, artifact.additionalPayments)
     }
 }

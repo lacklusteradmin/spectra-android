@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.ArrowCircleDown
 import androidx.compose.material.icons.outlined.CellTower
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Dangerous
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.HighlightOff
@@ -364,6 +365,10 @@ private fun DetailsCard(app: AppState, transaction: TransactionRecord, paymentPr
     val networkFeeText = amounts.receiptNetworkFeeText(transaction) ?: amounts.confirmedNetworkFeeText(transaction)
     SpectraDetailCard(title = AppLocalization.string("Details")) {
         SpectraValueRow(label = AppLocalization.string("Network"), value = transaction.chainName, icon = Icons.Outlined.Hub)
+        transaction.memo?.let { memo ->
+            SpectraDivider()
+            SpectraValueRow(label = AppLocalization.string("Memo"), value = memo, icon = Icons.Outlined.ChatBubbleOutline)
+        }
         networkFeeText?.let { fee ->
             SpectraDivider()
             SpectraValueRow(label = AppLocalization.string("Network Fee"), value = fee, icon = Icons.Outlined.LocalGasStation)

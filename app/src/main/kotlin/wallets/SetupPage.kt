@@ -59,6 +59,7 @@ import com.precipite.spectra.models.displayName
 import com.precipite.spectra.models.entry
 import kotlinx.coroutines.launch
 import uniffi.spectra_core.Chain
+import uniffi.spectra_core.WalletSecretFormat
 import uniffi.spectra_core.WalletSetupMethod
 import uniffi.spectra_core.isValidWatchOnlyAddress
 import uniffi.spectra_core.walletSetupDescriptor
@@ -247,22 +248,43 @@ private fun WatchPageContent(app: AppState, draft: WalletImportDraft) {
                 )
             }
             WalletSetupMethod.WATCH_VIEW_KEY -> {
-                Text(AppLocalization.string("Primary Address"), style = MaterialTheme.typography.titleMedium)
-                PlainEntryField(
-                    value = draft.watchOnlyInput,
-                    onValueChange = { draft.watchOnlyInput = it },
-                    placeholder = chain.displayName,
+                // Monero's key comes with the wallet's address; a Zcash
+                // viewing key names its own addresses.
+                val takesAddress = draft.viewKeyTakesAddress
+                if (takesAddress) {
+                    Text(AppLocalization.string("Primary Address"), style = MaterialTheme.typography.titleMedium)
+                    PlainEntryField(
+                        value = draft.watchOnlyInput,
+                        onValueChange = { draft.watchOnlyInput = it },
+                        placeholder = chain.displayName,
+                    )
+                }
+                Text(
+                    if (takesAddress) {
+                        AppLocalization.string("Private View Key")
+                    } else {
+                        AppLocalization.string("Viewing Key")
+                    },
+                    style = MaterialTheme.typography.titleMedium,
                 )
-                Text(AppLocalization.string("Private View Key"), style = MaterialTheme.typography.titleMedium)
                 PlainEntryField(
                     value = draft.viewKeyInput,
                     onValueChange = { draft.viewKeyInput = it },
-                    placeholder = AppLocalization.string("64 hex digits"),
+                    placeholder = draft.viewKeyFormats.firstOrNull { it.format != WalletSecretFormat.ADDRESS }
+                        ?.let { AppLocalization.string(it.note) },
+                    singleLine = takesAddress,
+                    maxLines = if (takesAddress) 1 else 6,
                 )
                 SpectraHintText(
-                    AppLocalization.string(
-                        "A view key shows what the wallet receives, not what it spends: its balance does not drop when it pays from another device.",
-                    ),
+                    if (takesAddress) {
+                        AppLocalization.string(
+                            "A view key shows what the wallet receives, not what it spends: its balance does not drop when it pays from another device.",
+                        )
+                    } else {
+                        AppLocalization.string(
+                            "A viewing key shows what the account receives and spends, shielded and transparent, and cannot spend it.",
+                        )
+                    },
                 )
             }
             else -> WatchedAddressSection(draft, chain)

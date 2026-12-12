@@ -81,6 +81,10 @@ val SendArtifact.reviewWarningMessages: List<String>
             is ReviewWarning.TransferHook -> AppLocalization.format(
                 "This token runs program %@ on every transfer, and it can refuse this one.", warning.program,
             )
+            is ReviewWarning.TexHop -> AppLocalization.format(
+                "A TEX address is paid in two transactions, through a one-time address of this wallet. If the second is never mined, %@ %@ waits there until it is shielded back.",
+                AmountPresentation.localizedDecimal(warning.amount), chainId.coinSymbol,
+            )
         }
     }
 

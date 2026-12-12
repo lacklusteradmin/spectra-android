@@ -442,8 +442,9 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
     /**
      * Read a scanned code — a bare address or a payment URI — against the
      * network and the asset being sent, and fill in the amount and memo it
-     * asks for. Returns the address in core's stored form. Without an asset
-     * there is nothing to judge the code against.
+     * asks for, and the recipients a ZIP-321 code pays after the first,
+     * which replace the ones typed. Returns the address in core's stored
+     * form. Without an asset there is nothing to judge the code against.
      */
     fun applyScannedPayment(payload: String): String {
         val coin = selectedHolding() ?: throw DisplayedError(
@@ -456,6 +457,11 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             payment.memo?.let { memo ->
                 memoKind = memo.kind
                 memoText = memo.value
+            }
+            if (payment.furtherPayments.isNotEmpty()) {
+                furtherRecipients = payment.furtherPayments.map {
+                    SendPayment(address = it.address, amount = AmountPresentation.decimalFieldText(it.amount))
+                }
             }
             scannedPayment = payment
             return payment.address
