@@ -464,6 +464,9 @@ internal fun MultisigSessionView(account: MultisigAccount, initial: MultisigSess
             if (session.fee != "0") {
                 SpectraValueRow(label = AppLocalization.string("Network Fee"), value = amount(session.fee))
             }
+            session.deposit?.let {
+                SpectraValueRow(label = AppLocalization.string("Reserved Deposit"), value = amount(it))
+            }
         }
         ToolSection(
             title = AppLocalization.format("%lld of %lld signed", session.signedWeight.toLong(), session.threshold.toLong()),

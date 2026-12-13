@@ -1,5 +1,24 @@
 # Changelog
 
+## Beta Commit 293
+
+- **A multisig session shows the deposit its next signature reserves**
+  (`wallets/tools/WalletMultisigView.kt`): a "Reserved Deposit" row under the network fee, from core's
+  new `MultisigSession.deposit`, which a Substrate multisig's first
+  approval sets.
+- **The string tables are synced from spectra** (`assets/strings/`), with ten new
+  sentences: "Reserved Deposit" and core's refusals of a Safe transaction
+  that calls the Safe itself, of a 32-byte message on EVM networks, of a
+  Tron multisig `fee_limit` above an ordinary transfer's, of a Cardano
+  multisig transaction that moves native assets or that no signatures
+  satisfy within its validity, of a CIP-30 deregistration that does not
+  state its refund, and of a Substrate multisig transfer that is not yet
+  finalized, failed on execution or was not executed.
+- Total: 1 .kt file changed (0 new), +3 −0 lines; asset files:
+  `assets/strings/` (`RuntimeStrings`, 3 tables); dependencies unchanged;
+  `make lint` passing; tests passing in `make test` 14 → 14;
+  `make test-device` not run.
+
 ## Beta Commit 292
 
 - **The string tables are synced from spectra** (`assets/strings/`), with five new
