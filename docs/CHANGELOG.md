@@ -1,5 +1,23 @@
 # Changelog
 
+## Beta Commit 295
+
+- **The send form quotes with the memo entered** (`send/SendFlowState.kt`):
+  the memo goes to core's quote, and editing it or its kind asks for a new
+  one (before: the quote took no memo).
+- **A send evicted with the one it spent states so** (`models/CoreModels.kt`):
+  core's new failure reason has its sentence.
+- **The string tables are synced from spectra** (`assets/strings/`), with eighteen
+  new sentences and four removed: core's refusals and fee notes for Tron
+  energy and bandwidth, a Solana token account's rent, a fee bump that
+  evicts too much, a send evicted with the one it spent, an XRP or Stellar
+  multisig fee above its ceiling, and the Filecoin, Cosmos and Tezos
+  quotes.
+- Total: 2 .kt files changed (0 new), +33 −5 lines; asset files:
+  `assets/strings/` (`RuntimeStrings`, 3 tables); dependencies unchanged;
+  `make lint` passing; tests passing in `make test` 14 → 14;
+  `make test-device` not run.
+
 ## Beta Commit 294
 
 - **The string tables are synced from spectra** (`assets/strings/`), with one new

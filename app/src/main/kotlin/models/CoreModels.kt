@@ -276,6 +276,11 @@ val TransactionRecord.localizedFailureReason: String?
         is TransactionFailure.Reported -> reason.message
         is TransactionFailure.Replaced ->
             AppLocalization.format("Replaced by transaction %@, which pays a higher fee.", reason.transactionHash)
+        is TransactionFailure.AncestorReplaced ->
+            AppLocalization.format(
+                "Evicted by transaction %@, which replaced a transaction this one depends on.",
+                reason.transactionHash,
+            )
     }
 
 /** An indexer's proper name, when one was the record's history source. */

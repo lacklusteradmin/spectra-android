@@ -60,6 +60,7 @@ data class SendPreviewInputSnapshot(
     val feesEnabled: Boolean,
     val maxFee: String,
     val priorityFee: String,
+    val memo: PaymentMemo?,
 )
 
 /**
@@ -142,9 +143,29 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             recipientChanged()
         }
 
-    /** The destination tag or memo for the recipient, where the network takes one. */
-    var memoKind by mutableStateOf<PaymentMemoKind?>(null)
-    var memoText by mutableStateOf("")
+    private var memoKindState by mutableStateOf<PaymentMemoKind?>(null)
+
+    /**
+     * The destination tag or memo for the recipient, where the network takes
+     * one. The quote prices it, so a change to the memo core reads quotes the
+     * form again.
+     */
+    var memoKind: PaymentMemoKind?
+        get() = memoKindState
+        set(value) {
+            if (value == memoKindState) return
+            memoKindState = value
+            if (memoText.isNotEmpty()) schedulePreview()
+        }
+
+    private var memoTextState by mutableStateOf("")
+    var memoText: String
+        get() = memoTextState
+        set(value) {
+            if (value == memoTextState) return
+            memoTextState = value
+            schedulePreview()
+        }
 
     /**
      * A send's options, each where [optionsOffered] says so: a Bitcoin
@@ -529,12 +550,14 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             feesEnabled = useCustomEvmFees,
             maxFee = customEvmMaxFeeGwei,
             priorityFee = customEvmPriorityFeeGwei,
+            memo = paymentMemo,
         )
 
     /**
      * Every completion, including errors and loading cleanup, belongs to one
      * request. Core quotes and checks the recipient in the same call, and
-     * quotes an empty amount provisionally, for a share of the holding.
+     * quotes an empty amount provisionally, for a share of the holding. The
+     * memo is quoted too: a network whose fee grows with it prices it.
      *
      * The selected holding is read when the request starts and again when its
      * answer lands: an answer for a form the composer has since moved off is
@@ -567,7 +590,7 @@ class SendFlowState(private val bridge: WalletServiceBridge, private val scope: 
             val nonce = explicitEvmNonce()
             val fees = customEvmFeeConfiguration()
             val preview = bridge.ready().previewOwnedSend(
-                input.walletId, input.holdingKey, input.amount, input.destination, nonce, fees,
+                input.walletId, input.holdingKey, input.amount, input.destination, nonce, fees, input.memo,
             )
             adoptPreviewResult(Result.success(preview), requestId, input)
         } catch (error: Exception) {
