@@ -1,5 +1,17 @@
 # Changelog
 
+## Beta Commit 294
+
+- **The string tables are synced from spectra** (`assets/strings/`), with one new
+  sentence: core's refusal of an XRP payment too small to create the
+  account it pays.
+- Docs: `AGENTS.md` (CHANGELOG: a `Measured:` line gives the date alone
+  and names the device generically).
+- Total: no .kt file changed; asset files: `assets/strings/`
+  (`RuntimeStrings`, 3 tables); dependencies unchanged; `make lint`
+  passing; tests passing in `make test` 14 → 14; `make test-device` not
+  run.
+
 ## Beta Commit 293
 
 - **A multisig session shows the deposit its next signature reserves**
